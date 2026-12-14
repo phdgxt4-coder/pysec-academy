@@ -166,11 +166,37 @@
       '<div class="meta"><span>' + catAll.filter(function (t) { return t.kind === 'attack'; }).length + ' هجوم · ' + catAll.filter(function (t) { return t.kind === 'defense'; }).length + ' دفاع</span><span>مفتوح</span></div></a>';
     html += '</div>';
 
+    html += '<a class="track" href="#/sim" style="margin-top:10px">' +
+      '<div class="track-top"><span class="track-ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12h4l3 8 4-16 3 8h4"/></svg></span>' +
+      '<div><h3>معمل المحاكاة</h3><p>سيرفر وهمي، قاعدة بيانات فيها ثغرة، ومستودع Git — كلهم جوه الصفحة ومن غير إنترنت.</p></div></div>' +
+      '<div class="meta"><span>3 محاكاة · حمل وسقوط · حقن SQL · Git</span><span>مفتوح</span></div></a>';
+
     html += noteBox('<b>الخصوصية:</b> تقدمك محفوظ في متصفحك بس. مفيش حساب، مفيش سيرفر، ومفيش أي بيانات بتطلع من جهازك.');
     html += noteBox('<b>في مسار الأمن:</b> كل التدريب على أهداف محاكاة جوه الصفحة. مفيش أي موقع حقيقي، والغرض تعليمي بالكامل.', 'gold');
 
     setView(html);
     setTab('home');
+  }
+
+  function renderSimLab() {
+    var html = '';
+    html += '<a class="back" href="#/"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 6l6 6-6 6"/></svg> الرئيسية</a>';
+    html += '<div class="lesson-head"><h1>معمل المحاكاة</h1>' +
+      '<p class="muted small" style="margin-top:6px">هدف واحد وهمي تتدرب عليه من أي درس: سيرفر الاختبار، قاعدة بيانات وهمية، ومستودع Git.</p></div>';
+    html += noteBox('كل حاجة هنا جوّه الصفحة: مفيش إنترنت، مفيش سيرفر حقيقي، وكل البيانات وهمية. مفيش أي أمر بيتنفّذ على جهاز حقيقي أو موقع حقيقي.', 'gold');
+    html += '<div class="section-title"><h2>سيرفر الاختبار الوهمي</h2><span>حمل · سقف · سقوط ورجوع</span></div>';
+    html += '<div id="simFlood"></div>';
+    html += '<div class="section-title"><h2>قاعدة بيانات فيها ثغرة</h2><span>حقن SQL · هجوم ودفاع</span></div>';
+    html += '<div id="simSql"></div>';
+    html += '<div class="section-title"><h2>مستودع Git وهمي</h2><span>أوامر حقيقية على مستودع محاكاة</span></div>';
+    html += '<div id="simRepo"></div>';
+    setView(html);
+    setTab('home');
+    if (window.Sim) {
+      window.Sim.mount($('#simFlood'), { kind: 'flood', title: 'سيرفر الاختبار الوهمي', subtitle: 'بيستقبل طلبات وهمية ويقيس الحمل' });
+      window.Sim.mount($('#simSql'), { kind: 'sqli', title: 'صفحة دخول فيها ثغرة حقن SQL', subtitle: 'قاعدة بيانات وهمية جوّه المتصفح' });
+      window.Sim.mount($('#simRepo'), { kind: 'repo', title: 'مستودع Git وهمي', subtitle: 'اكتب أوامر Git وشوف الحالة' });
+    }
   }
 
   function renderPython() { renderTrack(PY, '#/python', 'python'); }
@@ -229,6 +255,11 @@
     });
     html += '</div></div>';
 
+    if (l.sim) {
+      html += '<div class="section-title"><h2>محاكاة</h2><span>هدف وهمي</span></div>';
+      html += '<div id="simHost"></div>';
+    }
+
     if (l.example) {
       html += '<div class="section-title"><h2>جرّبه بنفسك</h2><span>شغّل وعدّل</span></div>';
       html += '<div class="card"><div class="prose"><p style="font-weight:800;color:#fff">' + esc(l.example.title) + '</p></div>' +
@@ -272,6 +303,7 @@
     setView(html);
     setTab(tab);
     bindLesson(l);
+    if (l.sim && window.Sim) window.Sim.mount($('#simHost'), l.sim);
     if (window.Terms) window.Terms.link($('#view'));
   }
 
@@ -342,6 +374,11 @@
     });
     html += '</div></div>';
 
+    if (l.sim) {
+      html += '<div class="section-title"><h2>محاكاة</h2><span>هدف وهمي</span></div>';
+      html += '<div id="simHost"></div>';
+    }
+
     if (l.example) {
       html += '<div class="section-title"><h2>جرّبه بنفسك</h2><span>شغّل وعدّل</span></div>';
       html += '<div class="card"><div class="prose"><p style="font-weight:800;color:#fff">' + esc(l.example.title) + '</p></div>' +
@@ -388,6 +425,7 @@
     setView(html);
     setTab('security');
     bindLesson(l);
+    if (l.sim && window.Sim) window.Sim.mount($('#simHost'), l.sim);
     if (window.Terms) window.Terms.link($('#view'));
   }
 
@@ -929,6 +967,7 @@
     if (parts[0] === 'terms') { renderTerms(); return; }
     if (parts[0] === 'catalog') { renderCatalog(); return; }
     if (parts[0] === 'lab') { renderLab(parts[1]); return; }
+    if (parts[0] === 'sim') { renderSimLab(); return; }
     if (parts[0] === 'progress') { renderProgress(); return; }
     renderNotFound();
   }

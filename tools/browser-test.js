@@ -43,7 +43,7 @@ async function tapSel(page, sel) {
   await page.waitForSelector('.lesson-item');
   await sleep(500);
   const lessonCount = await page.$$eval('.lesson-item', els => els.length);
-  check('python track lists 19 lessons', lessonCount === 19, 'found ' + lessonCount);
+  check('python track lists 22 lessons', lessonCount === 22, 'found ' + lessonCount);
   await page.screenshot({ path: OUT + '/02-python-track.png' });
 
   await tapSel(page, 'a.lesson-item[href="#/python/py-01"]');
