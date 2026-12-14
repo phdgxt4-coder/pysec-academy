@@ -1106,7 +1106,55 @@ window.PYSEC_PYTHON = {
       explain: 'من غيرها العربي بيتحول لرموز <b>\\uXXXX</b>، والنص بيبقى مش مقروء.'
     }
   ]
-},
+,
+  flow: [
+    {
+        "type": "predict",
+        "title": "استخدم كود جاهز",
+        "lead": "المديول ملف فيه دوال جاهزة. <code>import</code> بتحمّله، وبعدها تنادي دواله بنقطة.",
+        "code": "import math\n\nprint(math.sqrt(16))",
+        "question": "إيه اللي هيظهر في المخرجات؟",
+        "options": [
+            "عدد بعلامة عشرية زي 4.0",
+            "العدد الصحيح 4 من غير علامة عشرية",
+            "خطأ لأن 16 مش مربع كامل",
+            "السطر مكتوب زي ما هو"
+        ],
+        "answer": 0,
+        "wrongHint": "math.sqrt بترجّع عدد عشري دايمًا، حتى لو الناتج رقم صحيح. جرّب type() تشوف النوع."
+    },
+    {
+        "type": "run",
+        "title": "json: من قاموس لنص والعكس",
+        "lead": "<code>json.dumps</code> بتحوّل البيانات لنص، و<code>json.loads</code> بترجّعها بيانات تاني.",
+        "code": "import json\n\ndata = {\"name\": \"منى\", \"age\": 21}\ntext = json.dumps(data, ensure_ascii=False)\nprint(text)\nprint(json.loads(text)[\"age\"])",
+        "after": "السطر الأول نص JSON فيه العربي زي ما هو، والتاني استخرجنا منه الرقم بعد ما رجعناه قاموس."
+    },
+    {
+        "type": "edit",
+        "title": "جرّب انت",
+        "lead": "استورد <code>sqrt</code> لوحده من math واطبع جذر 81.",
+        "task": "سطرين: from math import sqrt ثم print.",
+        "starter": "",
+        "check": "nonempty",
+        "hint": "الشكل: from math import sqrt ثم print(sqrt(81))."
+    },
+    {
+        "type": "edit",
+        "title": "دورك: جذر 81",
+        "lead": "من غير مساعدة: اطبع الناتج المطلوب.",
+        "ex": "py-09-ex1",
+        "task": "المطلوب رقم واحد فيه علامة عشرية.",
+        "starter": "import math\n# اطبع الجذر التربيعي لـ 81\n",
+        "expected": "9.0",
+        "hint": "math.sqrt(81) بترجّع 9.0 مش 9."
+    },
+    {
+        "type": "note",
+        "title": "خلاصة الدرس",
+        "html": "<ul class=\"flow-list\"><li><b>import مديول</b> ثم <code>مديول.دالة()</code>، أو <b>from مديول import دالة</b>.</li><li><b>json</b> للتحويل بين البيانات والنص.</li><li>مديولات بايثون القياسية كتير وجاهزة من غير تنزيل.</li></ul>"
+    }
+]},
 
 /* ---------------------------------------------------------------- 10 */
 {
@@ -1188,7 +1236,55 @@ window.PYSEC_PYTHON = {
       explain: 'لو المنطق معقد، الحلقة العادية أوضح. الـ comprehension بيسهّل الحالات البسيطة.'
     }
   ]
-},
+,
+  flow: [
+    {
+        "type": "predict",
+        "title": "سطر واحد بدل حلقة",
+        "lead": "اختصار القوائم (comprehension) بيعمل قائمة جديدة من قائمة قديمة في سطر واحد.",
+        "code": "nums = [1, 2, 3]\nprint([n * n for n in nums])",
+        "question": "إيه اللي هيظهر؟",
+        "options": [
+            "قائمة فيها مربعات الأرقام: 1 و4 و9",
+            "القائمة الأصلية زي ما هي",
+            "الأرقام 1 و2 و3 مجموعها",
+            "خطأ"
+        ],
+        "answer": 0,
+        "wrongHint": "n * n بتتحسب لكل عنصر، والنتيجة قائمة جديدة."
+    },
+    {
+        "type": "run",
+        "title": "مع شرط",
+        "lead": "تقدر تضيف شرط في آخر السطر عشان تختار عناصر معينة.",
+        "code": "nums = [1, 2, 3, 4, 5, 6]\nprint([n for n in nums if n % 2 == 0])\nprint({n: n * 2 for n in range(1, 4)})",
+        "after": "الأول قائمة الأعداد الزوجية، والتاني قاموس مفتاحه الرقم وقيمته الضعف."
+    },
+    {
+        "type": "edit",
+        "title": "جرّب انت",
+        "lead": "اعمل قائمة فيها مربعات الأرقام من 1 لـ 5 باختصار القوائم.",
+        "task": "سطر واحد: [ ... for ... ].",
+        "starter": "",
+        "check": "nonempty",
+        "hint": "الشكل: [n * n for n in range(1, 6)]."
+    },
+    {
+        "type": "edit",
+        "title": "دورك: مربعات 1..5",
+        "lead": "من غير مساعدة: اطبع القائمة المطلوبة.",
+        "ex": "py-10-ex1",
+        "task": "المطلوب قائمة مربعات.",
+        "starter": "# اكتب هنا\n",
+        "expected": "[1, 4, 9, 16, 25]",
+        "hint": "range(1, 6) مع n * n جوه أقواس مربعة."
+    },
+    {
+        "type": "note",
+        "title": "خلاصة الدرس",
+        "html": "<ul class=\"flow-list\"><li><b>[تعبير for عنصر in مجموعة]</b> بتبني قائمة جديدة في سطر.</li><li>تقدر تضيف شرط: <code>if</code> في الآخر.</li><li>لو المنطق معقّد، الحلقة العادية أوضح — الاختصار مش دايمًا أفضل.</li></ul>"
+    }
+]},
 
 /* ---------------------------------------------------------------- 11 */
 {
@@ -1260,7 +1356,55 @@ window.PYSEC_PYTHON = {
       explain: 'بيرفع <b>StopIteration</b>، وده اللي حلقة <b>for</b> بتفهم منه إنها توقف.'
     }
   ]
-},
+,
+  flow: [
+    {
+        "type": "predict",
+        "title": "next بتاخد العنصر اللي بعده",
+        "lead": "المكرّر (iterator) بيدّي عنصر واحد في كل نداء لـ next.",
+        "code": "it = iter([10, 20, 30])\nprint(next(it))\nprint(next(it))",
+        "question": "إيه اللي هيظهر؟",
+        "options": [
+            "10 ثم 20",
+            "10 ثم 10",
+            "20 ثم 30",
+            "خطأ"
+        ],
+        "answer": 0,
+        "wrongHint": "كل next بتقدّم المكرّر عنصر واحد."
+    },
+    {
+        "type": "run",
+        "title": "مولّد بـ yield",
+        "lead": "الدالة اللي فيها yield بترجّع مولّد: بتوقف عند كل yield وتكمّل بعدها.",
+        "code": "def count_up(n):\n    for i in range(1, n + 1):\n        yield i\n\nfor value in count_up(3):\n    print(value)",
+        "after": "المولّد بيدّي القيم واحدة واحدة بدل ما يحسبها كلها ويخزّنها."
+    },
+    {
+        "type": "edit",
+        "title": "جرّب انت",
+        "lead": "اكتب دالة مولّد ترجّع الأرقام من 1 لـ 3، واطبعها بحلقة.",
+        "task": "def + yield + for.",
+        "starter": "",
+        "check": "nonempty",
+        "hint": "الشكل: def gen(): for i in range(1, 4): yield i ثم for v in gen(): print(v)."
+    },
+    {
+        "type": "edit",
+        "title": "دورك: 1..4",
+        "lead": "من غير مساعدة: اطبع القائمة المطلوبة من المولّد.",
+        "ex": "py-11-ex1",
+        "task": "المطلوب قائمة.",
+        "starter": "# اكتب هنا\n",
+        "expected": "[1, 2, 3, 4]",
+        "hint": "list(...) حوالين المولّد بتحوّله لقائمة."
+    },
+    {
+        "type": "note",
+        "title": "خلاصة الدرس",
+        "html": "<ul class=\"flow-list\"><li><b>iter/next</b> بيدّوا عنصر واحد في المرة.</li><li><b>yield</b> بيعمل مولّد بيحسب القيمة وقت الحاجة (ذاكرة أقل).</li><li>المولّد التعبيري <code>(x for x in ...)</code> زي القائمة بس من غير تخزين.</li></ul>"
+    }
+]},
 
 /* ---------------------------------------------------------------- 12 */
 {
@@ -1337,7 +1481,55 @@ window.PYSEC_PYTHON = {
       explain: 'من غيره اسم الدالة بيتغيّر لـ <b>wrapper</b>، وده بيلخبط أدوات التشخيص والتوثيق.'
     }
   ]
-}
+,
+  flow: [
+    {
+        "type": "predict",
+        "title": "الدالة قيمة زي أي حاجة",
+        "lead": "في بايثون الدالة نفسها قيمة تقدر تخزّنها في متغير وتمررها لدالة تانية.",
+        "code": "def hello():\n    return \"مرحبا\"\n\nf = hello\nprint(f())",
+        "question": "إيه اللي هيظهر؟",
+        "options": [
+            "مرحبا",
+            "hello",
+            "خطأ",
+            "None"
+        ],
+        "answer": 0,
+        "wrongHint": "f بقى اسم تاني لنفس الدالة، فـ f() بتنفّذها."
+    },
+    {
+        "type": "run",
+        "title": "ديكوريتور بسيط",
+        "lead": "الديكوريتور دالة بتاخد دالة وترجّع نسخة معدّلة منها.",
+        "code": "def shout(func):\n    def wrapper():\n        print(\"قبل\")\n        func()\n    return wrapper\n\n@shout\ndef greet():\n    print(\"تم\")\n\ngreet()",
+        "after": "@shout معناها greet = shout(greet)، فالطباعة بقت: قبل ثم تم."
+    },
+    {
+        "type": "edit",
+        "title": "جرّب انت",
+        "lead": "اعمل ديكوريتور يطبع «بداية» قبل تنفيذ أي دالة، وجرّبه.",
+        "task": "def decorator(func) + wrapper + @.",
+        "starter": "",
+        "check": "nonempty",
+        "hint": "الشكل: def log(func): def wrapper(): print(\"بداية\"); func(); return wrapper ثم @log."
+    },
+    {
+        "type": "edit",
+        "title": "دورك: OK",
+        "lead": "من غير مساعدة: اطبع المطلوب بالظبط.",
+        "ex": "py-12-ex1",
+        "task": "المطلوب كلمة واحدة.",
+        "starter": "# اكتب هنا\n",
+        "expected": "OK",
+        "hint": "ابعت الدالة للديكوريتور واستدعيها."
+    },
+    {
+        "type": "note",
+        "title": "خلاصة الدرس",
+        "html": "<ul class=\"flow-list\"><li>الدوال قيم: تتخزن وتتمرر زي أي بيانات.</li><li><b>الديكوريتور</b> بيلف دالة بدالة تانية ويضيف سلوك.</li><li><code>functools.wraps</code> بيحافظ على اسم الدالة الأصلية.</li></ul>"
+    }
+]}
 ,
 
 /* ---------------------------------------------------------------- 13 */
@@ -1410,7 +1602,55 @@ window.PYSEC_PYTHON = {
       explain: 'ده اتحاد أنواع: الناتج إما <b>int</b> أو <b>None</b>، فالمستخدم لازم يتحقق قبل ما يستخدمه كرقم.'
     }
   ]
-},
+,
+  flow: [
+    {
+        "type": "predict",
+        "title": "الأنواع بتوضّح النية",
+        "lead": "Type hints مش بتغيّر التنفيذ، لكنها بتوضّح المتوقع وتنفع المحرر والمراجعة.",
+        "code": "def add(a: int, b: int) -> int:\n    return a + b\n\nprint(add(2, 3))",
+        "question": "إيه اللي هيظهر؟",
+        "options": [
+            "5",
+            "خطأ لأن فيه أنواع",
+            "int",
+            "a + b"
+        ],
+        "answer": 0,
+        "wrongHint": "الأنواع توضيح للقارئ، بايثون بتنفّذ الجمع عادي."
+    },
+    {
+        "type": "run",
+        "title": "None و Optional",
+        "lead": "Optional[int] معناها: رقم أو None.",
+        "code": "from typing import Optional\n\ndef find(x: Optional[int]) -> Optional[int]:\n    if x is None:\n        return None\n    return x + 1\n\nprint(find(None))\nprint(find(6))",
+        "after": "أول نداء رجّع None، والتاني رجّع 7."
+    },
+    {
+        "type": "edit",
+        "title": "جرّب انت",
+        "lead": "اكتب دالة بأنواع: بتاخد رقم وترجّعه مضروب في 2.",
+        "task": "def + type hints + return.",
+        "starter": "",
+        "check": "nonempty",
+        "hint": "الشكل: def double(n: int) -> int: return n * 2."
+    },
+    {
+        "type": "edit",
+        "title": "دورك: 5",
+        "lead": "من غير مساعدة: اطبع الناتج المطلوب.",
+        "ex": "py-13-ex1",
+        "task": "المطلوب رقم واحد.",
+        "starter": "# اكتب هنا\n",
+        "expected": "5",
+        "hint": "استدعي الدالة بالقيمة اللي تطلع 5."
+    },
+    {
+        "type": "note",
+        "title": "خلاصة الدرس",
+        "html": "<ul class=\"flow-list\"><li><b>Type hints</b> توضيح للنوع، مش فرض وقت التنفيذ.</li><li>بتنفع في القراءة والمراجعة وأدوات التحرير.</li><li><code>Optional[X]</code> معناها X أو None.</li></ul>"
+    }
+]},
 
 /* ---------------------------------------------------------------- 14 */
 {
