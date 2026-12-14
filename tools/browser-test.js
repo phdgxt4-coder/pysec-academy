@@ -343,6 +343,18 @@ async function tapSel(page, sel) {
   const hard = await page.$eval('#exampleOut', e => e.textContent);
   check('the same payload is blocked after hardening', /قبل التحصين: 2/.test(hard) && /بعد التحصين: 0/.test(hard), hard.replace(/\s+/g, ' ').slice(-70));
 
+  await page.goto(BASE + '#/projects/p-05', { waitUntil: 'networkidle2' });
+  await page.waitForSelector('#runExample');
+  await page.evaluate(() => document.querySelector('#runExample').click());
+  await page.waitForFunction(() => {
+    const o = document.querySelector('#exampleOut');
+    return o && !o.hidden && o.textContent.indexOf('بعد الدفاع') > -1;
+  }, { timeout: 30000 });
+  const spam = await page.$eval('#exampleOut', e => e.textContent);
+  check('spam campaign shows the difference before and after defense',
+    /قبل الدفاع: عدّى 6/.test(spam) && /بعد الدفاع: عدّى 1/.test(spam),
+    spam.replace(/\s+/g, ' ').slice(0, 70));
+
   await page.goto(BASE + '#/progress', { waitUntil: 'networkidle2' });
   await page.waitForSelector('.pg-big');
   await sleep(600);
