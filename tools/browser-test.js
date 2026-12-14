@@ -200,7 +200,7 @@ async function tapSel(page, sel) {
   await page.waitForSelector('.hero h1');
   await sleep(400);
   const trackCount = await page.$$eval('a.track', els => els.length);
-  check('home offers three tracks', trackCount === 3, 'found ' + trackCount);
+  check('home offers all four tracks', trackCount === 4, 'found ' + trackCount);
   await tapSel(page, 'a.track[href="#/basics"]');
   await page.waitForSelector('.lesson-item');
   const basicsCount = await page.$$eval('.lesson-item', els => els.length);
@@ -294,6 +294,35 @@ async function tapSel(page, sel) {
   await page.evaluate(() => document.querySelector('#srvOut').scrollIntoView({ block: 'center' }));
   await sleep(300);
   await page.screenshot({ path: OUT + '/63-lab4-after.png' });
+
+  // projects workshop
+  await page.goto(BASE + '#/projects', { waitUntil: 'networkidle2' });
+  await page.waitForSelector('.lesson-item');
+  await sleep(400);
+  const proCount = await page.$$eval('.lesson-item', els => els.length);
+  check('projects track lists its lessons', proCount >= 2, 'found ' + proCount);
+  await page.goto(BASE + '#/projects/p-02', { waitUntil: 'networkidle2' });
+  await page.waitForSelector('#runExample');
+  await page.evaluate(() => document.querySelector('#runExample').click());
+  await page.waitForFunction(() => {
+    const o = document.querySelector('#exampleOut');
+    return o && !o.hidden && o.textContent.indexOf('عدد الصفوف') > -1;
+  }, { timeout: 30000 });
+  const atk = await page.$eval('#exampleOut', e => e.textContent);
+  check('the SQL injection attack really runs and dumps rows', /عدد الصفوف: 2/.test(atk) && /admin/.test(atk), atk.replace(/\s+/g, ' ').slice(0, 60));
+  await page.evaluate(() => {
+    const card = document.querySelector('.exercise[data-ex="p-02-ex1"]');
+    const ta = card.querySelector('textarea');
+    ta.value = window.PYSEC_PROJECTS.lessons[1].exercises[0].solution;
+    ta.dispatchEvent(new Event('input', { bubbles: true }));
+    card.querySelector('[data-act="check"]').click();
+  });
+  await page.waitForFunction(() => {
+    const c = document.querySelector('.exercise[data-ex="p-02-ex1"]');
+    const ok = c.querySelector('.ex-ok');
+    return ok && ok.textContent.indexOf('مطابقة') > -1;
+  }, { timeout: 30000 }).then(() => check('attack exercise is graded automatically', true))
+    .catch(() => check('attack exercise is graded automatically', false));
 
   await page.goto(BASE + '#/progress', { waitUntil: 'networkidle2' });
   await page.waitForSelector('.pg-big');

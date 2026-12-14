@@ -1,8 +1,8 @@
 const puppeteer = require('puppeteer-core');
 const fs = require('fs'), vm = require('vm');
 const ctx = { window: {} }; vm.createContext(ctx);
-['content/basics.js','content/python.js','content/security.js'].forEach(f => vm.runInContext(fs.readFileSync(f,'utf8'), ctx));
-const tracks = [ctx.window.PYSEC_BASICS, ctx.window.PYSEC_PYTHON].filter(Boolean);
+['content/basics.js','content/python.js','content/security.js','content/projects.js'].forEach(f => vm.runInContext(fs.readFileSync(f,'utf8'), ctx));
+const tracks = [ctx.window.PYSEC_BASICS, ctx.window.PYSEC_PYTHON, ctx.window.PYSEC_PROJECTS].filter(Boolean);
 const codes = [];
 tracks.forEach(tr => (tr.lessons||[]).forEach(l => {
   (l.sections||[]).forEach((s,i) => { if (s.code) codes.push({id: tr.id+'/'+l.id+' S'+(i+1), code: s.code}); });

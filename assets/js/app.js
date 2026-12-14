@@ -7,7 +7,8 @@
   var PY = window.PYSEC_PYTHON || { lessons: [] };
   var SEC = window.PYSEC_SECURITY || { lessons: [], labs: [], parts: [] };
   var BAS = window.PYSEC_BASICS || { lessons: [] };
-  function allLessons() { return BAS.lessons.concat(PY.lessons); }
+  var PRO = window.PYSEC_PROJECTS || { lessons: [] };
+  function allLessons() { return BAS.lessons.concat(PY.lessons, PRO.lessons); }
   var PKEY = 'pysec.progress.v1';
   var DKEY = 'pysec.drafts.v1';
   var RING_LEN = 97.4;
@@ -153,6 +154,11 @@
       '<div><h3>الأمن السيبراني بالتفصيل</h3><p>' + esc(SEC.desc) + '</p></div></div>' +
       bar(secPct, 'gold') +
       '<div class="meta"><span>هجوم · دفاع · ' + SEC.labs.length + ' معمل</span><span>' + secPct + '%</span></div></a>';
+    html += '<a class="track" href="#/projects">' +
+      '<div class="track-top"><span class="track-ico gold"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M14.7 6.3a4 4 0 105.4 5.4L9.6 22H4v-5.6z"/><path d="M17 3l4 4"/></svg></span>' +
+      '<div><h3>ورشة عملية: مشاريع كاملة</h3><p>' + esc(PRO.desc) + '</p></div></div>' +
+      bar(pct(trackSolved(PRO), Math.max(trackTotal(PRO), 1))) +
+      '<div class="meta"><span>' + PRO.lessons.length + ' مشروع · ' + trackTotal(PRO) + ' مهمة تنفيذ</span><span>' + pct(trackSolved(PRO), Math.max(trackTotal(PRO), 1)) + '%</span></div></a>';
     html += '</div>';
 
     html += noteBox('<b>الخصوصية:</b> تقدمك محفوظ في متصفحك بس. مفيش حساب، مفيش سيرفر، ومفيش أي بيانات بتطلع من جهازك.');
@@ -164,6 +170,7 @@
 
   function renderPython() { renderTrack(PY, '#/python', 'python'); }
   function renderBasics() { renderTrack(BAS, '#/basics', 'basics'); }
+  function renderProjects() { renderTrack(PRO, '#/projects', 'projects'); }
 
   function renderTrack(track, base, tab) {
     var html = '';
@@ -196,6 +203,7 @@
     var track = PY, base = '#/python', tab = 'python', idx = -1;
     BAS.lessons.forEach(function (l, i) { if (l.id === id) { track = BAS; base = '#/basics'; tab = 'basics'; idx = i; } });
     if (idx < 0) { PY.lessons.forEach(function (l, i) { if (l.id === id) idx = i; }); }
+    if (idx < 0) { PRO.lessons.forEach(function (l, i) { if (l.id === id) { track = PRO; base = '#/projects'; tab = 'projects'; idx = i; } }); }
     if (idx < 0) { renderNotFound(); return; }
     var l = track.lessons[idx];
 
@@ -775,6 +783,10 @@
     }
     if (parts[0] === 'basics') {
       if (parts[1]) renderLesson(parts[1]); else renderBasics();
+      return;
+    }
+    if (parts[0] === 'projects') {
+      if (parts[1]) renderLesson(parts[1]); else renderProjects();
       return;
     }
     if (parts[0] === 'terms') { renderTerms(); return; }
