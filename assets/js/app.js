@@ -365,7 +365,7 @@
       '</div></div>';
 
     if (isLog) {
-      html += '<div class="section-title"><h2>ملف اللوج</h2><span>بيانات داخل الصفحة</span></div>';
+      html += '<div class="section-title"><h2>' + esc(lab.panelTitle || 'ملف اللوج') + '</h2><span>بيانات داخل الصفحة</span></div>';
       html += '<div id="logLab"></div>';
       html += '<div class="ex-actions" style="margin-top:12px"><button class="btn ghost sm" id="labFixBtn" hidden>إيه اللي كان المفروض يحصل؟</button></div>';
       html += '<div class="card" id="labFix" hidden style="margin-top:12px"><div class="prose">' +
