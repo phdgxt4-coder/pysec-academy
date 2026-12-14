@@ -102,18 +102,28 @@ window.PYSEC_PYTHON = {
   goal: 'تخلي الكود ياخد قرار: لو كذا اعمل كذا، وإلا اعمل حاجة تانية.',
   sections: [
     {
-      h: 'if / elif / else',
-      p: 'الكود بيتنفّذ من فوق لتحت، والشرط اللي يتحقق بيدخل جواه. المسافة البادئة (indentation) مش تزيين في بايثون، هي اللي بتحدد الكتلة.',
+      h: 'القرار في الكود',
+      p: 'في الحياة بتاخد قرارات بشروط: لو الدنيا بتمطر خد شمسية، وإلا متخدهاش. الكود بيعمل نفس الحاجة بالظبط: بتكتب شرط، والكمبيوتر بينفّذ الكتلة اللي تحت الشرط لو الشرط طلع صح، وبيتخطاها لو طلع غلط.',
+      code: 'is_raining = True\nif is_raining:\n    print("خد الشمسية")'
+    },
+    {
+      h: 'if و elif و else',
+      p: 'الكود بيتقري من فوق لتحت، وأول شرط يتحقق هو اللي بيتنفّذ والباقي بيتخطى. <code>elif</code> معناها «وإلا لو»، و<code>else</code> معناها «ولا حاجة من اللي فوق». في المثال: 75 مش أكبر من 90، فبيروح لـ elif ويلاقيها أكبر من 50 فيطبع «ناجح» ويقف.',
       code: 'degree = 75\nif degree >= 90:\n    print("امتياز")\nelif degree >= 50:\n    print("ناجح")\nelse:\n    print("راسب")'
     },
     {
-      h: 'عمليات المقارنة والربط',
-      p: '<code>==</code> يساوي، <code>!=</code> لا يساوي، <code>&gt;</code> <code>&lt;</code> <code>&gt;=</code> <code>&lt;=</code>. وتربط شروط بـ <code>and</code> (لازم الاتنين) و<code>or</code> (يكفي واحد) و<code>not</code> (النفي).',
+      h: 'النقطتين والإزاحة',
+      p: 'كل شرط بينتهي بنقطتين <code>:</code>، والسطور اللي جواه لازم تكون مزاحة (4 مسافات). الإزاحة في بايثون مش تزيين، هي اللي بتحدد الكتلة. السطر اللي مش مزاح بيتنفّذ في كل الحالات.',
+      code: 'score = 40\nif score >= 50:\n    print("ناجح")\nprint("التصحيح خلص")'
+    },
+    {
+      h: 'المقارنة والربط',
+      p: '<code>==</code> يساوي، <code>!=</code> لا يساوي، و<code>&gt;</code> <code>&lt;</code> <code>&gt;=</code> <code>&lt;=</code> للمقارنة. وتربط شروط بـ <code>and</code> (لازم الاتنين) و<code>or</code> (يكفي واحد) و<code>not</code> (النفي).',
       code: 'age = 20\nhas_id = True\nif age >= 18 and has_id:\n    print("مسموح بالدخول")'
     },
     {
       h: 'أخطاء شائعة',
-      p: 'استخدام <code>=</code> بدل <code>==</code> جوه الشرط (الأول تعيين والتاني مقارنة)، ونِسيان النقطتين <code>:</code>، وعدم عمل مسافة بادئة للسطر اللي جوه الشرط.'
+      p: 'أشهر غلطة: تكتب <code>=</code> بدل <code>==</code> جوه الشرط. الأول تعيين (بيحط قيمة)، والتاني مقارنة. كمان: نسيان النقطتين <code>:</code>، ونسيان الإزاحة، ومقارنة نص برقم زي <code>"18" == 18</code> (بتطلع False لأنهم نوعين مختلفين).'
     }
   ],
   example: {
@@ -483,18 +493,28 @@ window.PYSEC_PYTHON = {
   goal: 'تقرأ بيانات من ملف وتكتب نتائج فيه، وتقفل الملف صح.',
   sections: [
     {
+      h: 'ليه محتاجين ملفات',
+      p: 'المتغيرات بتعيش في الذاكرة وبس: أول ما البرنامج يقفل أو الصفحة تتقفل، كل حاجة بتضيع. الملف بيحفظ البيانات على الجهاز، فتقدر تقراها تاني بعد يوم أو شهر، أو تبعت ملف فيه نتائج لحد تاني.',
+      code: 'text = "سطر أول\\nسطر تاني\\n"\nprint(text)'
+    },
+    {
       h: 'فتح ملف وقراءته',
-      p: 'دالة <code>open</code> بتفتح ملف وبترجّع كائن. الوضع <code>"r"</code> للقراءة و<code>"w"</code> للكتابة (بيمسح الملف) و<code>"a"</code> للإضافة في الآخر. و<code>with</code> بتقفل الملف لوحدها حتى لو حصل خطأ.',
+      p: 'دالة <code>open</code> بتفتح ملف وبترجّع كائن بيتقرا منه. الوضع <code>"r"</code> للقراءة، <code>"w"</code> للكتابة (بيمسح الملف القديم ويبدأ من الأول)، و<code>"a"</code> للإضافة في آخر الملف. و<code>with</code> بتقفل الملف لوحدها حتى لو حصل خطأ في النص.',
       code: 'with open("data.txt", "w", encoding="utf-8") as f:\n    f.write("سطر أول\\n")\n    f.write("سطر تاني\\n")\n\nwith open("data.txt", "r", encoding="utf-8") as f:\n    print(f.read())'
     },
     {
       h: 'قراءة سطر بسطر',
-      p: '<code>readlines()</code> بترجّع قائمة كل سطر فيها، و<code>strip()</code> بتشيل علامة السطر الجديد <code>\\n</code>. لو نسيت <code>strip</code> هتلاقي سطور فاضية في الطباعة.',
+      p: 'لو الملف كبير، اقراه سطر سطر بدل ما تحمّله كله مرة واحدة. كل سطر بييجي وفي آخره علامة السطر الجديد <code>\\n</code>، و<code>strip()</code> بتشيلها. من غير <code>strip</code> هتلاقي سطور فاضية في الطباعة، والأرقام مش هتتحوّل صح.',
       code: 'with open("data.txt", encoding="utf-8") as f:\n    for line in f:\n        print(line.strip())'
     },
     {
+      h: 'الكتابة والإضافة',
+      p: '<code>"w"</code> بيمسح كل اللي في الملف ويكتب من الأول، فخد بالك: لو فتحت ملف مهم بـ <code>"w"</code> هتخسر محتواه. <code>"a"</code> بتضيف في الآخر وتسيب القديم زي ما هو.',
+      code: 'with open("log.txt", "a", encoding="utf-8") as f:\n    f.write("زيارة جديدة\\n")'
+    },
+    {
       h: 'دايمًا encoding="utf-8"',
-      p: 'من غيرها ممكن النص العربي يتقرأ غلط على أجهزة تانية. خليها عادة.'
+      p: 'الملف مش بيخزّن حروف، بيخزّن بايتات، والـ encoding هو القاعدة اللي بتحوّل الحروف لبايتات والعكس. من غير <code>encoding="utf-8"</code> ممكن النص العربي يتقرأ رموز غريبة على جهاز تاني. خليها عادة في كل <code>open</code>.'
     }
   ],
   example: {
@@ -553,18 +573,28 @@ window.PYSEC_PYTHON = {
   goal: 'تعمل نوع بيانات خاص بيك: كلاس فيه بيانات ودوال بتشتغل عليها.',
   sections: [
     {
+      h: 'المشكلة: بيانات ودوال ليها علاقة',
+      p: 'تخيّل عندك 100 طالب، لكل واحد اسم وسن ودرجات. لو خزّنتهم في قواميس منفصلة، هتكرر نفس الدوال (احسب المجموع، اطبع البطاقة) لكل واحد. الكلاس بيجمع البيانات والدوال اللي بتشتغل عليها في مكان واحد.',
+      code: 'student = {"name": "منى", "age": 21}\nprint(student["name"])'
+    },
+    {
       h: 'الكلاس والكائن',
-      p: 'الكلاس قالب، والكائن (object) نسخة منه. <code>__init__</code> بيشتغل تلقائيًا لما تعمل كائن جديد، و<code>self</code> هو الكائن نفسه جوه الكلاس.',
+      p: 'الكلاس قالب، والكائن نسخة منه. <code>__init__</code> دالة بتشتغل تلقائيًا أول ما تعمل كائن جديد وبتحدد بياناته، و<code>self</code> هو الكائن نفسه جوه الكلاس. كل كائن ليه بياناته المستقلة.',
       code: 'class Student:\n    def __init__(self, name, age):\n        self.name = name\n        self.age = age\n\n    def intro(self):\n        return f"أنا {self.name} وعمري {self.age}"\n\ns = Student("منى", 21)\nprint(s.intro())'
     },
     {
       h: 'الدوال جوه الكلاس',
-      p: 'أي دالة جوه الكلاس أول معامل فيها <code>self</code>، وبتنادي عليها من الكائن بنقطة. الدالة اللي بتحسب من بيانات الكائن مش محتاجة أي مدخلات تانية.',
+      p: 'أي دالة جوه الكلاس أول معامل فيها <code>self</code>، وبتنادي عليها من الكائن بنقطة: <code>s.intro()</code>. الدالة بتشوف بيانات الكائن من غير ما تمررها، لأن <code>self</code> معاها.',
       code: 'class Circle:\n    def __init__(self, r):\n        self.r = r\n\n    def area(self):\n        return round(3.14 * self.r ** 2, 2)\n\nprint(Circle(2).area())'
     },
     {
-      h: '__str__ والوراثة',
-      p: '<code>__str__</code> بتحدد شكل الكائن لما تطبعه بـ <code>print</code>. والوراثة بتخلي كلاس ياخد خصائص كلاس تاني ويضيف عليها.',
+      h: '__str__: شكل الكائن لما تطبعه',
+      p: 'من غير <code>__str__</code>، لو طبعت الكائن بـ <code>print</code> هتشوف عنوان في الذاكرة مش مفهوم. <code>__str__</code> بتخليك تحدد النص اللي يظهر بداله.',
+      code: 'class Student:\n    def __init__(self, name):\n        self.name = name\n    def __str__(self):\n        return "طالب: " + self.name\n\nprint(Student("منى"))'
+    },
+    {
+      h: 'الوراثة: خد وطوّر',
+      p: 'الوراثة بتخلي كلاس ياخد خصائص كلاس تاني ويغيّر اللي محتاجه. هنا <code>Cat</code> وارث <code>Animal</code>، وغيّر <code>speak</code> بس؛ ولو ما غيّرهاش كانت هتاخد نسخة الأب.',
       code: 'class Animal:\n    def __init__(self, name):\n        self.name = name\n    def speak(self):\n        return "صوت"\n\nclass Cat(Animal):\n    def speak(self):\n        return "مياو"\n\nprint(Animal("x").speak())\nprint(Cat("بسي").speak())'
     }
   ],
@@ -847,17 +877,22 @@ window.PYSEC_PYTHON = {
   sections: [
     {
       h: 'الدوال قيم',
-      p: 'في بايثون الدالة نفسها قيمة: تقدر تخزنها في متغير أو تبعتـها كمعامل. ده أساس الديكوريتور.',
+      p: 'في بايثون الدالة نفسها قيمة زي الرقم والنص: تقدر تخزنها في متغير، أو تبعتـها كمعامل لدالة تانية، أو ترجّعها من دالة. الفكرة دي هي أساس الديكوريتور.',
       code: 'def hello():\n    return "أهلاً"\n\nf = hello\nprint(f())'
     },
     {
-      h: 'دالة بترجّع دالة',
-      p: 'الديكوريتور دالة بتاخد دالة وترجّع نسخة معدّلة منها. الجوهر: <code>wrapper</code> بتنفّذ حاجة قبل أو بعد الدالة الأصلية.',
+      h: 'ليه محتاجينه',
+      p: 'عندك 20 دالة وعايز تطبع وقت التنفيذ أو تسجّل كل استدعاء من غير ما تعدّل كود كل واحدة فيهم. الديكوريتور بيلف الدالة الأصلية بغلاف بيضيف السلوك ده، والدالة الأصلية تفضل زي ما هي.',
       code: 'def loud(func):\n    def wrapper():\n        return func().upper()\n    return wrapper\n\n@loud\ndef greet():\n    return "أهلاً"\n\nprint(greet())'
     },
     {
+      h: 'إزاي بيتبني خطوة بخطوة',
+      p: '١) <code>loud</code> بتاخد دالة. ٢) جواها بتعرّف <code>wrapper</code> بتنفّذ الدالة الأصلية وبتضيف عليها. ٣) بترجّع <code>wrapper</code>. و<code>@loud</code> فوق الدالة مجرد اختصار لـ <code>greet = loud(greet)</code>، يعني الاسم بقى بيشاور على النسخة الملفوفة.',
+      code: 'def loud(func):\n    def wrapper():\n        return func().upper()\n    return wrapper\n\ndef greet():\n    return "أهلاً"\n\ngreet = loud(greet)\nprint(greet())'
+    },
+    {
       h: 'معاملات و functools.wraps',
-      p: 'لو الدالة الأصلية بتاخد معاملات، استخدم <code>*args, **kwargs</code> في الـ wrapper عشان تمررها زي ما هي. و<code>@functools.wraps(func)</code> بتحافظ على اسم الدالة ووصفها.',
+      p: 'لو الدالة الأصلية بتاخد معاملات، لازم الـ wrapper ياخدها ويمررها: <code>*args</code> للمعاملات العادية و<code>**kwargs</code> للمسمّاة. و<code>@functools.wraps(func)</code> بتحافظ على اسم الدالة ووصفها، وإلا هتلاقي كل الدوال اسمها <code>wrapper</code>.',
       code: 'import functools\n\ndef logged(func):\n    @functools.wraps(func)\n    def wrapper(*args, **kwargs):\n        print(f"بينفّذ {func.__name__}")\n        return func(*args, **kwargs)\n    return wrapper\n\n@logged\ndef add(a, b):\n    return a + b\n\nprint(add(2, 3))'
     }
   ],
