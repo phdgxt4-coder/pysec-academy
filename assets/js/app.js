@@ -6,6 +6,8 @@
 
   var PY = window.PYSEC_PYTHON || { lessons: [] };
   var SEC = window.PYSEC_SECURITY || { lessons: [], labs: [], parts: [] };
+  var BAS = window.PYSEC_BASICS || { lessons: [] };
+  function allLessons() { return BAS.lessons.concat(PY.lessons); }
   var PKEY = 'pysec.progress.v1';
   var DKEY = 'pysec.drafts.v1';
   var RING_LEN = 97.4;
@@ -51,19 +53,21 @@
   function pct(a, b) { return b > 0 ? Math.round((a / b) * 100) : 0; }
 
   /* ---------------- totals ---------------- */
-  function pyTotal() { return PY.lessons.reduce(function (n, l) { return n + l.exercises.length; }, 0); }
-  function pySolved() {
-    return PY.lessons.reduce(function (n, l) {
+  function trackTotal(track) { return track.lessons.reduce(function (n, l) { return n + l.exercises.length; }, 0); }
+  function trackSolved(track) {
+    return track.lessons.reduce(function (n, l) {
       return n + l.exercises.filter(function (e) { return !!progress.ex[e.id]; }).length;
     }, 0);
   }
+  function pyTotal() { return trackTotal(BAS) + trackTotal(PY); }
+  function pySolved() { return trackSolved(BAS) + trackSolved(PY); }
   function lessonSolved(l) {
     return l.exercises.length > 0 && l.exercises.every(function (e) { return !!progress.ex[e.id]; });
   }
   function lessonSolvedCount(l) {
     return l.exercises.filter(function (e) { return !!progress.ex[e.id]; }).length;
   }
-  function lessonsDone() { return PY.lessons.filter(lessonSolved).length; }
+  function lessonsDone() { return allLessons().filter(lessonSolved).length; }
   function labsPassed() { return SEC.labs.filter(function (l) { return !!progress.labs[l.id]; }).length; }
   function overall() { return pct(pySolved() + labsPassed(), pyTotal() + SEC.labs.length); }
 
@@ -126,17 +130,23 @@
 
     html += '<div class="stats">' +
       '<div class="stat"><b>' + pySolved() + '/' + pyTotal() + '</b><span>تمارين محلولة</span></div>' +
-      '<div class="stat"><b>' + lessonsDone() + '/' + PY.lessons.length + '</b><span>دروس مكتملة</span></div>' +
+      '<div class="stat"><b>' + lessonsDone() + '/' + allLessons().length + '</b><span>دروس مكتملة</span></div>' +
       '<div class="stat"><b>' + labsPassed() + '/' + SEC.labs.length + '</b><span>معامل مجتازة</span></div>' +
       '</div>';
 
     html += '<div class="section-title"><h2>المسارات</h2><span>اختار وابدأ</span></div>';
+    var basPct = pct(trackSolved(BAS), Math.max(trackTotal(BAS), 1));
     html += '<div class="tracks">';
+    html += '<a class="track" href="#/basics">' +
+      '<div class="track-top"><span class="track-ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 19.5V6a2 2 0 012-2h12a2 2 0 012 2v13.5"/><path d="M8 8h8"/><path d="M8 12h5"/></svg></span>' +
+      '<div><h3>التأسيس: من الصفر المطلق</h3><p>' + esc(BAS.desc) + '</p></div></div>' +
+      bar(basPct) +
+      '<div class="meta"><span>' + BAS.lessons.length + ' دروس · ' + trackTotal(BAS) + ' تمرين</span><span>' + basPct + '%</span></div></a>';
     html += '<a class="track" href="#/python">' +
       '<div class="track-top"><span class="track-ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M9 6l-5 6 5 6"/><path d="M15 6l5 6-5 6"/></svg></span>' +
       '<div><h3>بايثون: من الصفر للاحتراف</h3><p>' + esc(PY.desc) + '</p></div></div>' +
       bar(pyPct) +
-      '<div class="meta"><span>' + PY.lessons.length + ' درس · ' + pyTotal() + ' تمرين</span><span>' + pyPct + '%</span></div></a>';
+      '<div class="meta"><span>' + PY.lessons.length + ' درس · ' + trackTotal(PY) + ' تمرين</span><span>' + pyPct + '%</span></div></a>';
 
     html += '<a class="track" href="#/security">' +
       '<div class="track-top"><span class="track-ico gold"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l7 3v6c0 4.4-3 8.2-7 9-4-.8-7-4.6-7-9V6l7-3z"/></svg></span>' +
@@ -152,38 +162,45 @@
     setTab('home');
   }
 
-  function renderPython() {
+  function renderPython() { renderTrack(PY, '#/python', 'python'); }
+  function renderBasics() { renderTrack(BAS, '#/basics', 'basics'); }
+
+  function renderTrack(track, base, tab) {
     var html = '';
-    html += '<div class="lesson-head"><h1>' + esc(PY.title) + '</h1>' +
-      '<p class="muted small" style="margin-top:6px">' + esc(PY.subtitle) + '</p>' +
-      '<div class="row" style="margin-top:10px">' + bar(pct(pySolved(), pyTotal())) + '</div>' +
-      '<div class="row wrap" style="margin-top:8px"><span class="chip info">' + lessonsDone() + ' من ' + PY.lessons.length + ' درس مكتمل</span>' +
-      '<span class="chip">' + pySolved() + ' من ' + pyTotal() + ' تمرين</span></div></div>';
+    var doneCount = track.lessons.filter(lessonSolved).length;
+    html += '<div class="lesson-head"><h1>' + esc(track.title) + '</h1>' +
+      '<p class="muted small" style="margin-top:6px">' + esc(track.subtitle) + '</p>' +
+      '<div class="row" style="margin-top:10px">' + bar(pct(trackSolved(track), Math.max(trackTotal(track), 1))) + '</div>' +
+      '<div class="row wrap" style="margin-top:8px"><span class="chip info">' + doneCount + ' من ' + track.lessons.length + ' درس مكتمل</span>' +
+      '<span class="chip">' + trackSolved(track) + ' من ' + trackTotal(track) + ' تمرين</span></div></div>';
 
     html += '<div class="lesson-list">';
-    PY.lessons.forEach(function (l, idx) {
+    track.lessons.forEach(function (l, idx) {
       var done = lessonSolved(l);
       var solved = lessonSolvedCount(l);
-      html += '<a class="lesson-item' + (done ? ' done' : '') + '" href="#/python/' + l.id + '">' +
+      html += '<a class="lesson-item' + (done ? ' done' : '') + '" href="' + base + '/' + l.id + '">' +
         '<span class="lesson-num">' + (done ? '✓' : (idx + 1)) + '</span>' +
         '<span class="lesson-body"><b>' + esc(l.title) + '</b>' +
         '<span>' + esc(l.level) + ' · ' + l.minutes + ' دقيقة · ' + solved + '/' + l.exercises.length + ' تمرين</span></span>' +
         '<span class="lesson-go">‹</span></a>';
     });
     html += '</div>';
-    html += noteBox('الترتيب مقصود. كل درس بيبني على اللي قبله، والتمارين هي اللي بتثبّت الفهم.');
+    html += noteBox(tab === 'basics'
+      ? 'لو دي أول مرة تكتب كود، امشي بالترتيب من أول درس. كل درس قصير ومبني على اللي قبله.'
+      : 'الترتيب مقصود. كل درس بيبني على اللي قبله، والتمارين هي اللي بتثبّت الفهم.');
     setView(html);
-    setTab('python');
+    setTab(tab);
   }
 
   function renderLesson(id) {
-    var idx = -1;
-    PY.lessons.forEach(function (l, i) { if (l.id === id) idx = i; });
+    var track = PY, base = '#/python', tab = 'python', idx = -1;
+    BAS.lessons.forEach(function (l, i) { if (l.id === id) { track = BAS; base = '#/basics'; tab = 'basics'; idx = i; } });
+    if (idx < 0) { PY.lessons.forEach(function (l, i) { if (l.id === id) idx = i; }); }
     if (idx < 0) { renderNotFound(); return; }
-    var l = PY.lessons[idx];
+    var l = track.lessons[idx];
 
     var html = '';
-    html += '<a class="back" href="#/python"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 6l6 6-6 6"/></svg> مسار بايثون</a>';
+    html += '<a class="back" href="' + base + '"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 6l6 6-6 6"/></svg> ' + esc(track.title) + '</a>';
     html += '<div class="lesson-head"><h1>' + esc(l.title) + '</h1>' +
       '<div class="row wrap"><span class="chip">' + esc(l.level) + '</span>' +
       '<span class="chip">' + l.minutes + ' دقيقة</span>' +
@@ -233,15 +250,16 @@
       l.quiz.forEach(function (q, i) { html += quizHtml(q, i); });
     }
 
-    var prev = PY.lessons[idx - 1], next = PY.lessons[idx + 1];
+    var prev = track.lessons[idx - 1], next = track.lessons[idx + 1];
     html += '<div class="row" style="margin-top:18px;gap:10px">';
-    if (prev) html += '<a class="btn ghost sm" href="#/python/' + prev.id + '">→ ' + esc(prev.title) + '</a>';
-    if (next) html += '<a class="btn sm" href="#/python/' + next.id + '" style="margin-inline-start:auto">' + esc(next.title) + ' ←</a>';
+    if (prev) html += '<a class="btn ghost sm" href="' + base + '/' + prev.id + '">→ ' + esc(prev.title) + '</a>';
+    if (next) html += '<a class="btn sm" href="' + base + '/' + next.id + '" style="margin-inline-start:auto">' + esc(next.title) + ' ←</a>';
     html += '</div>';
 
     setView(html);
-    setTab('python');
+    setTab(tab);
     bindLesson(l);
+    if (window.Terms) window.Terms.link($('#view'));
   }
 
   function quizHtml(q, i) {
@@ -337,6 +355,7 @@
     setTab('security');
     bindExample();
     bindQuiz(l);
+    if (window.Terms) window.Terms.link($('#view'));
   }
 
   var labCleanup = null;
@@ -455,9 +474,11 @@
       '<div style="flex:1 1 auto">' + bar(overall()) +
       '<p class="dim small" style="margin-top:6px">' + (pySolved() + labsPassed()) + ' من ' + (pyTotal() + SEC.labs.length) + ' مهمة مكتملة</p></div></div></div>';
 
-    html += '<div class="card"><div class="kv"><span>تمارين بايثون المحلولة</span><b>' + pySolved() + ' من ' + pyTotal() + '</b></div>' +
+    html += '<div class="card"><div class="kv"><span>دروس التأسيس المكتملة</span><b>' + BAS.lessons.filter(lessonSolved).length + ' من ' + BAS.lessons.length + '</b></div>' +
+      '<div class="kv"><span>تمارين التأسيس المحلولة</span><b>' + trackSolved(BAS) + ' من ' + trackTotal(BAS) + '</b></div>' +
+      '<div class="kv"><span>تمارين بايثون المحلولة</span><b>' + trackSolved(PY) + ' من ' + trackTotal(PY) + '</b></div>' +
       '<div class="kv"><span>نسبة مسار بايثون</span><b>' + pyP + '%</b></div>' +
-      '<div class="kv"><span>دروس بايثون المكتملة</span><b>' + lessonsDone() + ' من ' + PY.lessons.length + '</b></div>' +
+      '<div class="kv"><span>دروس بايثون المكتملة</span><b>' + PY.lessons.filter(lessonSolved).length + ' من ' + PY.lessons.length + '</b></div>' +
       '<div class="kv"><span>المعامل المجتازة</span><b>' + labsPassed() + ' من ' + SEC.labs.length + '</b></div></div>';
 
     html += '<div class="section-title"><h2>الأوسمة</h2><span>' + badges.filter(function (b) { return b.on; }).length + '/' + badges.length + '</span></div>';
@@ -479,6 +500,13 @@
       renderProgress();
       toast('تم مسح التقدم', 'err');
     });
+  }
+
+  function renderTerms() {
+    if (!window.Terms) { renderNotFound(); return; }
+    setView(window.Terms.pageHtml());
+    setTab('terms');
+    window.Terms.bindPage($('#view'));
   }
 
   function renderNotFound() {
@@ -703,6 +731,11 @@
       if (parts[1]) renderSecLesson(parts[1]); else renderSecurity();
       return;
     }
+    if (parts[0] === 'basics') {
+      if (parts[1]) renderLesson(parts[1]); else renderBasics();
+      return;
+    }
+    if (parts[0] === 'terms') { renderTerms(); return; }
     if (parts[0] === 'lab') { renderLab(parts[1]); return; }
     if (parts[0] === 'progress') { renderProgress(); return; }
     renderNotFound();

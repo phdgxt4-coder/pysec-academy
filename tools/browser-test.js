@@ -190,6 +190,47 @@ async function tapSel(page, sel) {
   }
 
 
+
+  // foundation track + glossary
+  await page.goto(BASE, { waitUntil: 'networkidle2' });
+  await page.waitForSelector('.hero h1');
+  await sleep(400);
+  const trackCount = await page.$$eval('a.track', els => els.length);
+  check('home offers three tracks', trackCount === 3, 'found ' + trackCount);
+  await tapSel(page, 'a.track[href="#/basics"]');
+  await page.waitForSelector('.lesson-item');
+  const basicsCount = await page.$$eval('.lesson-item', els => els.length);
+  check('foundation track lists 7 lessons', basicsCount === 7, 'found ' + basicsCount);
+  await tapSel(page, 'a.lesson-item[href="#/basics/b-01"]');
+  await page.waitForSelector('.exercise[data-ex="b-01-ex1"]');
+  await setCode('b-01-ex1', 'print("أهلاً")\n');
+  await page.evaluate(() => document.querySelector('.exercise[data-ex="b-01-ex1"] [data-act="check"]').click());
+  await page.waitForFunction(() => document.querySelector('.exercise[data-ex="b-01-ex1"]').classList.contains('solved'), { timeout: 30000 });
+  check('a foundation exercise is graded', true);
+  const termCount = await page.$$eval('a.term', els => els.length);
+  check('terms are linked inside a lesson', termCount >= 3, 'links=' + termCount);
+  await page.evaluate(() => document.querySelector('a.term').click());
+  await new Promise(r => setTimeout(r, 300));
+  const sheetOpen = await page.evaluate(() => {
+    const s = document.querySelector('#termSheet');
+    return s && !s.hidden && s.querySelector('.sheet-short').textContent.length > 10;
+  });
+  check('tapping a term opens its definition', sheetOpen);
+  await page.screenshot({ path: OUT + '/50-term-sheet.png' });
+  await page.evaluate(() => { document.querySelector('#termSheet').hidden = true; });
+  await page.goto(BASE + '#/terms', { waitUntil: 'networkidle2' });
+  await page.waitForSelector('.term-row');
+  const rows = await page.$$eval('.term-row', els => els.length);
+  check('glossary page lists terms', rows >= 50, 'rows=' + rows);
+  await page.evaluate(() => {
+    const i = document.querySelector('#termSearch');
+    i.value = 'hash';
+    i.dispatchEvent(new Event('input', { bubbles: true }));
+  });
+  const visible = await page.$$eval('.term-row', els => els.filter(e => e.style.display !== 'none').length);
+  check('glossary search filters', visible >= 1 && visible < 10, 'visible=' + visible);
+  await page.screenshot({ path: OUT + '/51-glossary.png' });
+
   // lab 2: log analysis
   await page.goto(BASE + '#/lab/lab-log', { waitUntil: 'networkidle2' });
   await page.waitForSelector('.logline');

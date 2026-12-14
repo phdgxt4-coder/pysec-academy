@@ -4,9 +4,9 @@ const fs = require('fs');
 const { execFileSync } = require('child_process');
 
 global.window = {};
-const src = fs.readFileSync(__dirname + '/../content/python.js', 'utf8');
-eval(src);
-const PY = global.window.PYSEC_PYTHON;
+eval(fs.readFileSync(__dirname + '/../content/python.js', 'utf8'));
+eval(fs.readFileSync(__dirname + '/../content/basics.js', 'utf8'));
+const PY = { lessons: global.window.PYSEC_BASICS.lessons.concat(global.window.PYSEC_PYTHON.lessons) };
 
 function run(code) {
   try {
