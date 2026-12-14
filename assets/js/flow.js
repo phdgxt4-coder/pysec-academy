@@ -14,6 +14,12 @@
     if (html != null) n.innerHTML = html;
     return n;
   }
+  /* لو فيه سطر أطول من عرض الشاشة: نقول للمتعلّم إن السطر بيتحرّك أفقيًا (المسافة البادئة معناها) */
+  function codeScrollHint(code) {
+    var longest = String(code || '').split('\n').reduce(function (m, l) { return Math.max(m, l.length); }, 0);
+    if (longest <= 30) return null;
+    return el('p', 'flow-engine', 'السطر الطويل بيتحرّك أفقيًا — اسحب الكود يمين وشمال، ومش بيتلفّ لسطر تاني.');
+  }
 
   /* ---------- ترجمة الأخطاء للعربي من غير ما ندي الحل ---------- */
   var ERRS = [
@@ -247,6 +253,8 @@
       ta.rows = Math.max(3, step.code.split('\n').length + 1);
       wrap.appendChild(ta);
       body.appendChild(wrap);
+      var scrollHint = codeScrollHint(step.code);
+      if (scrollHint) body.appendChild(scrollHint);
       var bar2 = el('div', 'flow-run-row');
       var runBtn = el('button', 'btn primary', '▶ شغّل');
       runBtn.type = 'button';
@@ -298,6 +306,8 @@
       ta.rows = 4;
       wrap.appendChild(ta);
       body.appendChild(wrap);
+      var scrollHint2 = codeScrollHint(ta.value);
+      if (scrollHint2) body.appendChild(scrollHint2);
       ta.addEventListener('input', function () {
         api.setDraft(step.ex || ('flow-' + lesson.id + '-' + idx), ta.value);
       });
