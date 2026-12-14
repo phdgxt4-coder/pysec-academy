@@ -100,6 +100,23 @@
       }).catch(function (err) {
         return { ok: false, out: '', err: 'تعذّر تحميل محرّك بايثون: ' + (err && err.message ? err.message : err), bootError: true };
       });
+    },
+    /* تشغيل حملة محاكاة: الكود بيستخدم guard/send_request/send_mobile وبيرجّع العمليات */
+    runSimulation: function (code) {
+      return ensure().then(function () {
+        return new Promise(function (resolve) {
+          var id = ++seq;
+          var timer = setTimeout(function () {
+            delete pending[id];
+            kill();
+            resolve({ ok: false, timeout: true, err: 'تعدّيت الوقت المسموح (١٢ ثانية). فيه حلقة مش بتخلص — شيل الـ while True أو خليها تتوقف بشرط.' });
+          }, 12000);
+          pending[id] = { resolve: resolve, timer: timer };
+          worker.postMessage({ type: 'sim', id: id, code: code });
+        });
+      }).catch(function (err) {
+        return { ok: false, err: 'تعذّر تحميل محرّك بايثون: ' + (err && err.message ? err.message : err), bootError: true };
+      });
     }
   };
 

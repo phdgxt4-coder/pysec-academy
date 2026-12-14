@@ -42,6 +42,45 @@ var HELPER = [
   '    return (__ok, __buf.getvalue(), __err)'
 ].join('\n');
 
+
+var SIM_HELPER = [
+  'import json as _json',
+  '_OPS = []',
+  '_MAX_OPS = 80',
+  'class _SimCap(Exception): pass',
+  'def _push(kind, source, payload, allow, reason):',
+  '    if len(_OPS) >= _MAX_OPS:',
+  '        raise _SimCap()',
+  '    _OPS.append({"kind": str(kind), "source": str(source), "payload": str(payload), "allowed": bool(allow), "reason": str(reason)})',
+  'def send_request(target, source, payload, allow, reason):',
+  '    _push("server", source, payload, allow, reason)',
+  'def send_mobile(kind, source, payload, allow, reason):',
+  '    _push(str(kind), source, payload, allow, reason)',
+  'def prior(source):',
+  '    return sum(1 for o in _OPS if o["source"] == str(source))',
+  'def lower(s):',
+  '    return str(s).lower()',
+  'def starts_with(s, p):',
+  '    return str(s).startswith(str(p))',
+  'def guard(kind, source, payload, index, previous):',
+  '    return True',
+  'async def __run_sim_async(__code):',
+  '    _OPS.clear()',
+  '    __ns = {"__name__": "__main__", "send_request": send_request, "send_mobile": send_mobile, "prior": prior, "lower": lower, "starts_with": starts_with, "guard": guard, "len": len, "range": range, "enumerate": enumerate, "str": str, "int": int, "bool": bool}',
+  '    __capped = False',
+  '    __err = ""',
+  '    try:',
+  '        __co = compile(__code, "<sim>", "exec", flags=ast.PyCF_ALLOW_TOP_LEVEL_AWAIT)',
+  '        __res = eval(__co, __ns)',
+  '        if __res is not None and hasattr(__res, "__await__"):',
+  '            await __res',
+  '    except _SimCap:',
+  '        __capped = True',
+  '    except BaseException:',
+  '        __err = traceback.format_exc().strip().splitlines()[-1]',
+  '    return _json.dumps({"ops": _OPS, "capped": __capped, "error": __err})'
+].join('\n');
+
 var PRELOAD = ['pyodide.js', 'pyodide.asm.js', 'pyodide.asm.wasm', 'python_stdlib.zip'];
 var lastPosted = 0;
 
@@ -86,6 +125,7 @@ function boot() {
     return loadPyodide({ indexURL: BASE }).then(function (py) {
       pyodide = py;
       py.runPython(HELPER);
+      py.runPython(SIM_HELPER);
       self.postMessage({ type: 'ready', version: PYODIDE_VERSION });
     });
   }).catch(function (err) {
@@ -119,9 +159,26 @@ async function runCode(id, code) {
   }
 }
 
+async function runSimulation(id, code) {
+  if (!pyodide) {
+    self.postMessage({ id: id, ok: false, ops: '[]', err: 'محرّك بايثون لم يجهز بعد.' });
+    return;
+  }
+  try {
+    pyodide.globals.set('__SIM_CODE__', code);
+    var res = await pyodide.runPythonAsync('await __run_sim_async(__SIM_CODE__)');
+    self.postMessage({ id: id, ok: true, result: String(res) });
+  } catch (err) {
+    self.postMessage({ id: id, ok: false, ops: '[]', err: (err && err.message ? err.message : String(err)) });
+  } finally {
+    try { pyodide.globals.delete('__SIM_CODE__'); } catch (e4) { /* ignore */ }
+  }
+}
+
 self.onmessage = function (e) {
   var d = e.data || {};
   if (d.type === 'init') { boot(); return; }
+  if (d.type === 'sim') { runSimulation(d.id, d.code); return; }
   if (d.type !== 'run') return;
   runCode(d.id, d.code);
 };

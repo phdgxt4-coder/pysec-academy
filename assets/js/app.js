@@ -188,6 +188,10 @@
     html += '<div id="simFlood"></div>';
     html += '<div class="section-title"><h2>قاعدة بيانات فيها ثغرة</h2><span>حقن SQL · هجوم ودفاع</span></div>';
     html += '<div id="simSql"></div>';
+    html += '<div class="section-title"><h2>حملة محاكاة: عقد دفاع موحّد</h2><span>guard(kind, source, payload, index, previous)</span></div>';
+    html += '<div id="simCampaign"></div>';
+    html += '<div class="section-title"><h2>شبكة SIM وهمية وبوابتا رسائل ومكالمات</h2><span>أرقام غير قابلة للاتصال</span></div>';
+    html += '<div id="simMobile"></div>';
     html += '<div class="section-title"><h2>هدف XSS</h2><span>ضعيف مقابل آمن</span></div>';
     html += '<div id="simXss"></div>';
     html += '<div class="section-title"><h2>مستودع اتسرّب منه مفتاح</h2><span>افحص وصلّح</span></div>';
@@ -199,6 +203,8 @@
     if (window.Sim) {
       window.Sim.mount($('#simFlood'), { kind: 'flood', title: 'سيرفر الاختبار الوهمي', subtitle: 'بيستقبل طلبات وهمية ويقيس الحمل' });
       window.Sim.mount($('#simSql'), { kind: 'sqli', title: 'صفحة دخول فيها ثغرة حقن SQL', subtitle: 'قاعدة بيانات وهمية جوّه المتصفح' });
+      window.Sim.mount($('#simCampaign'), { kind: 'campaign', scenario: 'server', title: 'سيرفر المدرسة التجريبي' });
+      window.Sim.mount($('#simMobile'), { kind: 'campaign', scenario: 'mobile', title: 'شبكة SIM افتراضية' });
       window.Sim.mount($('#simXss'), { kind: 'xss', title: 'هدف XSS', subtitle: 'نفس التعليق في كود ضعيف وكود آمن' });
       window.Sim.mount($('#simLeak'), { kind: 'leak', title: 'مستودع اتسرّب منه مفتاح', subtitle: 'افحص وصلّح بنفسك' });
       window.Sim.mount($('#simRepo'), { kind: 'repo', title: 'مستودع Git وهمي', subtitle: 'اكتب أوامر Git وشوف الحالة' });

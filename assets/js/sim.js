@@ -159,14 +159,17 @@
       for (var i = 0; i < 60; i++) {
         reqs.push({ ip: i < 54 ? '10.0.0.5' : ips[i % ips.length], path: '/login', ts: i });
       }
+      var usesGuard = /def\s+guard\s*\(/.test(code);
+      var call = usesGuard ? 'guard("server", _r["ip"], _r["path"], _i, _seen.get(_r["ip"], 0))' : 'allow(_r)';
       var harness = code + '\n\nimport json as _j\n' +
         '_reqs = _j.loads(' + JSON.stringify(JSON.stringify(reqs)) + ')\n' +
-        '_kept = 0\n_by_ip = {}\n' +
-        'for _r in _reqs:\n' +
+        '_kept = 0\n_by_ip = {}\n_seen = {}\n' +
+        'for _i, _r in enumerate(_reqs):\n' +
         '    try:\n' +
-        '        _ok = bool(allow(_r))\n' +
+        '        _ok = bool(' + call + ')\n' +
         '    except Exception:\n' +
         '        _ok = False\n' +
+        '    _seen[_r["ip"]] = _seen.get(_r["ip"], 0) + 1\n' +
         '    if _ok:\n' +
         '        _kept += 1\n' +
         '        _by_ip[_r["ip"]] = _by_ip.get(_r["ip"], 0) + 1\n' +
@@ -561,6 +564,7 @@
     if (spec.kind === 'xss') { xss(host, spec); return null; }
     if (spec.kind === 'code') { codeSim(host, spec); return null; }
     if (spec.kind === 'leak') { leak(host, spec); return null; }
+    if (spec.kind === 'campaign' && window.SimCampaign) { window.SimCampaign.mount(host, spec); return null; }
     return flood(host, spec);
   }
 
