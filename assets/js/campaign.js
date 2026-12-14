@@ -76,8 +76,7 @@
       '<line x1="26" y1="' + capY.toFixed(1) + '" x2="352" y2="' + capY.toFixed(1) + '" class="cap-line"/>' +
       '<path d="' + path + '" class="load-line"/>' +
       series.map(function (p, i) { return '<circle cx="' + x(i).toFixed(1) + '" cy="' + y(p.load).toFixed(1) + '" r="3.4" class="pt' + (p.load > capacity ? ' hot' : '') + '"/>'; }).join('') +
-      '<text x="28" y="11" class="ax">طلبات/ثانية</text>' +
-      '<text x="351" y="' + Math.max(11, capY - 4).toFixed(1) + '" text-anchor="end" class="ax">السعة ' + capacity + '</text></svg>';
+      '</svg>';
   }
 
   function runServer(ops) {
@@ -158,7 +157,9 @@
         return '<div><span>' + esc(m[0]) + '</span><b>' + esc(m[1]) + '</b></div>';
       }).join('') + '</div></div>';
     html += '<div class="sim-panel"><div class="sim-panel-title"><b>الحمل مقابل السعة</b><span>رسم من نتيجة التشغيل</span></div>' +
-      chartSvg(res.series, res.capacity) + '</div>';
+      chartSvg(res.series, res.capacity) +
+      '<div class="sim-legend" dir="rtl"><span><i class="key-load"></i> الحمل (طلبات/ثانية)</span>' +
+      '<span><i class="key-cap"></i> السعة (' + res.capacity + ')</span></div></div>';
     if (res.mode === 'mobile') {
       html += '<div class="sim-panel"><div class="sim-panel-title"><b>بوابات الشبكة الوهمية</b><span>رسائل / مكالمات</span></div>' +
         '<div class="sim-gateway-grid"><div><b>بوابة الرسائل</b><span>' + res.sms + ' عملية</span></div>' +
