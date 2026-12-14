@@ -87,6 +87,7 @@
     var done = {};
 
     host.innerHTML =
+      (lesson.flowNotice ? '<div class="flow-notice">' + esc(lesson.flowNotice) + '</div>' : '') +
       '<div class="flow-top">' +
       '<div class="flow-count">خطوة <b data-f="stepNo">1</b> من ' + flow.length + '</div>' +
       '<div class="flow-bar"><i data-f="bar" style="width:' + Math.round(100 / flow.length) + '%"></i></div>' +

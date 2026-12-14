@@ -295,7 +295,7 @@ window.PYSEC_SECURITY = {
   goal: 'تخزّن كلمات المرور صح، وتحمي الجلسة، وتوقف محاولات التخمين.',
   sections: [
     {
-      h: 'كلمات المرور: هاش مش تشفير',
+      h: 'كلمات المرور: خوارزمية بطيئة مع salt',
       p: 'متخزّنش كلمة السر أبدًا، ولا تشفّرها (التشفير قابل للفك). خزّن <b>هاش</b> مع <b>salt</b> عشوائي لكل مستخدم، باستخدام خوارزمية بطيئة معمولة لكده زي bcrypt أو argon2. الـ MD5 وSHA-1 سريعين جدًا، فالتخمين بيهم رخيص.',
       code: '# الشكل الصح (bcrypt)\n# import bcrypt\n# h = bcrypt.hashpw(password.encode(), bcrypt.gensalt())\n# bcrypt.checkpw(password.encode(), h)  -> True/False\n\nimport hashlib\nprint(hashlib.md5(b"123456").hexdigest())  # سريع جدًا = غير آمن'
     },
@@ -318,11 +318,11 @@ window.PYSEC_SECURITY = {
     }
   ],
   example: {
-    title: 'مثال: مقارنة هاش بأمان',
-    code: 'import hashlib, hmac\n\nstored = hashlib.sha256(b"salt-demo" + b"secret123").hexdigest()\ngiven = hashlib.sha256(b"salt-demo" + b"secret123").hexdigest()\n\nprint(hmac.compare_digest(stored, given))\nprint(hmac.compare_digest(stored, hashlib.sha256(b"salt-demo" + b"wrong").hexdigest()))\nprint("توضيح: الكود ده للفكرة بس — التخزين الحقيقي bcrypt أو argon2 مع salt لكل مستخدم")',
-    note: '<code>compare_digest</code> بتقارن في وقت ثابت عشان ما تسرّبش معلومات من فرق التوقيت. (وفي الحقيقي استخدم bcrypt/argon2 مش SHA-256 لوحده.)'
+    title: 'بصمة بيانات وهمية للتحقق من سلامتها',
+    code: 'import hashlib, hmac\n\n# بصمة بيانات وهمية: بنتأكد إن السجل ما اتغيرش\nrecord = \"طلب 1024 | مدرسة النور | 3 كتب\"\nfingerprint = hashlib.sha256(record.encode()).hexdigest()\n\nprint(\"طول البصمة:\", len(fingerprint))\nprint(\"نفس البيانات:\", hmac.compare_digest(fingerprint, hashlib.sha256(record.encode()).hexdigest()))\nprint(\"بيانات متغيّرة:\", hmac.compare_digest(fingerprint, hashlib.sha256((record + \" \").encode()).hexdigest()))',
+    note: 'البصمة هنا للتحقق من سلامة بيانات وهمية، مش لتخزين كلمات مرور. كلمات المرور ليها خوارزمية بطيئة مخصصة (Argon2id أو bcrypt) مع salt لكل مستخدم.'
   },
-  exercises: [{"id": "sec-03-ex1", "prompt": "مهمة تنفيذ: احسب بصمة SHA-256 لكلمة السر مع salt واطبع طولها. (ده توضيح للفكرة بس — التخزين الحقيقي محتاج bcrypt أو argon2.)", "starter": "import hashlib\n\npw = \"123456\"\n# احسب البصمة مع salt واطبع طولها\n", "expected": "64", "hint": "استخدم hashlib.sha256 على salt + pw.encode()، وخد hexdigest، وبعدين len.", "solution": "import hashlib\n\npw = \"123456\"\nh = hashlib.sha256(b\"salt\" + pw.encode()).hexdigest()\nprint(len(h))"}],
+  exercises: [{"id": "sec-03-ex1", "prompt": "مهمة تنفيذ: احسب بصمة SHA-256 لسجل بيانات وهمي (مش كلمة مرور) واطبع طولها.", "starter": "import hashlib\n\nrecord = \"طلب 1024 | مدرسة النور\"\n# اطبع طول بصمة السجل\n", "expected": "64", "hint": "استخدم hashlib.sha256 على record.encode()، وخد hexdigest، وبعدين len.", "solution": "import hashlib\n\nrecord = \"طلب 1024 | مدرسة النور\"\nprint(len(hashlib.sha256(record.encode()).hexdigest()))"}],
   quiz: [
     {
       q: 'إزاي تخزّن كلمات مرور المستخدمين؟',
@@ -347,49 +347,49 @@ window.PYSEC_SECURITY = {
   flow: [
     {
         "type": "predict",
-        "title": "الـ salt بيغيّر الناتج",
-        "lead": "نفس كلمة المرور مع salt مختلف بتدي بصمة مختلفة، فالمقارنة لازم تبقى بنفس الـ salt المخزّن.",
-        "code": "import hashlib\n\na = hashlib.sha256(b\"salt-1\" + b\"secret123\").hexdigest()\nb = hashlib.sha256(b\"salt-2\" + b\"secret123\").hexdigest()\nprint(a == b)",
-        "question": "إيه اللي هيظهر؟",
+        "title": "اختيار الخوارزمية الصح",
+        "lead": "تخزين كلمات المرور محتاج خوارزمية بطيئة مخصصة مع salt لكل مستخدم. الاختيار الصح هو اللي بيبطّأ التخمين.",
+        "code": "choices = [\n    \"SHA-256 سريع بدون salt\",\n    \"Argon2id مع salt لكل مستخدم\",\n    \"تشفير AES بمفتاح في الكود\",\n    \"MD5 مع salt\",\n]\n\nfor i, c in enumerate(choices, 1):\n    print(i, c)",
+        "question": "أي اختيار يصلح لتخزين كلمات المرور؟",
         "options": [
-            "False لأن الـ salt مختلف",
-            "True لأن كلمة المرور واحدة",
-            "خطأ",
-            "نص فاضي"
+            "التاني: Argon2id مع salt لكل مستخدم",
+            "الأول: SHA-256 سريع",
+            "التالت: تشفير بمفتاح في الكود",
+            "الرابع: MD5 مع salt"
         ],
         "answer": 0,
-        "wrongHint": "الـ salt داخل في الحساب، فالبصمة بتتغير مع كل salt — وده اللي يمنع جداول التخمين الجاهزة."
+        "wrongHint": "الهاش السريع والتشفير بمفتاح في الكود والـ MD5 كلهم مش صالحين لكلمات المرور. المطلوب خوارزمية بطيئة مخصصة زي Argon2id مع salt."
     },
     {
         "type": "run",
-        "title": "مقارنة من غير تسريب توقيت",
-        "lead": "المقارنة بتتعمل بـ <code>compare_digest</code> عشان وقت المقارنة ميفضحش أي جزء صح.",
-        "code": "import hashlib, hmac\n\nsalt = b\"salt-demo\"\ndef fingerprint(pw):\n    return hashlib.sha256(salt + pw.encode()).hexdigest()\n\nstored = fingerprint(\"secret123\")\nprint(\"نفس الكلمة:\", hmac.compare_digest(stored, fingerprint(\"secret123\")))\nprint(\"كلمة غلط:\", hmac.compare_digest(stored, fingerprint(\"secret124\")))\nprint(\"للتذكير: ده توضيح للفكرة — التخزين الحقيقي bcrypt أو argon2\")",
-        "after": "الأولى True والتانية False، ومفيش طباعة لكلمة المرور. الـ salt بيمنع مطابقة البصمة مع جداول جاهزة، لكن الهاش السريع لوحده لسه مش كفاية لكلمات المرور."
+        "title": "بصمة بيانات وهمية",
+        "lead": "ده مثال منفصل تمامًا عن كلمات المرور: بصمة سجل بيانات للتحقق إنه ما اتغيرش.",
+        "code": "import hashlib, hmac\n\nrecord = \"طلب 1024 | مدرسة النور | 3 كتب\"\nfingerprint = hashlib.sha256(record.encode()).hexdigest()\n\nprint(\"طول البصمة:\", len(fingerprint))\nprint(\"نفس البيانات:\", hmac.compare_digest(fingerprint, hashlib.sha256(record.encode()).hexdigest()))\nprint(\"بيانات متغيّرة:\", hmac.compare_digest(fingerprint, hashlib.sha256((record + \" \").encode()).hexdigest()))",
+        "after": "البصمة بتتكشف أي تغيير في البيانات، والمقارنة بـ compare_digest من غير تسريب توقيت. وده مش بديل عن Argon2id لكلمات المرور."
     },
     {
         "type": "edit",
         "title": "جرّب انت",
-        "lead": "احسب هاش بطيء لكلمة مرور واطبع طوله.",
-        "task": "pbkdf2_hmac ثم hex ثم len.",
+        "lead": "احسب بصمة سجل بيانات وهمي واطبع طولها.",
+        "task": "sha256 ثم hexdigest ثم len.",
         "starter": "",
         "check": "nonempty",
-        "hint": "الشكل: print(len(hashlib.pbkdf2_hmac(\"sha256\", pw.encode(), b\"salt\", 100000).hex()))."
+        "hint": "الشكل: print(len(hashlib.sha256(record.encode()).hexdigest()))."
     },
     {
         "type": "edit",
-        "title": "دورك: طول الهاش",
-        "lead": "من غير مساعدة: اطبع الطول المطلوب.",
+        "title": "دورك: طول البصمة",
+        "lead": "من غير مساعدة: اطبع الطول المطلوب لبصمة السجل.",
         "ex": "sec-03-ex1",
         "task": "المطلوب رقم واحد.",
-        "starter": "import hashlib\n\npw = \"123456\"\n# احسب البصمة مع salt واطبع طولها\n",
+        "starter": "",
         "expected": "64",
-        "hint": "pbkdf2_hmac(\"sha256\", pw.encode(), b\"salt\", 100000).hex() وبعدها len."
+        "hint": "hashlib.sha256(record.encode()).hexdigest() وبعدها len."
     },
     {
         "type": "note",
         "title": "خلاصة الدرس",
-        "html": "<ul class=\"flow-list\"><li>كلمة المرور بتتخزن بدالة بطيئة مخصصة (bcrypt أو argon2) مع salt لكل مستخدم — الهاش السريع لوحده مش كفاية.</li><li>المقارنة بـ <code>hmac.compare_digest</code>.</li><li>الجلسة: معرّف عشوائي طويل، وكوكي HttpOnly وSecure وSameSite، وحد لمحاولات الدخول.</li></ul>"
+        "html": "<ul class=\"flow-list\"><li>كلمات المرور: Argon2id أو bcrypt مع salt لكل مستخدم — مش هاش سريع ومش تشفير بمفتاح في الكود.</li><li>البصمة السريعة مفيدة للتحقق من سلامة البيانات، مش لتخزين كلمات المرور.</li><li>الجلسة: معرّف عشوائي طويل، كوكي HttpOnly وSecure وSameSite، وحد لمحاولات الدخول.</li></ul>"
     }
 ]
 }

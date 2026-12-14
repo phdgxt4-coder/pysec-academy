@@ -667,3 +667,10 @@ pre,code,textarea,.code-block pre,.editor-wrap textarea,.flow-code,.flow-editor 
   font-variant-ligatures:none;
   font-feature-settings:"liga" 0,"clig" 0,"calt" 0,"dlig" 0;
 }
+
+/* تنبيه ثابت فوق الدرس (نموذج تعليمي/بيانات وهمية) */
+.flow-notice{
+  background:rgba(233,196,106,.1);border:1px solid rgba(233,196,106,.45);
+  color:#f0dfa8;border-radius:var(--r-md);padding:10px 12px;font-size:13px;
+  line-height:1.8;margin-bottom:10px;
+}
