@@ -266,6 +266,35 @@ async function tapSel(page, sel) {
   });
   check('log filter shows only the 6 failed attempts', filterCount === 6, 'visible=' + filterCount);
 
+  // lab 4: server hardening
+  await page.goto(BASE + '#/lab/lab-server', { waitUntil: 'networkidle2' });
+  await page.waitForSelector('.srv-card');
+  await sleep(400);
+  await page.evaluate(() => document.querySelector('.srv-wrap').scrollIntoView({ block: 'center' }));
+  await sleep(300);
+  await page.screenshot({ path: OUT + '/61-lab4-before.png' });
+  await tapSel(page, '#srvCheck');
+  await sleep(300);
+  const srvBad = await page.$$eval('.srv-card.bad', els => els.length);
+  const srvWrongMsg = await page.$eval('#srvOut', e => e.textContent);
+  check('server lab rejects the insecure config', srvBad === 7 && /لسه فيه 7/.test(srvWrongMsg), 'bad=' + srvBad);
+  await page.screenshot({ path: OUT + '/62-lab4-audit.png' });
+  const SAFE = [1, 1, 0, 1, 0, 1, 0];
+  for (let i = 0; i < SAFE.length; i++) {
+    await tapSel(page, '[data-s="' + i + '"][data-o="' + SAFE[i] + '"]');
+  }
+  await sleep(300);
+  const confText = await page.$eval('#srvConf', e => e.textContent);
+  await tapSel(page, '#srvCheck');
+  await sleep(400);
+  const srvOkMsg = await page.$eval('#srvOut', e => e.textContent);
+  check('server lab accepts the hardened config and records the pass',
+    /محصّن/.test(srvOkMsg) && /مُجتاز/.test(await page.$eval('#labChip', e => e.textContent)) && /127\.0\.0\.1/.test(confText),
+    srvOkMsg.replace(/\s+/g, ' ').slice(0, 60));
+  await page.evaluate(() => document.querySelector('#srvOut').scrollIntoView({ block: 'center' }));
+  await sleep(300);
+  await page.screenshot({ path: OUT + '/63-lab4-after.png' });
+
   await page.goto(BASE + '#/progress', { waitUntil: 'networkidle2' });
   await page.waitForSelector('.pg-big');
   await sleep(600);

@@ -366,7 +366,7 @@
     if (!lab) { renderNotFound(); return; }
     var passed = !!progress.labs[lab.id];
     var kind = lab.kind || 'iframe';
-    var isLog = kind === 'log' || kind === 'hash';
+    var isLog = kind === 'log' || kind === 'hash' || kind === 'server';
 
     var html = '';
     html += '<a class="back" href="#/security"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 6l6 6-6 6"/></svg> مسار الأمن</a>';
@@ -384,7 +384,7 @@
       '</div></div>';
 
     if (isLog) {
-      html += '<div class="section-title"><h2>' + esc(lab.panelTitle || 'ملف اللوج') + '</h2><span>بيانات داخل الصفحة</span></div>';
+      html += '<div class="section-title"><h2>' + esc(lab.panelTitle || 'ملف اللوج') + '</h2><span>' + esc(lab.panelTag || 'بيانات داخل الصفحة') + '</span></div>';
       html += '<div id="logLab"></div>';
       html += '<div class="ex-actions" style="margin-top:12px"><button class="btn ghost sm" id="labFixBtn" hidden>إيه اللي كان المفروض يحصل؟</button></div>';
       html += '<div class="card" id="labFix" hidden style="margin-top:12px"><div class="prose">' +
@@ -439,6 +439,8 @@
       window.PySecLabs.mountLog($('#logLab'), onLabPass);
     } else if (kind === 'hash') {
       window.PySecLabs.mountHash($('#logLab'), onLabPass);
+    } else if (kind === 'server') {
+      window.PySecLabs.mountServer($('#logLab'), onLabPass);
     } else {
       labCleanup = window.PySecLabs.mount('sqli', $('#labFrame'), onLabPass);
       $('#labReload').addEventListener('click', function () {

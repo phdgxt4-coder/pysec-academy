@@ -248,7 +248,7 @@
     var out = root.querySelector('#logOut');
     function show(kind, label, text) {
       out.hidden = false;
-      out.className = 'out ' + kind;
+      out.className = 'out ' + kind + ' prose';
       out.textContent = '';
       var l = document.createElement('span'); l.className = 'lbl'; l.textContent = label; out.appendChild(l);
       var d = document.createElement('div'); d.textContent = text; out.appendChild(d);
@@ -370,6 +370,201 @@
         });
         maybePass();
       });
+    });
+
+    return function () { };
+  };
+})();
+
+/* ---------- المعمل الرابع: تحصين إعدادات سيرفر ---------- */
+(function () {
+  'use strict';
+
+  function esc(s) {
+    return String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+  }
+
+  var SETTINGS = [
+    {
+      key: 'PermitRootLogin',
+      title: 'الدخول المباشر بحساب root عبر SSH',
+      options: [
+        { conf: 'yes', label: 'PermitRootLogin yes', safe: false,
+          note: 'root بيدخل بكلمة سر، فأي كلمة سر اتخمّنت أو اتسرّبت معناها السيرفر كله اتسلّم.' },
+        { conf: 'no', label: 'PermitRootLogin no', safe: true,
+          note: 'مفيش دخول مباشر بحساب root. كل واحد يدخل بحسابه، والصلاحية العالية بتتطلب وقت الحاجة بس.' }
+      ],
+      unsafe: 0
+    },
+    {
+      key: 'PasswordAuthentication',
+      title: 'كلمة السر كطريقة دخول للـ SSH',
+      options: [
+        { conf: 'yes', label: 'PasswordAuthentication yes', safe: false,
+          note: 'كلمة السر بتتخمّن بالبرامج. طول ما الباب ده مفتوح، فيه محاولات مستمرة على السيرفر.' },
+        { conf: 'no', label: 'PasswordAuthentication no', safe: true,
+          note: 'الدخول بمفاتيح بس (مفتاح عندك إنت، ومفيش حاجة تتخمّن).' }
+      ],
+      unsafe: 0
+    },
+    {
+      key: 'autoindex',
+      title: 'عرض محتويات المجلدات للزوار',
+      options: [
+        { conf: 'off', label: 'autoindex off', safe: true,
+          note: 'الزائر بيشوف الصفحات المسموح بيها بس، مش قائمة ملفات المجلد.' },
+        { conf: 'on', label: 'autoindex on', safe: false,
+          note: 'أي حد يفتح مجلد يشوف كل اللي جواه: نسخ احتياطية، ملفات إعدادات، ملفات قديمة منسيّة.' }
+      ],
+      unsafe: 1
+    },
+    {
+      key: 'DEBUG',
+      title: 'وضع التطوير في التطبيق',
+      options: [
+        { conf: 'true', label: 'DEBUG = true', safe: false,
+          note: 'رسائل الخطأ بتطلع بالتفاصيل: مسارات الملفات، أسماء الجداول، وأحيانًا أجزاء من الكود. ده دليل مجاني للمهاجم.' },
+        { conf: 'false', label: 'DEBUG = false', safe: true,
+          note: 'الخطأ بيطلع برسالة عامة، والتفاصيل بتتكتب في اللوج بتاعك إنت.' }
+      ],
+      unsafe: 0
+    },
+    {
+      key: 'bind-address',
+      title: 'قاعدة البيانات بتسمع على إيه',
+      options: [
+        { conf: '127.0.0.1', label: 'bind-address = 127.0.0.1', safe: true,
+          note: 'قاعدة البيانات بتتكلم مع التطبيق اللي على نفس الجهاز بس. مفيش حد من بره يوصلها.' },
+        { conf: '0.0.0.0', label: 'bind-address = 0.0.0.0', safe: false,
+          note: 'معناها: اسمع لكل العالم. أي سكان على الإنترنت هيلاقي قاعدة البيانات وممكن يجرّب كلمات سر.' }
+      ],
+      unsafe: 1
+    },
+    {
+      key: 'admin',
+      title: 'حساب الإدارة الافتراضي',
+      options: [
+        { conf: 'admin/admin', label: 'admin / admin', safe: false, rtl: true,
+          note: 'أشهر كلمة سر في الدنيا. برامج المسح بتجرّبها في أول ثانية.' },
+        { conf: 'admin / عشوائية + MFA', label: 'كلمة سر طويلة عشوائية + خطوة تحقق تانية', safe: true, rtl: true,
+          note: 'كلمة السر الافتراضية بتتشال، ويبقى معاها خطوة تحقق تانية، فكلمة سر مسروقة لوحدها مش كفاية.' }
+      ],
+      unsafe: 0
+    },
+    {
+      key: 'ports',
+      title: 'المنافذ المفتوحة على الإنترنت',
+      options: [
+        { conf: '22(admin), 80, 443', label: '22 من عنوان الإدارة بس، و80 و443 للعالم', safe: true, rtl: true,
+          note: 'اللي محتاج يكون متاح للناس متاح، والباب الإداري محصور على عنوان واحد.' },
+        { conf: '0-65535', label: 'كل المنافذ مفتوحة', safe: false, rtl: true,
+          note: 'كل خدمة شغالة على السيرفر بقت ظاهرة للعالم، حتى اللي نسيتها من سنين.' }
+      ],
+      unsafe: 1
+    }
+  ];
+
+  window.PySecLabs.mountServer = function (root, onPass) {
+    if (!root) return function () { };
+
+    var state = SETTINGS.map(function (s) { return s.unsafe; });
+
+    function confHtml() {
+      return SETTINGS.map(function (s, i) {
+        var o = s.options[state[i]];
+        return '<div class="srv-line"><span class="srv-k">' + esc(s.key) + '</span>' +
+          '<span class="srv-v" dir="auto">' + esc(o.conf) + '</span></div>';
+      }).join('');
+    }
+
+    function cardsHtml() {
+      return SETTINGS.map(function (s, i) {
+        var opts = s.options.map(function (o, j) {
+          return '<button type="button" class="srv-opt' + (state[i] === j ? ' on' : '') +
+            '" data-s="' + i + '" data-o="' + j + '"' + (o.rtl ? ' dir="rtl"' : '') + '>' +
+            '<span class="tick"></span><span class="srv-opt-t">' + esc(o.label) + '</span></button>';
+        }).join('');
+        return '<div class="srv-card" id="srvCard' + i + '">' +
+          '<div class="srv-head"><span class="srv-num">' + (i + 1) + '</span>' +
+          '<div class="srv-title">' + esc(s.title) + '</div></div>' +
+          '<div class="srv-opts">' + opts + '</div>' +
+          '<div class="srv-note" id="srvNote' + i + '" hidden></div></div>';
+      }).join('');
+    }
+
+    root.innerHTML =
+      '<div class="srv-wrap">' +
+        '<div class="srv-bar"><span class="dots"><i></i><i></i><i></i></span>' +
+          '<b>server.conf · school-web-01</b><span class="spacer"></span>' +
+          '<span class="srv-count" id="srvCount">لم يُفحص</span></div>' +
+        '<div class="srv-body" id="srvConf">' + confHtml() + '</div>' +
+      '</div>' +
+      '<div id="srvCards">' + cardsHtml() + '</div>' +
+      '<div class="ex-actions" style="margin-top:12px">' +
+        '<button class="btn primary sm" id="srvCheck">افحص السيرفر</button>' +
+      '</div>' +
+      '<div class="out" id="srvOut" hidden></div>';
+
+    var out = root.querySelector('#srvOut');
+    var countEl = root.querySelector('#srvCount');
+
+    function clearCard(i) {
+      var card = root.querySelector('#srvCard' + i);
+      var note = root.querySelector('#srvNote' + i);
+      card.classList.remove('bad', 'good');
+      note.hidden = true;
+      note.textContent = '';
+    }
+
+    root.querySelectorAll('[data-s]').forEach(function (b) {
+      b.addEventListener('click', function () {
+        var i = parseInt(b.getAttribute('data-s'), 10);
+        var j = parseInt(b.getAttribute('data-o'), 10);
+        state[i] = j;
+        root.querySelectorAll('[data-s="' + i + '"]').forEach(function (x) { x.classList.remove('on'); });
+        b.classList.add('on');
+        root.querySelector('#srvConf').innerHTML = confHtml();
+        clearCard(i);
+        out.hidden = true;
+        countEl.textContent = 'لم يُفحص';
+        countEl.className = 'srv-count';
+      });
+    });
+
+    root.querySelector('#srvCheck').addEventListener('click', function () {
+      var wrong = [];
+      SETTINGS.forEach(function (s, i) {
+        var o = s.options[state[i]];
+        var card = root.querySelector('#srvCard' + i);
+        var note = root.querySelector('#srvNote' + i);
+        card.classList.remove('bad', 'good');
+        card.classList.add(o.safe ? 'good' : 'bad');
+        note.hidden = false;
+        note.textContent = o.safe ? ('آمن ✓ ' + o.note) : ('لسه خطر: ' + o.note);
+        if (!o.safe) wrong.push(i + 1);
+      });
+
+      var safeCount = SETTINGS.length - wrong.length;
+      countEl.textContent = safeCount + ' من ' + SETTINGS.length + ' آمن';
+      countEl.className = 'srv-count ' + (wrong.length ? 'bad' : 'ok');
+
+      out.hidden = false;
+      out.textContent = '';
+      var lbl = document.createElement('span');
+      var body = document.createElement('div');
+      lbl.className = 'lbl';
+      if (!wrong.length) {
+        out.className = 'out ok prose';
+        lbl.textContent = 'السيرفر بقى محصّن ✓';
+        body.textContent = 'الإعدادات السبعة بقت آمنة. ده اللي اتقفل: دخول root المباشر، كلمة السر في SSH، عرض المجلدات، وضع التطوير، قاعدة البيانات المكشوفة، الحساب الافتراضي، والمنافذ المفتوحة.';
+        out.appendChild(lbl); out.appendChild(body);
+        onPass();
+      } else {
+        out.className = 'out err prose';
+        lbl.textContent = 'لسه فيه ' + wrong.length + ' إعداد خطر';
+        body.textContent = 'راجع الأرقام: ' + wrong.join('، ') + '. كل واحد فيهم بيقرا السبب تحت الكارت بتاعه.';
+        out.appendChild(lbl); out.appendChild(body);
+      }
     });
 
     return function () { };
