@@ -346,7 +346,8 @@
     SEC.labs.forEach(function (x) { if (x.id === id) lab = x; });
     if (!lab) { renderNotFound(); return; }
     var passed = !!progress.labs[lab.id];
-    var isLog = lab.kind === 'log';
+    var kind = lab.kind || 'iframe';
+    var isLog = kind === 'log' || kind === 'hash';
 
     var html = '';
     html += '<a class="back" href="#/security"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 6l6 6-6 6"/></svg> مسار الأمن</a>';
@@ -415,8 +416,10 @@
       }
     }
 
-    if (isLog) {
+    if (kind === 'log') {
       window.PySecLabs.mountLog($('#logLab'), onLabPass);
+    } else if (kind === 'hash') {
+      window.PySecLabs.mountHash($('#logLab'), onLabPass);
     } else {
       labCleanup = window.PySecLabs.mount('sqli', $('#labFrame'), onLabPass);
       $('#labReload').addEventListener('click', function () {
