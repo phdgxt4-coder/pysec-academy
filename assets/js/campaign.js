@@ -184,7 +184,7 @@
     var s = Object.assign({}, sim, spec || {});
     host.className = 'card sim-card';
     host.innerHTML =
-      '<div class="sim-head"><span class="sim-badge">محاكاة معزولة</span>' +
+      '<div class="sim-head"><span class="sim-badge">' + esc(spec.badge || 'محاكاة معزولة') + '</span>' +
       '<h3>' + esc(s.title) + '</h3>' +
       '<p class="dim small">حد أقصى ' + MAX_OPS + ' عملية لكل تشغيل · مفيش إنترنت ولا أرقام حقيقية ولا إرسال خارجي</p>' +
       '<p class="sim-note">' + esc(s.mission) + '</p></div>' +

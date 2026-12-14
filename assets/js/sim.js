@@ -19,7 +19,7 @@
 
   function head(spec) {
     return '<div class="sim-head">' +
-      '<span class="sim-badge">محاكاة معزولة</span>' +
+      '<span class="sim-badge">' + esc(spec.badge || 'محاكاة معزولة') + '</span>' +
       '<h3>' + esc(spec.title || 'هدف الاختبار الوهمي') + '</h3>' +
       (spec.subtitle ? '<p class="dim small">' + esc(spec.subtitle) + '</p>' : '') +
       '<p class="sim-note">كل اللي بيحصل هنا جوّه الصفحة: مفيش إنترنت ولا سيرفر حقيقي. الكود اللي بتكتبه بيتنفّذ على هدف وهمي بس.</p>' +
