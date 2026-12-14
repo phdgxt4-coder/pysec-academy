@@ -65,6 +65,11 @@
   function lessonSolved(l) {
     return l.exercises.length > 0 && l.exercises.every(function (e) { return !!progress.ex[e.id]; });
   }
+  function simCount() {
+    var map = window.PYSEC_SIMS || {};
+    return allLessons().filter(function (l) { return !!(l.sim || map[l.id]); }).length;
+  }
+
   function lessonSolvedCount(l) {
     return l.exercises.filter(function (e) { return !!progress.ex[e.id]; }).length;
   }
@@ -169,7 +174,7 @@
     html += '<a class="track" href="#/sim" style="margin-top:10px">' +
       '<div class="track-top"><span class="track-ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12h4l3 8 4-16 3 8h4"/></svg></span>' +
       '<div><h3>معمل المحاكاة</h3><p>سيرفر وهمي، قاعدة بيانات فيها ثغرة، ومستودع Git — كلهم جوه الصفحة ومن غير إنترنت.</p></div></div>' +
-      '<div class="meta"><span>5 محاكاة · حمل · حقن SQL · XSS · تسريب مفتاح · Git</span><span>مفتوح</span></div></a>';
+      '<div class="meta"><span>حمل · حقن SQL · XSS · تسريب مفتاح · SIM وبوابتين · Git</span><span>مفتوح</span></div></a>';
 
     html += noteBox('<b>الخصوصية:</b> تقدمك محفوظ في متصفحك بس. مفيش حساب، مفيش سيرفر، ومفيش أي بيانات بتطلع من جهازك.');
     html += noteBox('<b>في مسار الأمن:</b> كل التدريب على أهداف محاكاة جوه الصفحة. مفيش أي موقع حقيقي، والغرض تعليمي بالكامل.', 'gold');
@@ -268,10 +273,19 @@
     html += '</div></div>';
 
     var simSpec = l.sim || (window.PYSEC_SIMS || {})[l.id] || null;
-    if (simSpec) {
-      html += '<div class="section-title"><h2>محاكاة</h2><span>هدف وهمي</span></div>';
-      html += '<div id="simHost"></div>';
+    var sandbox = !simSpec;
+    if (sandbox) {
+      simSpec = {
+        kind: 'code',
+        title: 'ساحة تجربة: بايثون في المتصفح',
+        subtitle: 'مساحة حرة للدرس ده — الكود بيتنفّذ جوه الصفحة بس',
+        task: 'جرّب أفكار الدرس: عدّل الكود وشغّله، وشوف المخرجات أو الخطأ فورًا.',
+        starter: '# اكتب أي كود من الدرس وجرّبه هنا\nprint("جاهز")\n'
+      };
     }
+    html += '<div class="section-title"><h2>' + (sandbox ? 'ساحة تجربة' : 'محاكاة') + '</h2><span>' +
+      (sandbox ? 'تشغيل فوري' : 'هدف وهمي') + '</span></div>';
+    html += '<div id="simHost"></div>';
 
     if (l.example) {
       html += '<div class="section-title"><h2>جرّبه بنفسك</h2><span>شغّل وعدّل</span></div>';
@@ -388,10 +402,19 @@
     html += '</div></div>';
 
     var simSpec = l.sim || (window.PYSEC_SIMS || {})[l.id] || null;
-    if (simSpec) {
-      html += '<div class="section-title"><h2>محاكاة</h2><span>هدف وهمي</span></div>';
-      html += '<div id="simHost"></div>';
+    var sandbox = !simSpec;
+    if (sandbox) {
+      simSpec = {
+        kind: 'code',
+        title: 'ساحة تجربة: بايثون في المتصفح',
+        subtitle: 'مساحة حرة للدرس ده — الكود بيتنفّذ جوه الصفحة بس',
+        task: 'جرّب أفكار الدرس: عدّل الكود وشغّله، وشوف المخرجات أو الخطأ فورًا.',
+        starter: '# اكتب أي كود من الدرس وجرّبه هنا\nprint("جاهز")\n'
+      };
     }
+    html += '<div class="section-title"><h2>' + (sandbox ? 'ساحة تجربة' : 'محاكاة') + '</h2><span>' +
+      (sandbox ? 'تشغيل فوري' : 'هدف وهمي') + '</span></div>';
+    html += '<div id="simHost"></div>';
 
     if (l.example) {
       html += '<div class="section-title"><h2>جرّبه بنفسك</h2><span>شغّل وعدّل</span></div>';
@@ -427,6 +450,11 @@
       html += '<div class="section-title"><h2>اختبر فهمك</h2><span>' + l.quiz.length + ' سؤال</span></div>';
       l.quiz.forEach(function (q, i) { html += quizHtml(q, i); });
     }
+
+    html += '<div class="section-title"><h2>محاكاة إضافية</h2><span>هدف وهمي</span></div>';
+    html += '<a class="track" href="#/sim"><div class="track-top">' +
+      '<span class="track-ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12h4l3 8 4-16 3 8h4"/></svg></span>' +
+      '<div><h3>معمل المحاكاة</h3><p>سيرفر وهمي، حقن SQL، XSS، تسريب مفتاح، شبكة SIM وبوابتين، ومستودع Git — كله جوه الصفحة.</p></div></div></a>';
 
     var lab = SEC.labs[0];
     if (lab) {
@@ -611,7 +639,10 @@
       '<div class="kv"><span>تمارين بايثون المحلولة</span><b>' + trackSolved(PY) + ' من ' + trackTotal(PY) + '</b></div>' +
       '<div class="kv"><span>نسبة مسار بايثون</span><b>' + pyP + '%</b></div>' +
       '<div class="kv"><span>دروس بايثون المكتملة</span><b>' + PY.lessons.filter(lessonSolved).length + ' من ' + PY.lessons.length + '</b></div>' +
-      '<div class="kv"><span>المعامل المجتازة</span><b>' + labsPassed() + ' من ' + SEC.labs.length + '</b></div></div>';
+      '<div class="kv"><span>المعامل المجتازة</span><b>' + labsPassed() + ' من ' + SEC.labs.length + '</b></div>' +
+      '<div class="kv"><span>دروس فيها محاكاة</span><b>' + simCount() + ' من ' + allLessons().length + '</b></div>' +
+      '<div class="kv"><span>محاكاة في معمل المحاكاة</span><b>7</b></div></div>';
+    html += '<a class="btn ghost sm" href="#/sim" style="margin-top:10px">افتح معمل المحاكاة</a>';
 
     html += '<div class="section-title"><h2>الأوسمة</h2><span>' + badges.filter(function (b) { return b.on; }).length + '/' + badges.length + '</span></div>';
     html += '<div class="badge-grid">' + badges.map(function (b) {
