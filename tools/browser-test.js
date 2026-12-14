@@ -80,7 +80,7 @@ async function tapSel(page, sel) {
     const c = document.querySelector('.exercise[data-ex="py-01-ex1"]');
     const o = c.querySelector('.out');
     const h = c.querySelector('.hint');
-    return !o.hidden && o.textContent.indexOf('مش مطابقة') > -1 && !h.hidden;
+    return !o.hidden && o.textContent.indexOf('اللي طلع من كودك') > -1 && !h.hidden;
   }, { timeout: 30000 });
   check('wrong answer shows mismatch + auto hint', true);
   await page.evaluate(() => document.querySelector('.exercise[data-ex="py-01-ex1"]').scrollIntoView({ block: 'center' }));
@@ -91,7 +91,11 @@ async function tapSel(page, sel) {
   await setCode('py-01-ex1', 'print(7 + 5)\n');
   await tapSel(page, '.exercise[data-ex="py-01-ex1"] [data-act="check"]');
   await page.waitForFunction(() => document.querySelector('.exercise[data-ex="py-01-ex1"]').classList.contains('solved'), { timeout: 30000 });
-  check('correct answer marks exercise solved', true);
+  const okLine = await page.evaluate(() => {
+    const el = document.querySelector('.exercise[data-ex="py-01-ex1"] .ex-ok');
+    return el ? { text: el.textContent.trim(), dir: el.dir } : null;
+  });
+  check('correct answer marks exercise solved', !!okLine && okLine.text === 'مخرجاتك مطابقة للمطلوب.', okLine ? okLine.text : 'no .ex-ok');
   await page.evaluate(() => document.querySelector('.exercise[data-ex="py-01-ex1"]').scrollIntoView({ block: 'center' }));
   await sleep(300);
   await page.screenshot({ path: OUT + '/06-exercise-solved.png' });

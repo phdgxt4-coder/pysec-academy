@@ -527,6 +527,40 @@
     });
   }
 
+  function outLabel(box, text) {
+    var l = document.createElement('span');
+    l.className = 'lbl';
+    l.textContent = text;
+    box.appendChild(l);
+  }
+  function outBody(box, text) {
+    var d = document.createElement('div');
+    d.className = 'out-body';
+    d.textContent = text;
+    box.appendChild(d);
+  }
+  function showDiff(box, want, got) {
+    box.hidden = false;
+    box.className = 'out err';
+    box.textContent = '';
+    outLabel(box, 'المطلوب');
+    outBody(box, want || '(مفيش طباعة)');
+    outLabel(box, 'اللي طلع من كودك');
+    outBody(box, got || '(مفيش طباعة)');
+  }
+  function showOkLine(box, text) {
+    var old = box.parentNode.querySelector('.ex-ok');
+    if (old) old.parentNode.removeChild(old);
+    var d = document.createElement('div');
+    d.className = 'ex-ok';
+    d.dir = 'rtl';
+    d.textContent = text;
+    box.parentNode.insertBefore(d, box.nextSibling);
+  }
+  function clearOkLine(box) {
+    var old = box.parentNode.querySelector('.ex-ok');
+    if (old) old.parentNode.removeChild(old);
+  }
   function showOut(box, kind, label, text) {
     if (!box) return;
     box.hidden = false;
@@ -663,6 +697,7 @@
 
       bRun.addEventListener('click', function () {
         busy(bRun, true, '...');
+        clearOkLine(out);
         if (!window.PyRunner.isReady()) showOut(out, '', 'جاري تحضير بايثون', 'أول تشغيل بيحمّل محرّك بايثون (حجمه ~10 ميجا). بعد كده بيبقى جاهز.');
         window.PyRunner.run(ta.value).then(function (res) {
           busy(bRun, false);
@@ -690,12 +725,17 @@
           var got = normalize(res.out);
           var want = normalize(ex.expected);
           if (got === want) {
-            showOut(out, 'ok', 'تمام ✓', got + '\n\n— مخرجاتك مطابقة للمطلوب.');
+            out.hidden = false;
+            out.className = 'out ok';
+            out.textContent = '';
+            outLabel(out, 'المخرجات');
+            outBody(out, got);
+            showOkLine(out, 'مخرجاتك مطابقة للمطلوب.');
             markSolved();
           } else {
             attempts++;
-            var diff = 'المطلوب:\n' + want + '\n\nاللي طلع من كودك:\n' + (got.length ? got : '(مفيش طباعة)');
-            showOut(out, 'err', 'المخرجات مش مطابقة', diff);
+            clearOkLine(out);
+            showDiff(out, want, got);
             showHint();
             if (attempts >= 3) {
               var sol = card.querySelector('.solution');

@@ -99,7 +99,9 @@
           var frag = document.createDocumentFragment();
           if (before) frag.appendChild(document.createTextNode(before));
           frag.appendChild(a);
-          var showGloss = t.gloss && glosses < MAX_GLOSS;
+          var host = node.parentNode;
+          var inProse = host.closest ? host.closest('.prose, .ex-head p, .hint, .quiz-q') : null;
+          var showGloss = t.gloss && glosses < MAX_GLOSS && !!inProse;
           if (showGloss) {
             var g = document.createElement('span');
             g.className = 'gloss';
