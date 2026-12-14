@@ -81,8 +81,9 @@
       q('#fChart').innerHTML = bars || '<i style="height:3%"></i>';
 
       q('#fLog').innerHTML = st.log.slice(-9).map(function (l) {
-        return '<div class="sim-line ' + l.k + '">' + esc(l.t) + '</div>';
-      }).join('') || '<div class="sim-line dim">اللوج فاضي — ابدأ الحمل.</div>';
+        var d = /[\u0600-\u06FF]/.test(l.t) && !/^GET|^POST/.test(l.t) ? 'rtl' : 'ltr';
+        return '<div class="sim-line ' + l.k + '" dir="' + d + '">' + esc(l.t) + '</div>';
+      }).join('') || '<div class="sim-line dim" dir="rtl">اللوج فاضي — ابدأ الحمل.</div>';
     }
 
     function logLine(text, kind) {
@@ -217,7 +218,7 @@
 
     host.innerHTML = head(spec) +
       '<p class="dim small">قاعدة البيانات دي حقيقية (sqlite) بس جوّه الذاكرة وببيانات وهمية. جرّب تدخل اسم مستخدم فيه <code>\' OR \'1\'=\'1</code> وشوف الكود الضعيف بيسرّب إيه.</p>' +
-      '<div class="editor-wrap"><textarea spellcheck="false" dir="ltr" data-s="code"></textarea></div>' +
+      '<div class="editor-wrap"><textarea spellcheck="false" dir="ltr" data-s="code" style="height:300px"></textarea></div>' +
       '<div class="sim-row"><label class="sim-field">اسم المستخدم<input data-s="user" dir="ltr" value="amr"></label>' +
       '<label class="sim-field">كلمة المرور<input data-s="pass" dir="ltr" value="x"></label></div>' +
       '<div class="ex-actions"><button class="btn primary sm" data-s="run">▶ شغّل على السيرفر الوهمي</button>' +
@@ -250,11 +251,11 @@
         if (data.error) { out.textContent = 'قاعدة البيانات رجّعت خطأ: ' + data.error; return; }
         var rows = data.rows || [];
         if (!rows.length) {
-          out.innerHTML = '<p class="sim-verdict ok">مفيش تسريب: الاستعلام رجّع صفر صفوف.</p>';
+          out.innerHTML = '<p class="sim-verdict ok" dir="rtl">مفيش تسريب: الاستعلام رجّع صفر صفوف</p>';
           return;
         }
-        var html = '<p class="sim-verdict ' + (rows.length > 1 ? 'bad' : '') + '">' +
-          (rows.length > 1 ? 'تسريب! رجّع ' + rows.length + ' صفوف من غير كلمة مرور صح.' : 'رجّع صف واحد (السلوك الطبيعي).') + '</p>' +
+        var html = '<p class="sim-verdict ' + (rows.length > 1 ? 'bad' : '') + '" dir="rtl">' +
+          (rows.length > 1 ? 'تسريب! رجّع ' + rows.length + ' صفوف من غير كلمة مرور صحيحة' : 'رجّع صف واحد (السلوك الطبيعي)') + '</p>' +
           '<table class="sim-table" dir="ltr"><tr><th>username</th><th>role</th></tr>';
         rows.forEach(function (r) { html += '<tr><td>' + esc(r[0]) + '</td><td>' + esc(r[1]) + '</td></tr>'; });
         out.innerHTML = html + '</table>';
@@ -279,6 +280,7 @@
     function p(text, cls) {
       var line = el('div', 'sim-line ' + (cls || ''));
       line.textContent = text;
+      line.setAttribute('dir', /[\u0600-\u06FF]/.test(text) ? 'rtl' : 'ltr');
       out.appendChild(line);
       out.scrollTop = out.scrollHeight;
     }
