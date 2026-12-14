@@ -358,6 +358,7 @@ window.PYSEC_SECURITY = {
     code: 'response = """HTTP/1.1 200 OK\nServer: nginx/1.18.0\nX-Powered-By: PHP/7.4.3\nSet-Cookie: PHPSESSID=abc123; path=/\nContent-Type: text/html"""\n\nfor line in response.splitlines()[1:]:\n    key, _, value = line.partition(":")\n    print(f"{key.strip():<14} -> {value.strip()}")',
     note: 'ثلاث معلومات في سطرين: nginx بنسخة قديمة، PHP 7.4، وجلسة اسمها PHPSESSID.'
   },
+  exercises: [{"id": "sec-05-ex1", "prompt": "مهمة تنفيذ: عندك قائمة مسارات ظهرت في الاستطلاع. اطبع بس مسارات الإدارة (اللي فيها <code>admin</code>).", "starter": "paths = [\"/index.html\", \"/admin/login\", \"/about\", \"/admin/export\"]\n# اطبع مسارات الإدارة\n", "expected": "/admin/login\n/admin/export", "hint": "لف على القائمة واختبر إن كلمة admin موجودة في المسار.", "solution": "paths = [\"/index.html\", \"/admin/login\", \"/about\", \"/admin/export\"]\nfor p in paths:\n    if \"admin\" in p:\n        print(p)"}],
   quiz: [
     {
       q: 'ليه ملف robots.txt بيهم المهاجم؟',
@@ -410,6 +411,7 @@ window.PYSEC_SECURITY = {
     code: 'status = 403\nbody = {"error": "forbidden", "user": "student"}\n\nlabel = {\n    200: "نجاح", 400: "طلب غلط", 401: "مش متأكد من الهوية",\n    403: "معروف وممنوع", 404: "مش موجود", 500: "مشكلة سيرفر"\n}.get(status, "غير معروف")\nprint(status, label)\nprint("المستخدم اللي في الرد:", body["user"])',
     note: 'رد 403 مع اسم المستخدم معناه إن النظام عارفك ورفضك — وده كمان معناه إن الـ IDOR محتمل لو غيّرت الرقم.'
   },
+  exercises: [{"id": "sec-06-ex1", "prompt": "مهمة تنفيذ: عندك رد فيه كود الحالة. اطبع <code>الحالة: 403</code> لو الكود 403، و<code>الحالة: غير معروفة</code> غير كده.", "starter": "response = {\"status\": 403, \"body\": \"forbidden\"}\n# اطبع الحالة\n", "expected": "الحالة: 403", "hint": "اختبر كود الحالة واطبع بـ f-string.", "solution": "response = {\"status\": 403, \"body\": \"forbidden\"}\nif response[\"status\"] == 403:\n    print(f\"الحالة: {response['status']}\")\nelse:\n    print(\"الحالة: غير معروفة\")"}],
   quiz: [
     {
       q: 'إيه الفرق بين <code>401</code> و<code>403</code>؟',
@@ -461,6 +463,7 @@ window.PYSEC_SECURITY = {
     code: 'user = "admin\' --"\n\nunsafe = "SELECT * FROM users WHERE name = \'" + user + "\'"\nprint("الاستعلام الملزوق:")\nprint(unsafe)\nprint()\nprint("الآمن: نفس النص، بس بيتمرر كقيمة:")\nprint("SELECT * FROM users WHERE name = ?", "| القيمة:", user)',
     note: 'في النسخة الآمنة، علامة التنصيص جزء من القيمة نفسها ومش بتقفل أي نص في الاستعلام.'
   },
+  exercises: [{"id": "sec-07-ex1", "prompt": "مهمة تنفيذ: دالة <code>is_suspicious(value)</code> بترجّع True لو المدخل فيه علامة تنصيص مفردة أو شرطتين، واطبع نتيجتها على <code>admin' --</code>.", "starter": "def is_suspicious(value):\n    # افحص\n    pass\n\nprint(is_suspicious(\"admin' --\"))\n", "expected": "True", "hint": "اختبر وجود علامة التنصيص أو الشرطتين في النص.", "solution": "def is_suspicious(value):\n    return \"'\" in value or \"--\" in value\n\nprint(is_suspicious(\"admin' --\"))"}],
   quiz: [
     {
       q: 'إيه الجوهر المشترك بين كل أنواع الحقن؟',
@@ -518,6 +521,7 @@ window.PYSEC_SECURITY = {
     code: 'import hashlib\n\n# تسريب من موقع تاني (محاكاة): هاشات لكلمات سر مسربة\nleaked = {hashlib.sha256(b"123456").hexdigest(), hashlib.sha256(b"mona2024").hexdigest()}\n\n# الحساب عندنا بيخزن نفس النوع من الهاش (غلط: لازم bcrypt)\nstored = hashlib.sha256(b"mona2024").hexdigest()\n\nprint("موجودة في التسريب؟", stored in leaked)\nprint("يعني المهاجم يدخل الحساب من غير أي تخمين")',
     note: 'عشان كده الهاش لازم يكون بطيء ومعه salt لكل مستخدم: التسريب ما يبقاش مفيد على موقع تاني.'
   },
+  exercises: [{"id": "sec-08-ex1", "prompt": "مهمة تنفيذ: عندك قاموس محاولات فاشلة لكل مستخدم. اطبع أسماء اللي عدّوا 3 محاولات أو أكتر (اسم في كل سطر).", "starter": "attempts = {\"admin\": 6, \"mona\": 1, \"sara\": 3}\n# اطبع اللي عدّوا 3\n", "expected": "admin\nsara", "hint": "لف على عناصر القاموس واختبر العدد.", "solution": "attempts = {\"admin\": 6, \"mona\": 1, \"sara\": 3}\nfor user, n in attempts.items():\n    if n >= 3:\n        print(user)"}],
   quiz: [
     {
       q: 'إيه هو password spraying؟',
@@ -574,6 +578,7 @@ window.PYSEC_SECURITY = {
     code: 'import html\n\ncomment = \'<img src=x onerror="alert(1)">\'\n\nprint("طباعة مباشرة (خطر):")\nprint(f"<div>{comment}</div>")\nprint()\nprint("مع الترميز (آمن):")\nprint(f"<div>{html.escape(comment)}</div>")',
     note: 'في الحالة الآمنة المتصفح بيعرض النص زي ما هو، ومش بينفّذ أي حاجة.'
   },
+  exercises: [{"id": "sec-09-ex1", "prompt": "مهمة تنفيذ: اعمل دالة <code>escape(text)</code> بتحوّل أقواس الزاوية لتمثيلها النصي، واطبع نتيجة تهريب <code>&lt;b&gt;</code>.", "starter": "def escape(text):\n    # هرّب\n    pass\n\nprint(escape(\"<b>\"))\n", "expected": "&lt;b&gt;", "hint": "بدّل القوسين بـ replace لتمثيلهما النصي.", "solution": "def escape(text):\n    return text.replace(\"<\", \"&lt;\").replace(\">\", \"&gt;\")\n\nprint(escape(\"<b>\"))"}],
   quiz: [
     {
       q: 'إيه أخطر شكل من أشكال XSS؟',
