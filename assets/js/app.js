@@ -48,7 +48,7 @@
     t.textContent = msg;
     t.className = 'toast show' + (kind ? ' ' + kind : '');
     clearTimeout(toastTimer);
-    toastTimer = setTimeout(function () { t.className = 'toast' + (kind ? ' ' + kind : ''); }, 1800);
+    toastTimer = setTimeout(function () { t.className = 'toast' + (kind ? ' ' + kind : ''); }, 1300);
   }
   function pct(a, b) { return b > 0 ? Math.round((a / b) * 100) : 0; }
 
