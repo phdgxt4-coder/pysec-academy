@@ -22,7 +22,7 @@ window.PYSEC_SECURITY = {
         { title: 'أساسيات الويب: الطلب والاستجابة', state: 'ready', route: '#/security/sec-06' },
         { title: 'الحقن (Injection) بأنواعه', state: 'ready', route: '#/security/sec-07' },
         { title: 'المصادقة المكسورة والجلسات', state: 'ready', route: '#/security/sec-08' },
-        { title: 'XSS و CSRF', state: 'ready', route: '#/security/sec-09' },
+        { title: 'XSS مع CSRF', state: 'ready', route: '#/security/sec-09' },
         { title: 'IDOR: الوصول لحاجة مش بتاعتك', state: 'ready', route: '#/security/sec-10' },
         { title: 'رفع الملفات و SSRF', state: 'ready', route: '#/security/sec-11' },
         { title: 'أسرار في الكود وتبعيات قديمة', state: 'ready', route: '#/security/sec-12' },
@@ -198,7 +198,7 @@ window.PYSEC_SECURITY = {
   sections: [
     {
       h: 'كلمات المرور: هاش مش تشفير',
-      p: 'متخزّنش كلمة السر أبدًا، ولا تشفّرها (التشفير قابل للفك). خزّن <b>هاش</b> مع <b>salt</b> عشوائي لكل مستخدم، باستخدام خوارزمية بطيئة معمولة لكده زي bcrypt أو argon2. الـ MD5 و SHA-1 سريعين جدًا، فالتخمين بيهم رخيص.',
+      p: 'متخزّنش كلمة السر أبدًا، ولا تشفّرها (التشفير قابل للفك). خزّن <b>هاش</b> مع <b>salt</b> عشوائي لكل مستخدم، باستخدام خوارزمية بطيئة معمولة لكده زي bcrypt أو argon2. الـ MD5 وSHA-1 سريعين جدًا، فالتخمين بيهم رخيص.',
       code: '# الشكل الصح (bcrypt)\n# import bcrypt\n# h = bcrypt.hashpw(password.encode(), bcrypt.gensalt())\n# bcrypt.checkpw(password.encode(), h)  -> True/False\n\nimport hashlib\nprint(hashlib.md5(b"123456").hexdigest())  # سريع جدًا = غير آمن'
     },
     {
@@ -287,7 +287,7 @@ window.PYSEC_SECURITY = {
         '<li>أسرار أو بيانات حساسة مكشوفة</li>' +
         '<li>تحقق غير كافٍ من المدخلات على السيرفر</li>' +
         '<li>تسجيل ومراقبة غير كافيين</li>' +
-        '<li>استثناءات وأخطاء بتكشف تفاصيل (SSRF و Mishandling)</li>' +
+        '<li>استثناءات وأخطاء بتكشف تفاصيل (SSRF مع Mishandling)</li>' +
         '</ul>راجع القائمة على مشروعك مرة كل فترة، مش بعد الحادثة.'
     }
   ],
@@ -539,7 +539,7 @@ window.PYSEC_SECURITY = {
 /* ---------------------------------------------------------------- sec-09 */
 {
   id: 'sec-09',
-  title: 'XSS و CSRF',
+  title: 'XSS مع CSRF',
   level: 'هجوم',
   minutes: 18,
   goal: 'تفهم الاتنين: كود بيتنفّذ في متصفح الضحية، وطلب بيتنفّذ باسمها.',

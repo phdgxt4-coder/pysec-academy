@@ -206,7 +206,7 @@ window.PYSEC_PYTHON = {
     {
       id: 'py-03-ex1',
       prompt: 'اطبع الأرقام من 1 لـ 5، كل رقم في سطر لوحده.',
-      starter: '# استخدم for و range\n',
+      starter: '# استخدم for مع range\n',
       expected: '1\n2\n3\n4\n5',
       hint: '<code>range(1, 6)</code> بيوصل لـ 5 لأن الحد الأخير مش داخل.',
       solution: 'for i in range(1, 6):\n    print(i)'
@@ -412,7 +412,7 @@ window.PYSEC_PYTHON = {
       p: '<code>ValueError</code> قيمة غلط للنوع، <code>ZeroDivisionError</code> قسمة على صفر، <code>KeyError</code> مفتاح مش موجود، <code>IndexError</code> فهرس خارج القائمة، <code>TypeError</code> نوع مش مناسب للعملية، و<code>NameError</code> اسم مش معرّف.'
     },
     {
-      h: 'finally و else',
+      h: 'finally مع else',
       p: '<code>else</code> بيتنفّذ لو مفيش خطأ، و<code>finally</code> بيتنفّذ في كل الحالات — مناسب لإغلاق ملف أو تنظيف.',
       code: 'try:\n    x = 10 / 2\nexcept ZeroDivisionError:\n    print("مش هينفع")\nelse:\n    print(f"النتيجة {x}")\nfinally:\n    print("انتهى")'
     },
@@ -624,7 +624,7 @@ window.PYSEC_PYTHON = {
   goal: 'تستخدم كود جاهز من مكتبة بايثون بدل ما تكتبه من الصفر.',
   sections: [
     {
-      h: 'import و from',
+      h: 'import مع from',
       p: 'المكتبة القياسية فيها مئات المديولات جاهزة: <code>math</code> للحساب، <code>random</code> للعشوائي، <code>json</code> للتحويل، <code>datetime</code> للتواريخ. <code>import math</code> بتجيب المديول كله، و<code>from math import sqrt</code> بتجيب دالة واحدة.',
       code: 'import math\nfrom math import sqrt\n\nprint(math.pi)\nprint(sqrt(81))'
     },
@@ -775,7 +775,7 @@ window.PYSEC_PYTHON = {
   goal: 'تنتج قيم واحدة واحدة بدل ما تحطها كلها في الذاكرة.',
   sections: [
     {
-      h: 'iter و next',
+      h: 'iter مع next',
       p: 'أي حاجة تقدر تلف عليها بـ <code>for</code> هي مكرّر. <code>next()</code> بتجيب القيمة اللي بعدها، ولما تخلص بيرفع <code>StopIteration</code>.',
       code: 'nums = iter([10, 20])\nprint(next(nums))\nprint(next(nums))'
     },
@@ -928,7 +928,7 @@ window.PYSEC_PYTHON = {
       code: 'def total(numbers: list[int]) -> int:\n    return sum(numbers)\n\nprint(total([1, 2, 3]))'
     },
     {
-      h: 'None و Optional',
+      h: 'None مع Optional',
       p: 'لو الدالة ممكن ترجّع <code>None</code>، اكتبها صريح: <code>int | None</code>. ده بيمنع المستخدم إنه ينسى يتحقق من الحالة الفاضية.',
       code: 'def first(items: list[int]) -> int | None:\n    return items[0] if items else None\n\nprint(first([7]))\nprint(first([]))'
     }
@@ -1065,7 +1065,7 @@ window.PYSEC_PYTHON = {
       code: '# متزامن: التاني بيستنى الأول\n# غير متزامن: الاتنين بيبدأوا مع بعض وبيستنوا في نفس الوقت'
     },
     {
-      h: 'async def و await',
+      h: 'async def مع await',
       p: 'الدالة اللي فيها <code>async def</code> بترجّع كوروتين، مش نتيجة. لازم تشغّلها بـ <code>await</code> جوه دالة async تانية، أو بـ <code>asyncio.run()</code> من برّه. و<code>await</code> معناها: استنى النتيجة هنا من غير ما تقفل الدالة اللي بعدها.',
       code: 'import asyncio\n\nasync def get_name():\n    await asyncio.sleep(0.01)\n    return "وصلة"\n\nasync def main():\n    name = await get_name()\n    print(name)\n\nasyncio.run(main())'
     },
