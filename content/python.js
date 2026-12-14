@@ -705,7 +705,8 @@ window.PYSEC_PYTHON = {
       expected: '{"name": "منى", "age": 21}\n21',
       hint: 'استخدم <code>json.dumps(data, ensure_ascii=False)</code> وبعدين <code>json.loads(...)["age"]</code>.',
       solution: 'import json\n\ndata = {"name": "منى", "age": 21}\ntext = json.dumps(data, ensure_ascii=False)\nprint(text)\nprint(json.loads(text)["age"])'
-    }
+    },
+    {"id": "py-09-ex4", "prompt": "مهمة تنفيذ: استورد <code>sqrt</code> من <code>math</code> واطبع جذر 81.", "starter": "# استورد واطبع\n", "expected": "9.0", "hint": "<code>from math import sqrt</code> ثم <code>print(sqrt(81))</code>.", "solution": "from math import sqrt\nprint(sqrt(81))"}
   ],
   quiz: [
     {
@@ -786,7 +787,8 @@ window.PYSEC_PYTHON = {
       expected: "{'علي': 3, 'منى': 3}",
       hint: '<code>{w: len(w) for w in words}</code>',
       solution: 'words = ["علي", "منى"]\nprint({w: len(w) for w in words})'
-    }
+    },
+    {"id": "py-10-ex4", "prompt": "مهمة تنفيذ: بقائمة comprehension اطبع مربعات الأرقام من 1 لـ 4 في قائمة واحدة.", "starter": "# comprehension في سطر\n", "expected": "[1, 4, 9, 16]", "hint": "<code>print([n * n for n in range(1, 5)])</code>.", "solution": "print([n * n for n in range(1, 5)])"}
   ],
   quiz: [
     {
@@ -857,7 +859,8 @@ window.PYSEC_PYTHON = {
       expected: '5\n6',
       hint: 'كل <code>next(nums)</code> بترجّع القيمة اللي بعدها وبتقدّم المكرّر.',
       solution: 'nums = iter([5, 6])\nprint(next(nums))\nprint(next(nums))'
-    }
+    },
+    {"id": "py-11-ex4", "prompt": "مهمة تنفيذ: اكتب مولّد <code>countdown(n)</code> بيرجّع الأرقام من n لـ 1، واطبع عناصره في قائمة.", "starter": "def countdown(n):\n    while n > 0:\n        # اكتب yield\n        n -= 1\n\nprint(list(countdown(3)))\n", "expected": "[3, 2, 1]", "hint": "جوه الحلقة: <code>yield n</code> قبل التنقيص.", "solution": "def countdown(n):\n    while n > 0:\n        yield n\n        n -= 1\n\nprint(list(countdown(3)))"}
   ],
   quiz: [
     {
@@ -933,7 +936,8 @@ window.PYSEC_PYTHON = {
       expected: 'قبل\nتم',
       hint: 'جوه الـ wrapper اطبع <code>"قبل"</code> الأول، وبعدين <code>return func()</code>.',
       solution: 'def logged(func):\n    def wrapper():\n        print("قبل")\n        return func()\n    return wrapper\n\n@logged\ndef work():\n    return "تم"\n\nprint(work())'
-    }
+    },
+    {"id": "py-12-ex4", "prompt": "مهمة تنفيذ: اكتب ديكوريتور <code>twice</code> بينفّذ الدالة مرتين، وطبّقه على دالة بترجّع <code>مرحبا</code>، فالمخرجات تبقى سطرين.", "starter": "def twice(func):\n    def wrapper():\n        # نفّذ مرتين\n        pass\n    return wrapper\n\n@twice\ndef greet():\n    print(\"مرحبا\")\n\ngreet()\n", "expected": "مرحبا\nمرحبا", "hint": "جوه wrapper نادي <code>func()</code> مرتين.", "solution": "def twice(func):\n    def wrapper():\n        func()\n        func()\n    return wrapper\n\n@twice\ndef greet():\n    print(\"مرحبا\")\n\ngreet()"}
   ],
   quiz: [
     {
@@ -1005,7 +1009,8 @@ window.PYSEC_PYTHON = {
       expected: 'None\n7',
       hint: 'لو القائمة فاضية <code>items[0]</code> هيرفع <code>IndexError</code>، فاختبر <code>if not items:</code> الأول.',
       solution: 'def first(items: list[int]) -> int | None:\n    if not items:\n        return None\n    return items[0]\n\nprint(first([]))\nprint(first([7]))'
-    }
+    },
+    {"id": "py-13-ex4", "prompt": "مهمة تنفيذ: اكتب دالة <code>total(a: int, b: int) -> int</code> بترجّع المجموع، واطبع ناتج 3 و4.", "starter": "def total(a: int, b: int) -> int:\n    # ارجع المجموع\n    pass\n\nprint(total(3, 4))\n", "expected": "7", "hint": "<code>return a + b</code> — التلميحات للتوضيح، الحساب زي العادي.", "solution": "def total(a: int, b: int) -> int:\n    return a + b\n\nprint(total(3, 4))"}
   ],
   quiz: [
     {
@@ -1075,7 +1080,8 @@ window.PYSEC_PYTHON = {
       expected: 'فشل متوقع',
       hint: 'نوع الخطأ اللي بيرفعه assert اسمه <code>AssertionError</code>.',
       solution: 'try:\n    assert 1 == 2\nexcept AssertionError:\n    print("فشل متوقع")'
-    }
+    },
+    {"id": "py-14-ex4", "prompt": "مهمة تنفيذ: الدالة <code>double</code> فيها غلطة والاختبار بيفشل بسببها. صحّح الدالة لحد ما الاختبار يعدّي، وبعدين اطبع <code>الاختبار نجح</code>.", "starter": "def double(n):\n    return n * 3   # غلطة: المفروض ضعف الرقم\n\ndef test_double():\n    assert double(3) == 6\n\ntest_double()\n# اطبع \"الاختبار نجح\" بعد ما الاختبار يعدّي\n", "expected": "الاختبار نجح", "hint": "ضِعف الرقم يعني <code>n * 2</code>. لو الـ assert فشل هتلاقي AssertionError، وده معناه إن الإصلاح لسه مش مظبوط.", "solution": "def double(n):\n    return n * 2\n\ndef test_double():\n    assert double(3) == 6\n\ntest_double()\nprint(\"الاختبار نجح\")"}
   ],
   quiz: [
     {
@@ -1151,7 +1157,8 @@ window.PYSEC_PYTHON = {
       expected: '[1, 2]',
       hint: 'جوه main: <code>print(await asyncio.gather(one(), two()))</code>.',
       solution: 'import asyncio\n\nasync def one():\n    return 1\n\nasync def two():\n    return 2\n\nasync def main():\n    print(await asyncio.gather(one(), two()))\n\nasyncio.run(main())'
-    }
+    },
+    {"id": "py-15-ex4", "prompt": "مهمة تنفيذ: اكتب دالة async اسمها <code>one()</code> بترجّع 1، وشغّلها بـ asyncio.run واطبع الناتج.", "starter": "import asyncio\n\nasync def one():\n    # ارجع 1\n    pass\n\nprint(asyncio.run(one()))\n", "expected": "1", "hint": "جوه الدالة: <code>return 1</code>، والتشغيل بـ <code>asyncio.run</code>.", "solution": "import asyncio\n\nasync def one():\n    return 1\n\nprint(asyncio.run(one()))"}
   ],
   quiz: [
     {
@@ -1226,7 +1233,8 @@ window.PYSEC_PYTHON = {
       expected: 'مفيش بايو',
       hint: '<code>data.get("bio", "مفيش بايو")</code> — من غير <code>data["bio"]</code> عشان ما يرفعش KeyError.',
       solution: 'import json\n\nraw = \'{"name": "Wasla", "stars": 5}\'\ndata = json.loads(raw)\nprint(data.get("bio", "مفيش بايو"))'
-    }
+    },
+    {"id": "py-16-ex4", "prompt": "مهمة تنفيذ: عندك نص JSON فيه اسم وسن. حوّله لقاموس بـ <code>json.loads</code> واطبع <code>الاسم: منى</code>.", "starter": "import json\n\ndata = '{\"name\": \"منى\", \"age\": 21}'\n# حوّل واطبع\n", "expected": "الاسم: منى", "hint": "<code>obj = json.loads(data)</code> ثم اطبع <code>obj[\"name\"]</code>.", "solution": "import json\n\ndata = '{\"name\": \"منى\", \"age\": 21}'\nobj = json.loads(data)\nprint(f\"الاسم: {obj['name']}\")"}
   ],
   quiz: [
     {
