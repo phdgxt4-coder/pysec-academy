@@ -26,6 +26,7 @@
       var d = e.data || {};
       if (d.type === 'booting') { emit({ type: 'booting', stage: d.stage }); return; }
       if (d.type === 'progress') { emit({ type: 'progress', loaded: d.loaded, total: d.total }); return; }
+      if (d.type === 'pkg') { emit({ type: 'pkg', name: d.name }); return; }
       if (d.type === 'ready') {
         ready = true; booting = false; bootError = null;
         emit({ type: 'ready' });

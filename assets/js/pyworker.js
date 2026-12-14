@@ -100,6 +100,13 @@ async function runCode(id, code) {
   }
   var proxy = null;
   try {
+    /* بعض الوحدات مش مدمجة في المحرّك الأساسي (زي sqlite3) وبتتحمّل عند أول استخدام */
+    if (/\bsqlite3\b/.test(code)) {
+      try {
+        self.postMessage({ type: 'pkg', id: id, name: 'sqlite3' });
+        await pyodide.loadPackage('sqlite3');
+      } catch (e0) { /* هنحاول التشغيل عادي، والخطأ هيظهر للمستخدم */ }
+    }
     pyodide.globals.set('__USER_CODE__', code);
     proxy = await pyodide.runPythonAsync('await __run_user_code_async(__USER_CODE__)');
     var arr = proxy.toJs();
