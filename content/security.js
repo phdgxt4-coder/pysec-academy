@@ -951,7 +951,7 @@ window.PYSEC_SECURITY = {
 {
   id: 'sec-13',
   title: 'الهندسة الاجتماعية والتصيّد',
-  level: 'هجوم',
+  level: 'دفاع',
   minutes: 15,
   goal: 'تفهم إن أخطر ثغرة غالبًا مش في الكود: في القرار البشري.',
   sections: [
@@ -961,7 +961,7 @@ window.PYSEC_SECURITY = {
     },
     {
       h: 'التصيّد وأشكاله',
-      p: 'إيميل أو رسالة فيها لينك لنطاق مشابه (<code>paypa1.com</code>، <code>micros0ft-support.com</code>). و<b>التصيّد الموجّه</b> بيستخدم معلومات عنك. و<b>MFA fatigue</b>: يبعت طلبات موافقة كتير لحد ما تضغط «موافق» من الزهق.'
+      p: 'إيميل أو رسالة فيها لينك لنطاق مشابه (<code>paypa1.example</code>، <code>micros0ft-support.example</code>). و<b>التصيّد الموجّه</b> بيستخدم معلومات عنك. و<b>MFA fatigue</b>: يبعت طلبات موافقة كتير لحد ما تضغط «موافق» من الزهق. وفيه فرق مهم: <b>hostname</b> هو اسم المضيف الكامل زي ما هو مكتوب، أما <b>النطاق المسجّل</b> (registrable domain) فهو الجزء اللي بيملكه شخص واحد، ومعرفته محتاجة قائمة النطاقات العامة (<code>public suffix list</code>) — فمفيش قاعدة «آخر جزئين»، لأن <code>co.uk</code> و<code>com.au</code> امتدادات مركبة. وكل الأمثلة هنا على نطاقات محجوزة للتدريب (<code>.example</code>).'
     },
     {
       h: 'انتحال الدعم الفني',
@@ -974,8 +974,8 @@ window.PYSEC_SECURITY = {
   ],
   example: {
     title: 'مثال: النطاق الحقيقي مش اللي في اللينك',
-    code: 'from urllib.parse import urlparse\n\nurls = [\n    "https://accounts.google.com/login",\n    "https://accounts.google.com.verify-login.top/session",\n    "https://google.com@evil.example/login",\n]\n\nfor u in urls:\n    host = urlparse(u).hostname\n    print(f"{u}\\n  -> النطاق الحقيقي: {host}")',
-    note: 'الحالة التانية النطاق الحقيقي فيها verify-login.top، والتالتة فيها evil.example — و google.com مجرد اسم مستخدم قبل @.'
+    code: 'from urllib.parse import urlparse\n\nurls = [\n    "https://login.example/login",\n    "https://login.example.verify-login.example/session",\n    "https://login.example@evil.example/login",\n]\n\nfor u in urls:\n    p = urlparse(u)\n    host = p.hostname\n    print(f"{u}\\n  hostname: {host}  |  username: {p.username}")',
+    note: 'الـ hostname في التانية هو login.example.verify-login.example، وفي التالتة evil.example وlogin.example مجرد username قبل @. النطاق المسجّل مش بيتعرف من شكل النص: امتدادات زي co.uk محتاجة قائمة النطاقات العامة. كل النطاقات هنا محجوزة للتدريب (.example).'
   },
   exercises: [{"id": "sec-13-ex1", "prompt": "مهمة تنفيذ: دالة <code>looks_phishy(link)</code> بترجّع True لو اللينك فيه عنوان IP مباشر بدل اسم نطاق، أو فيه شرطة زيادة في النطاق. اطبع نتيجتها على <code>http://192.168.1.9/login</code>.", "starter": "def looks_phishy(link):\n    # افحص\n    pass\n\nprint(looks_phishy(\"http://192.168.1.9/login\"))\n", "expected": "True", "hint": "لو اللينك فيه <code>http://</code> وبعده أرقام ونقط، ده عنوان IP مباشر ومشبوه.", "solution": "def looks_phishy(link):\n    host = link.split(\"//\", 1)[-1].split(\"/\", 1)[0]\n    return host.replace(\".\", \"\").isdigit()\n\nprint(looks_phishy(\"http://192.168.1.9/login\"))"}],
   quiz: [
@@ -996,30 +996,30 @@ window.PYSEC_SECURITY = {
   flow: [
     {
         "type": "predict",
-        "title": "بص على النطاق الحقيقي",
-        "lead": "النطاق الحقيقي هو آخر جزء قبل المسار. أي كلام قبله ممكن يكون تضليل.",
-        "code": "from urllib.parse import urlparse\n\nu = \"https://accounts.google.com.verify-login.top/session\"\nprint(urlparse(u).hostname)",
-        "question": "إيه النطاق اللي الرابط بيروح له فعلًا؟",
+        "title": "الـ hostname مش هو النطاق المسجّل",
+        "lead": "<code>urlparse</code> بتطلّع اسم المضيف (hostname) زي ما هو مكتوب. تحديد النطاق المسجّل حاجة تانية محتاجة قائمة النطاقات العامة.",
+        "code": "from urllib.parse import urlparse\n\nu = \"https://login.example.verify-login.example/session\"\nprint(urlparse(u).hostname)",
+        "question": "إيه اللي هيطبعه السطر؟",
         "options": [
-            "accounts.google.com.verify-login.top — نطاق تاني مش جوجل",
-            "accounts.google.com",
-            "verify-login.top",
-            "جوجل"
+            "الـ hostname كله: login.example.verify-login.example",
+            "login.example بس",
+            "verify-login.example بس",
+            "خطأ لأن النطاق مش صالح"
         ],
         "answer": 0,
-        "wrongHint": "الجزء الأخير قبل المسار هو verify-login.top، والكلام اللي قبله مجرد اسم مضيف فرعي مش تابع لجوجل."
+        "wrongHint": "urlparse.hostname بترجّع اسم المضيف كامل زي ما هو مكتوب — من غير ما تعرف إيه النطاق المسجّل."
     },
     {
         "type": "run",
-        "title": "فحص دفاعي لروابط مشبوهة",
-        "lead": "بدل ما تحكم بالعين، اختبر قواعد واضحة: مضيف عنوان IP، أو نطاق زيادة على اسم معروف.",
-        "code": "from urllib.parse import urlparse\n\nurls = [\n    \"https://accounts.google.com/login\",\n    \"https://accounts.google.com.verify-login.top/session\",\n    \"http://192.168.1.9/login\",\n]\n\ndef suspicious(u):\n    host = (urlparse(u).hostname or \"\").lower()\n    if host.replace(\".\", \"\").isdigit():\n        return True\n    return host.count(\".\") >= 3\n\nfor u in urls:\n    print(suspicious(u), u)",
-        "after": "الرابط الرسمي عدّى، والاتنين التانيين اتعلّموا كمشبوهين — ده فحص على نص، مفيش أي اتصال بالروابط."
+        "title": "فرق hostname و username",
+        "lead": "قبل علامة @ اسم مستخدم مش نطاق، وده أشهر تضليل في الروابط.",
+        "code": "from urllib.parse import urlparse\n\nurls = [\n    \"https://login.example/login\",\n    \"https://login.example.verify-login.example/session\",\n    \"https://login.example@evil.example/login\",\n]\n\nfor u in urls:\n    p = urlparse(u)\n    print(\"hostname:\", p.hostname, \"| username:\", p.username)",
+        "after": "التالتة شكلها بتبدأ بـ login.example، لكن الـ hostname الحقيقي evil.example وlogin.example مجرد username قبل @. والنطاق المسجّل مش بيتعرف من شكل النص لوحده: امتدادات زي co.uk وcom.au محتاجة قائمة النطاقات العامة (public suffix list)."
     },
     {
         "type": "edit",
         "title": "جرّب انت",
-        "lead": "اكتب دالة ترجّع True لو المضيف عنوان IP.",
+        "lead": "اكتب دالة ترجّع True لو المضيف عنوان IP (زي 192.168.1.9).",
         "task": "شيل النقط واختبر isdigit.",
         "starter": "",
         "check": "nonempty",
@@ -1038,9 +1038,10 @@ window.PYSEC_SECURITY = {
     {
         "type": "note",
         "title": "خلاصة الدرس",
-        "html": "<ul class=\"flow-list\"><li>علامات التصيّد: نطاق غريب، طلب عاجل، طلب كلمة مرور أو كود، ومرفق غير متوقع.</li><li>اتأكد من النطاق الحقيقي، وادخل الموقع بكتابته بنفسك بدل الضغط على رابط.</li><li>الدعم الفني الحقيقي عمره ما بيطلب كلمة السر أو كود التحقق.</li></ul>"
+        "html": "<ul class=\"flow-list\"><li><b>hostname</b> اسم المضيف الكامل، و<b>النطاق المسجّل</b> هو اللي بيملكه شخص واحد — ومعرفته محتاجة قائمة النطاقات العامة (public suffix list)، مش قاعدة «آخر جزئين».</li><li>علامات التصيّد: نطاق غريب، استعجال، طلب كلمة مرور أو كود، ومرفق غير متوقع.</li><li>كل الأمثلة هنا على نطاقات محجوزة للتدريب (<code>.example</code>) ومفيش أي اتصال بيها.</li></ul>"
     }
-]}
+]
+}
 ,
 
 /* ---------------------------------------------------------------- sec-14 */
