@@ -65,9 +65,11 @@
   function lessonSolved(l) {
     return l.exercises.length > 0 && l.exercises.every(function (e) { return !!progress.ex[e.id]; });
   }
+  function allLessonsAll() { return allLessons().concat(SEC.lessons || []); }
+
   function simCount() {
     var map = window.PYSEC_SIMS || {};
-    return allLessons().filter(function (l) { return !!(l.sim || map[l.id]); }).length;
+    return allLessonsAll().filter(function (l) { return !!(l.sim || map[l.id]); }).length;
   }
 
   function lessonSolvedCount(l) {
@@ -640,7 +642,7 @@
       '<div class="kv"><span>نسبة مسار بايثون</span><b>' + pyP + '%</b></div>' +
       '<div class="kv"><span>دروس بايثون المكتملة</span><b>' + PY.lessons.filter(lessonSolved).length + ' من ' + PY.lessons.length + '</b></div>' +
       '<div class="kv"><span>المعامل المجتازة</span><b>' + labsPassed() + ' من ' + SEC.labs.length + '</b></div>' +
-      '<div class="kv"><span>دروس فيها محاكاة</span><b>' + simCount() + ' من ' + allLessons().length + '</b></div>' +
+      '<div class="kv"><span>دروس فيها محاكاة</span><b>' + simCount() + ' من ' + allLessonsAll().length + '</b></div>' +
       '<div class="kv"><span>محاكاة في معمل المحاكاة</span><b>7</b></div></div>';
     html += '<a class="btn ghost sm" href="#/sim" style="margin-top:10px">افتح معمل المحاكاة</a>';
 
