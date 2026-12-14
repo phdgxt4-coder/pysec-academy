@@ -50,7 +50,8 @@ window.PYSEC_BASICS = {
       expected: 'أول سطر\nتاني سطر',
       hint: 'كل <code>print</code> في سطر لوحده، والترتيب من فوق لتحت.',
       solution: 'print("أول سطر")\nprint("تاني سطر")'
-    }
+    },
+    {"id": "b-01-ex3", "prompt": "مهمة تنفيذ: اطبع تلات سطور بالترتيب: <code>أنا بكتب أوامر</code> ثم <code>الكمبيوتر بينفّذها بالترتيب</code> ثم <code>تم</code>.", "starter": "# اكتب تلات أسطر print\n", "expected": "أنا بكتب أوامر\nالكمبيوتر بينفّذها بالترتيب\nتم", "hint": "كل <code>print</code> في سطر لوحده، والترتيب من فوق لتحت هو اللي بيتنفّذ.", "solution": "print(\"أنا بكتب أوامر\")\nprint(\"الكمبيوتر بينفّذها بالترتيب\")\nprint(\"تم\")"}
   ],
   quiz: [
     {
@@ -110,7 +111,8 @@ window.PYSEC_BASICS = {
       expected: '5',
       hint: '<code>print(2 + 3)</code> — من غير تنصيص عشان يحسبها.',
       solution: 'print(2 + 3)'
-    }
+    },
+    {"id": "b-02-ex3", "prompt": "مهمة تنفيذ: خلي بايثون تحسب <code>12 × 4</code> وتطبع الناتج.", "starter": "# اطبع ناتج 12 في 4\n", "expected": "48", "hint": "علامة الضرب في بايثون هي <code>*</code>.", "solution": "print(12 * 4)"}
   ],
   quiz: [
     {
@@ -170,7 +172,8 @@ window.PYSEC_BASICS = {
       expected: '5\nتم',
       hint: '<code>print(7 - 2)</code> بعدين <code>print("تم")</code>.',
       solution: 'print(7 - 2)\nprint("تم")'
-    }
+    },
+    {"id": "b-03-ex3", "prompt": "مهمة تنفيذ: اعمل متغير <code>x</code> قيمته 5، اطبع قيمته، وبعدها اطبع ضعفه (5×2).", "starter": "x = 5\n# اطبع القيمة وضعفها\n", "expected": "5\n10", "hint": "بعد تعريف <code>x</code> اطبع <code>x</code> ثم <code>x * 2</code>.", "solution": "x = 5\nprint(x)\nprint(x * 2)"}
   ],
   quiz: [
     {
@@ -230,7 +233,8 @@ window.PYSEC_BASICS = {
       expected: '10\n25',
       hint: 'بعد أول <code>print(score)</code> اكتب <code>score = 25</code> وبعدها <code>print(score)</code>.',
       solution: 'score = 10\nprint(score)\nscore = 25\nprint(score)'
-    }
+    },
+    {"id": "b-04-ex3", "prompt": "مهمة تنفيذ: اعمل متغيرين <code>name</code> قيمته <code>منى</code> و<code>age</code> قيمته <code>21</code>، واطبع: <code>منى عندها 21 سنة</code>.", "starter": "name = \"منى\"\n# كمّل\n", "expected": "منى عندها 21 سنة", "hint": "استخدم f-string: <code>print(f\"{name} عندها {age} سنة\")</code>.", "solution": "name = \"منى\"\nage = 21\nprint(f\"{name} عندها {age} سنة\")"}
   ],
   quiz: [
     {
@@ -290,7 +294,8 @@ window.PYSEC_BASICS = {
       expected: '73',
       hint: 'علامة + بين نصين بتلزق: <code>print("7" + "3")</code>',
       solution: 'print("7" + "3")'
-    }
+    },
+    {"id": "b-05-ex3", "prompt": "مهمة تنفيذ: اطبع ناتج <code>5 + 5</code> في سطر، وتحته ناتج <code>\"5\" + \"5\"</code> في سطر تاني، وشوف الفرق.", "starter": "# سطرين print\n", "expected": "10\n55", "hint": "الأول رقم فبيتجمع، والتاني نص فبيتلزق.", "solution": "print(5 + 5)\nprint(\"5\" + \"5\")"}
   ],
   quiz: [
     {
@@ -350,7 +355,8 @@ window.PYSEC_BASICS = {
       expected: '7',
       hint: 'الاسم في الطباعة مكتوب ناقص حرف. لازم يطابق اسم المتغير بالظبط.',
       solution: 'number = 7\nprint(number)'
-    }
+    },
+    {"id": "b-06-ex3", "prompt": "مهمة تنفيذ: الكود <code>\"5\" + 5</code> بيطلع خطأ. لفه في <code>try</code> و<code>except TypeError</code>، واطبع <code>اتمسك الخطأ</code>.", "starter": "try:\n    # السطر اللي بيعمل الخطأ\n    pass\nexcept TypeError:\n    # اطبع الرسالة\n    pass\n", "expected": "اتمسك الخطأ", "hint": "حط <code>print(\"5\" + 5)</code> جوه try، و<code>print(\"اتمسك الخطأ\")</code> جوه except.", "solution": "try:\n    print(\"5\" + 5)\nexcept TypeError:\n    print(\"اتمسك الخطأ\")"}
   ],
   quiz: [
     {
@@ -410,7 +416,8 @@ window.PYSEC_BASICS = {
       expected: '24',
       hint: '<code>print(6 * 4)</code> — علامة <code>*</code> للضرب.',
       solution: 'print(6 * 4)'
-    }
+    },
+    {"id": "b-07-ex3", "prompt": "مهمة تنفيذ: اطبع جدول ضرب 3 من 1 لـ 3 (رقم في كل سطر).", "starter": "for i in range(1, 4):\n    # اطبع 3 * i\n    pass\n", "expected": "3\n6\n9", "hint": "جوه الحلقة اطبع <code>3 * i</code>.", "solution": "for i in range(1, 4):\n    print(3 * i)"}
   ],
   quiz: [
     {
