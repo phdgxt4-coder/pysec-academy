@@ -194,6 +194,8 @@
       code.textContent = step.code;
       code.setAttribute('dir', 'ltr');
       body.appendChild(code);
+      var codeHint = codeScrollHint(step.code);
+      if (codeHint) body.appendChild(codeHint);
       body.appendChild(el('p', 'flow-hint', step.question || 'إيه اللي هيظهر على الشاشة؟'));
       var opts = el('div', 'flow-opts');
       var out = el('div', 'flow-result');
