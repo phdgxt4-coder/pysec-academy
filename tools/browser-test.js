@@ -32,7 +32,7 @@ async function tapSel(page, sel) {
   page.on('pageerror', e => errors.push('pageerror: ' + e.message));
   page.on('console', m => { if (m.type() === 'error') errors.push('console: ' + m.text()); });
 
-  await page.goto(BASE, { waitUntil: 'networkidle2' });
+  await page.goto(BASE, { waitUntil: 'domcontentloaded' });
   await page.waitForSelector('.hero h1');
   await sleep(900);
   await page.screenshot({ path: OUT + '/01-home.png' });
@@ -125,7 +125,7 @@ async function tapSel(page, sel) {
   check('engine recovers after a killed worker', true);
 
   // asyncio runs inside the browser engine
-  await page.goto(BASE + '#/python/py-15', { waitUntil: 'networkidle2' });
+  await page.goto(BASE + '#/python/py-15', { waitUntil: 'domcontentloaded' });
   await page.waitForSelector('.exercise[data-ex="py-15-ex1"]');
   await setCode('py-15-ex1', 'import asyncio\n\nasync def get_value():\n    return 42\n\nprint(asyncio.run(get_value()))\n');
   await page.evaluate(() => document.querySelector('.exercise[data-ex="py-15-ex1"] [data-act="check"]').click());
@@ -133,12 +133,12 @@ async function tapSel(page, sel) {
   check('asyncio code runs and is graded in the browser', true);
 
   // security track
-  await page.goto(BASE + '#/security', { waitUntil: 'networkidle2' });
+  await page.goto(BASE + '#/security', { waitUntil: 'domcontentloaded' });
   await page.waitForSelector('.lesson-item');
   await sleep(500);
   await page.screenshot({ path: OUT + '/07-security.png' });
 
-  await page.goto(BASE + '#/security/sec-01', { waitUntil: 'networkidle2' });
+  await page.goto(BASE + '#/security/sec-01', { waitUntil: 'domcontentloaded' });
   await page.waitForSelector('.quiz');
   await sleep(500);
   await page.screenshot({ path: OUT + '/08-security-lesson.png' });
@@ -153,7 +153,7 @@ async function tapSel(page, sel) {
   await page.screenshot({ path: OUT + '/09-quiz.png' });
 
   // lab
-  await page.goto(BASE + '#/lab/lab-sqli', { waitUntil: 'networkidle2' });
+  await page.goto(BASE + '#/lab/lab-sqli', { waitUntil: 'domcontentloaded' });
   await page.waitForSelector('#labFrame');
   await sleep(1500);
   await page.evaluate(() => document.querySelector('.lab-stage').scrollIntoView({ block: 'center' }));
@@ -196,7 +196,7 @@ async function tapSel(page, sel) {
 
 
   // foundation track + glossary
-  await page.goto(BASE, { waitUntil: 'networkidle2' });
+  await page.goto(BASE, { waitUntil: 'domcontentloaded' });
   await page.waitForSelector('.hero h1');
   await sleep(400);
   const trackCount = await page.$$eval('a.track', els => els.length);
@@ -222,7 +222,7 @@ async function tapSel(page, sel) {
   check('tapping a term opens its definition', sheetOpen);
   await page.screenshot({ path: OUT + '/50-term-sheet.png' });
   await page.evaluate(() => { document.querySelector('#termSheet').hidden = true; });
-  await page.goto(BASE + '#/terms', { waitUntil: 'networkidle2' });
+  await page.goto(BASE + '#/terms', { waitUntil: 'domcontentloaded' });
   await page.waitForSelector('.term-row');
   const rows = await page.$$eval('.term-row', els => els.length);
   check('glossary page lists terms', rows >= 50, 'rows=' + rows);
@@ -236,7 +236,7 @@ async function tapSel(page, sel) {
   await page.screenshot({ path: OUT + '/51-glossary.png' });
 
   // lab 2: log analysis
-  await page.goto(BASE + '#/lab/lab-log', { waitUntil: 'networkidle2' });
+  await page.goto(BASE + '#/lab/lab-log', { waitUntil: 'domcontentloaded' });
   await page.waitForSelector('.logline');
   await sleep(400);
   await page.evaluate(() => {
@@ -267,7 +267,7 @@ async function tapSel(page, sel) {
   check('log filter shows only the 6 failed attempts', filterCount === 6, 'visible=' + filterCount);
 
   // lab 4: server hardening
-  await page.goto(BASE + '#/lab/lab-server', { waitUntil: 'networkidle2' });
+  await page.goto(BASE + '#/lab/lab-server', { waitUntil: 'domcontentloaded' });
   await page.waitForSelector('.srv-card');
   await sleep(400);
   await page.evaluate(() => document.querySelector('.srv-wrap').scrollIntoView({ block: 'center' }));
@@ -296,12 +296,12 @@ async function tapSel(page, sel) {
   await page.screenshot({ path: OUT + '/63-lab4-after.png' });
 
   // projects workshop
-  await page.goto(BASE + '#/projects', { waitUntil: 'networkidle2' });
+  await page.goto(BASE + '#/projects', { waitUntil: 'domcontentloaded' });
   await page.waitForSelector('.lesson-item');
   await sleep(400);
   const proCount = await page.$$eval('.lesson-item', els => els.length);
   check('projects track lists its lessons', proCount >= 2, 'found ' + proCount);
-  await page.goto(BASE + '#/projects/p-02', { waitUntil: 'networkidle2' });
+  await page.goto(BASE + '#/projects/p-02', { waitUntil: 'domcontentloaded' });
   await page.waitForSelector('#runExample');
   await page.evaluate(() => document.querySelector('#runExample').click());
   await page.waitForFunction(() => {
@@ -324,7 +324,7 @@ async function tapSel(page, sel) {
   }, { timeout: 30000 }).then(() => check('attack exercise is graded automatically', true))
     .catch(() => check('attack exercise is graded automatically', false));
 
-  await page.goto(BASE + '#/projects/p-03', { waitUntil: 'networkidle2' });
+  await page.goto(BASE + '#/projects/p-03', { waitUntil: 'domcontentloaded' });
   await page.waitForSelector('#runExample');
   await page.evaluate(() => document.querySelector('#runExample').click());
   await page.waitForFunction(() => {
@@ -333,7 +333,7 @@ async function tapSel(page, sel) {
   }, { timeout: 30000 });
   const xss = await page.$eval('#exampleOut', e => e.textContent);
   check('the XSS payload executes in the simulated browser', /عدد السكربتات اللي المتصفح نفّذها: 1/.test(xss), xss.replace(/\s+/g, ' ').slice(-60));
-  await page.goto(BASE + '#/projects/p-04', { waitUntil: 'networkidle2' });
+  await page.goto(BASE + '#/projects/p-04', { waitUntil: 'domcontentloaded' });
   await page.waitForSelector('#runExample');
   await page.evaluate(() => document.querySelector('#runExample').click());
   await page.waitForFunction(() => {
@@ -343,7 +343,7 @@ async function tapSel(page, sel) {
   const hard = await page.$eval('#exampleOut', e => e.textContent);
   check('the same payload is blocked after hardening', /قبل التحصين: 2/.test(hard) && /بعد التحصين: 0/.test(hard), hard.replace(/\s+/g, ' ').slice(-70));
 
-  await page.goto(BASE + '#/projects/p-05', { waitUntil: 'networkidle2' });
+  await page.goto(BASE + '#/projects/p-05', { waitUntil: 'domcontentloaded' });
   await page.waitForSelector('#runExample');
   await page.evaluate(() => document.querySelector('#runExample').click());
   await page.waitForFunction(() => {
@@ -356,7 +356,7 @@ async function tapSel(page, sel) {
     spam.replace(/\s+/g, ' ').slice(0, 70));
 
   // attacks and defenses catalog
-  await page.goto(BASE + '#/catalog', { waitUntil: 'networkidle2' });
+  await page.goto(BASE + '#/catalog', { waitUntil: 'domcontentloaded' });
   await page.waitForSelector('.term-row');
   await sleep(400);
   const catCounts = await page.evaluate(() => ({
@@ -374,7 +374,7 @@ async function tapSel(page, sel) {
   check('tapping a catalog entry opens its definition and defense', catSheet.length > 20 && catSheet.indexOf('الحماية') > -1, catSheet.slice(0, 50));
   await page.evaluate(() => { const s = document.querySelector('#termSheet'); if (s) s.hidden = true; });
 
-  await page.goto(BASE + '#/progress', { waitUntil: 'networkidle2' });
+  await page.goto(BASE + '#/progress', { waitUntil: 'domcontentloaded' });
   await page.waitForSelector('.pg-big');
   await sleep(600);
   const pg = await page.$eval('.pg-big', e => e.textContent.trim());
@@ -383,13 +383,13 @@ async function tapSel(page, sel) {
   await page.screenshot({ path: OUT + '/12b-progress-full.png', fullPage: true });
 
   const stored = await page.evaluate(() => localStorage.getItem('pysec.progress.v1'));
-  await page.reload({ waitUntil: 'networkidle2' });
+  await page.reload({ waitUntil: 'domcontentloaded' });
   await page.waitForSelector('#ringTxt');
   const ringAfter = await page.$eval('#ringTxt', e => e.textContent);
   check('progress survives reload', ringAfter !== '0%', 'ring=' + ringAfter + ' stored=' + String(stored).slice(0, 70));
 
   await page.setViewport({ width: 360, height: 780, deviceScaleFactor: 2, isMobile: true, hasTouch: true });
-  await page.goto(BASE + '#/python/py-03', { waitUntil: 'networkidle2' });
+  await page.goto(BASE + '#/python/py-03', { waitUntil: 'domcontentloaded' });
   await page.waitForSelector('.exercise');
   const overflow = await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth);
   check('no horizontal overflow at 360px', overflow <= 0, 'overflow=' + overflow + 'px');

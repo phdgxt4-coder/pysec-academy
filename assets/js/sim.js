@@ -408,7 +408,7 @@
 
   /* ---------- ٤) محاكاة XSS: نفس التعليق في كود ضعيف وكود آمن ---------- */
   function xss(host, spec) {
-    var payload = spec.payload || '<img src=x onerror="alert(1)">';
+    var payload = spec.payload || '<svg onload="alert(1)"></svg>';
     host.innerHTML = head(spec) +
       '<p class="dim small">اكتب تعليق فيه كود، وشوف الفرق بين مكان بيعرض النص كـ HTML ومكان بيعرضه كنص عادي. العرض بيحصل جوّه إطار معزول (sandbox) — مفيش وصول لصفحة الموقع ولا لبياناتك.</p>' +
       '<div class="editor-wrap"><textarea spellcheck="false" dir="ltr" data-x="payload" style="height:90px"></textarea></div>' +
@@ -420,7 +420,7 @@
 
     var q = function (sel) { return host.querySelector(sel); };
     q('[data-x="payload"]').value = payload;
-    q('[data-x="sample"]').onclick = function () { q('[data-x="payload"]').value = '<img src=x onerror="alert(1)">'; };
+    q('[data-x="sample"]').onclick = function () { q('[data-x="payload"]').value = '<svg onload="alert(1)"></svg>'; };
 
     var frames = [];
     window.addEventListener('message', function (ev) {
@@ -460,7 +460,7 @@
         out.innerHTML = '<p class="sim-verdict ' + (bad.hit ? 'bad' : 'ok') + '" dir="rtl">' +
           (bad.hit
             ? 'في الكود الضعيف الكود اللي كتبته اتنفّذ فعليًا — ده معنى XSS: مدخلات المستخدم بقت كود.'
-            : 'في الكود الضعيف النص اتعرض من غير تنفيذ. جرّب <img src=x onerror="alert(1)"> عشان تشوف التنفيذ.') + '</p>' +
+            : 'في الكود الضعيف النص اتعرض من غير تنفيذ. جرّب <svg onload="alert(1)"></svg> عشان تشوف التنفيذ.') + '</p>' +
           '<p class="sim-verdict ok" dir="rtl">' +
           (good.hit ? 'مشكلة: الكود الآمن نفّذ حاجة كمان — بلّغني.' : 'في الكود الآمن النص اتعرض زي ما هو، ومفيش أي تنفيذ.') + '</p>' +
           '<p class="dim small" dir="rtl">الحل: <code>textContent</code> بدل <code>innerHTML</code>، وتنقية المدخلات، و<code>CSP</code> كطبقة زيادة.</p>';
