@@ -601,3 +601,4 @@ h1,h2,h3,h4,p{margin:0}
 .sim-num-field{margin-top:8px}
 .sim-num-note{margin:4px 0 0;font-size:11.5px;color:var(--dim)}
 .sim-num-note b{color:var(--accent-2);font-family:var(--mono)}
+.sim-line .mono{font-family:var(--mono);color:var(--accent-2)}

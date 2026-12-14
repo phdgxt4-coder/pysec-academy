@@ -168,10 +168,11 @@
         '<div><b>بوابة المكالمات</b><span>' + res.calls + ' عملية</span></div></div>' +
         '<p class="sim-num-note">الرقم الهدف (وهمي): <b dir="ltr">' + esc(res.target || '—') + '</b> — مفيش أي مكالمة أو رسالة حقيقية بتتبعت.</p></div>';
       html += '<div class="sim-panel"><div class="sim-panel-title"><b>لوج العمليات</b><span>' + (res.rows || []).length + ' عملية على رقم وهمي</span></div>' +
-        '<div class="sim-log" dir="ltr">' + (res.rows || []).slice(0, 10).map(function (r) {
-          return '<div class="sim-line ' + (r.allowed ? (r.bad ? 'err' : 'ok') : 'dim') + '" dir="ltr">' +
-            esc(r.kind === 'call' ? 'CALL' : 'SMS') + ' → ' + esc(r.target || 'SIM') + ' | ' + esc(r.source) + ' | ' +
-            (r.allowed ? (r.bad ? 'عدّى (ضار)' : 'عدّى (سليم)') : 'اتمنع') + ' | ' + esc(String(r.payload).slice(0, 40)) + '</div>';
+        '<div class="sim-log">' + (res.rows || []).slice(0, 10).map(function (r) {
+          return '<div class="sim-line ' + (r.allowed ? (r.bad ? 'err' : 'ok') : 'dim') + '" dir="rtl">' +
+            '<span dir="ltr" class="mono">' + esc(r.kind === 'call' ? 'CALL' : 'SMS') + ' → ' + esc(r.target || 'SIM') + '</span>' +
+            ' · ' + esc(r.source) + ' · ' + (r.allowed ? (r.bad ? 'عدّى (ضار)' : 'عدّى (سليم)') : 'اتمنع') +
+            ' · <span dir="rtl">' + esc(String(r.payload).slice(0, 40)) + '</span></div>';
         }).join('') + '</div></div>';
     }
     return html;
