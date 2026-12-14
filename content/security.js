@@ -631,6 +631,7 @@ window.PYSEC_SECURITY = {
     code: 'invoices = {\n    1042: {"owner": "mona", "total": 300},\n    1043: {"owner": "ali", "total": 950},\n}\ncurrent_user = "mona"\n\ndef get_invoice(bad_id, check_owner):\n    inv = invoices.get(bad_id)\n    if inv is None:\n        return "مش موجود"\n    if check_owner and inv["owner"] != current_user:\n        return "ممنوع (403)"\n    return inv\n\nprint("من غير تحقق:", get_invoice(1043, False))\nprint("مع تحقق:    ", get_invoice(1043, True))\nprint("فاتورتي:    ", get_invoice(1042, True))',
     note: 'السطر الأخير هو المطلوب: نفس الكود، بس بيتأكد إن السجل بتاع المستخدم الحالي.'
   },
+  exercises: [{"id": "sec-10-ex1", "prompt": "مهمة تنفيذ: عندك صفوف فواتير لأكثر من مستخدم. اطبع بس الفواتير اللي مالكها <code>mona</code> (رقم الفاتورة في كل سطر).", "starter": "invoices = [{\"id\": 1, \"owner\": \"mona\"}, {\"id\": 2, \"owner\": \"sara\"}, {\"id\": 3, \"owner\": \"mona\"}]\n# اطبع فواتير mona\n", "expected": "1\n3", "hint": "لف على القائمة واختبر خانة owner قبل ما تطبع.", "solution": "invoices = [{\"id\": 1, \"owner\": \"mona\"}, {\"id\": 2, \"owner\": \"sara\"}, {\"id\": 3, \"owner\": \"mona\"}]\nfor inv in invoices:\n    if inv[\"owner\"] == \"mona\":\n        print(inv[\"id\"])"}],
   quiz: [
     {
       q: 'إيه اللي بيميز IDOR؟',
@@ -678,6 +679,7 @@ window.PYSEC_SECURITY = {
     code: 'import re\nfrom urllib.parse import urlparse\n\ndef safe_filename(name: str) -> bool:\n    return re.fullmatch(r"[a-z0-9_-]{1,40}\\.(png|jpg|pdf)", name.lower()) is not None\n\nBLOCKED = ("127.", "10.", "192.168.", "169.254.")\ndef safe_url(url: str) -> bool:\n    host = urlparse(url).hostname or ""\n    return not host.startswith(BLOCKED) and host.endswith("example.com")\n\nprint("shell.php    ->", safe_filename("shell.php"))\nprint("../x.png    ->", safe_filename("../x.png"))\nprint("photo.png    ->", safe_filename("photo.png"))\nprint("داخلي        ->", safe_url("http://169.254.169.254/latest/meta-data/"))\nprint("مسموح        ->", safe_url("https://api.example.com/v1/status"))',
     note: 'ده فحص أولي فقط. في الحقيقة كمان لازم تتحقق من الـ IP بعد الـ DNS وقبل الطلب، لأن النطاق ممكن يشاور على عنوان داخلي.'
   },
+  exercises: [{"id": "sec-11-ex1", "prompt": "مهمة تنفيذ: دالة <code>is_internal(url)</code> بترجّع True لو اللينك بيشاور على عنوان داخلي (يبدأ بـ <code>http://127.0.0.1</code> أو <code>http://169.254.</code>)، واطبع نتيجتها على لينك ميتاداتا السحابة.", "starter": "def is_internal(url):\n    # افحص العناوين الداخلية\n    pass\n\nprint(is_internal(\"http://169.254.169.254/latest/meta-data/\"))\n", "expected": "True", "hint": "اختبر بدايات العناوين الداخلية المعروفة بـ startswith.", "solution": "def is_internal(url):\n    return url.startswith(\"http://127.0.0.1\") or url.startswith(\"http://169.254.\")\n\nprint(is_internal(\"http://169.254.169.254/latest/meta-data/\"))"}],
   quiz: [
     {
       q: 'إيه أخطر نتيجة لثغرة رفع ملفات؟',
@@ -730,6 +732,7 @@ window.PYSEC_SECURITY = {
     code: 'import re\n\ntext = """\nconst apiKey = "sk-live-9f8a7b6c5d4e3f2a1b0c";\nAWS_ACCESS_KEY=AKIAIOSFODNN7EXAMPLE\nDB_URL=postgres://user:pass@db.internal/app\n"""\n\npatterns = {\n    "مفتاح API": r"(sk|pk)_(live|test)_[A-Za-z0-9]{10,}",\n    "مفتاح AWS": r"AKIA[0-9A-Z]{16}",\n    "كلمة سر في رابط": r"://[^:/@\\s]+:[^@\\s]+@",\n}\n\nfor name, pat in patterns.items():\n    hits = re.findall(pat, text)\n    print(f"{name}: {len(hits)} إصابة")\nprint("الخلاصة: النص ده مش يترفع على مستودع أبدًا")',
     note: 'الفحص الآلي بيمسك الأنماط المعروفة. مفتاح بصيغة خاصة ممكن يعدي، فالتدوير المنتظم مهم.'
   },
+  exercises: [{"id": "sec-12-ex1", "prompt": "مهمة تنفيذ: عندك قاموس إعدادات فيه مفتاح API. اطبع عدد المفاتيح اللي قيمتها فاضية (يعني لازم تتملى من متغيرات البيئة).", "starter": "config = {\"API_KEY\": \"\", \"DB_PASSWORD\": \"secret123\", \"SMTP_HOST\": \"\"}\n# اطبع عدد القيم الفاضية\n", "expected": "2", "hint": "عدّ القيم اللي تساوي نص فاضي.", "solution": "config = {\"API_KEY\": \"\", \"DB_PASSWORD\": \"secret123\", \"SMTP_HOST\": \"\"}\nprint(sum(1 for v in config.values() if v == \"\"))"}],
   quiz: [
     {
       q: 'مفتاح API ظهر في كود الواجهة (JS) — إيه الحكم؟',
@@ -782,6 +785,7 @@ window.PYSEC_SECURITY = {
     code: 'from urllib.parse import urlparse\n\nurls = [\n    "https://accounts.google.com/login",\n    "https://accounts.google.com.verify-login.top/session",\n    "https://google.com@evil.example/login",\n]\n\nfor u in urls:\n    host = urlparse(u).hostname\n    print(f"{u}\\n  -> النطاق الحقيقي: {host}")',
     note: 'الحالة التانية النطاق الحقيقي فيها verify-login.top، والتالتة فيها evil.example — و google.com مجرد اسم مستخدم قبل @.'
   },
+  exercises: [{"id": "sec-13-ex1", "prompt": "مهمة تنفيذ: دالة <code>looks_phishy(link)</code> بترجّع True لو اللينك فيه عنوان IP مباشر بدل اسم نطاق، أو فيه شرطة زيادة في النطاق. اطبع نتيجتها على <code>http://192.168.1.9/login</code>.", "starter": "def looks_phishy(link):\n    # افحص\n    pass\n\nprint(looks_phishy(\"http://192.168.1.9/login\"))\n", "expected": "True", "hint": "لو اللينك فيه <code>http://</code> وبعده أرقام ونقط، ده عنوان IP مباشر ومشبوه.", "solution": "def looks_phishy(link):\n    host = link.split(\"//\", 1)[-1].split(\"/\", 1)[0]\n    return host.replace(\".\", \"\").isdigit()\n\nprint(looks_phishy(\"http://192.168.1.9/login\"))"}],
   quiz: [
     {
       q: 'إيه اللي لازم يخليك تشك فورًا في رسالة؟',
@@ -830,6 +834,7 @@ window.PYSEC_SECURITY = {
     code: 'headers = {\n    "content-type": "text/html",\n    "x-frame-options": "DENY",\n}\n\nrequired = ["content-security-policy", "x-content-type-options",\n            "x-frame-options", "strict-transport-security"]\n\nmissing = [h for h in required if h not in headers]\nprint("ناقص:", missing)\nprint("الموجود:", sorted(headers))',
     note: 'ده نفس المنطق اللي بتعمله أدوات الفحص: قارن الموجود بالمطلوب.'
   },
+  exercises: [{"id": "sec-14-ex1", "prompt": "مهمة تنفيذ: عندك قاموس هيدرات. اطبع عدد الهيدرات الأمنية الناقصة من القائمة المطلوبة (CSP و HSTS و X-Frame-Options).", "starter": "headers = {\"Content-Security-Policy\": \"default-src 'self'\"}\nrequired = [\"Content-Security-Policy\", \"Strict-Transport-Security\", \"X-Frame-Options\"]\n# اطبع عدد الناقص\n", "expected": "2", "hint": "عدّ العناصر المطلوبة اللي مش موجودة كمفتاح في القاموس.", "solution": "headers = {\"Content-Security-Policy\": \"default-src 'self'\"}\nrequired = [\"Content-Security-Policy\", \"Strict-Transport-Security\", \"X-Frame-Options\"]\nprint(sum(1 for h in required if h not in headers))"}],
   quiz: [
     {
       q: 'إيه أقوى هيدر ضد XSS؟',
@@ -882,6 +887,7 @@ window.PYSEC_SECURITY = {
     code: 'plan = [\n    {"copy": "قاعدة البيانات", "where": "السيرفر", "freq": "يومي"},\n    {"copy": "قاعدة البيانات", "where": "تخزين خارجي", "freq": "يومي"},\n    {"copy": "الملفات والصور", "where": "تخزين خارجي (immutable)", "freq": "أسبوعي"},\n]\n\nlocations = {c["where"] for c in plan}\nprint("عدد النسخ:", len(plan))\nprint("أماكن مختلفة:", len(locations))\nprint("فيه نسخة برّه السيرفر؟", "السيرفر" != "تخزين خارجي" and any("خارجي" in w for w in locations))',
     note: 'الخطة الجيدة تتقري في سطرين: كام نسخة، وفين، وكل قد إيه.'
   },
+  exercises: [{"id": "sec-15-ex1", "prompt": "مهمة تنفيذ: عندك قائمة تواريخ نسخ احتياطية (نص). اطبع عدد النسخ، وأقدم تاريخ.", "starter": "backups = [\"2026-05-01\", \"2026-06-01\", \"2026-07-01\"]\n# اطبع العدد وأقدم تاريخ\n", "expected": "3\n2026-05-01", "hint": "العدد بـ len، وأقدم تاريخ بـ min لأن الصيغة دي بتتقارن كنص صح.", "solution": "backups = [\"2026-05-01\", \"2026-06-01\", \"2026-07-01\"]\nprint(len(backups))\nprint(min(backups))"}],
   quiz: [
     {
       q: 'إيه أخطر غلط في النسخ الاحتياطي؟',
@@ -928,6 +934,7 @@ window.PYSEC_SECURITY = {
     code: 'incident = {\n    "detected_at": "03:14",\n    "signal": "6 failed logins then a 200 on /admin/login",\n    "contained": ["IP blocked", "admin password reset", "sessions revoked"],\n    "evidence": ["access.log", "auth.log"],\n    "next": ["review exported files", "add login alerts"],\n}\n\nfor k, v in incident.items():\n    print(f"{k}: {v}")',
     note: 'سجل بسيط بالشكل ده بيخلي أي حد تاني يفهم الحادثة ويكمّلها.'
   },
+  exercises: [{"id": "sec-16-ex1", "prompt": "مهمة تنفيذ: عندك سجل حادثة كقاموس فيه قوائم. اطبع عدد الأدلة، وأول خطوة في خطة الاستجابة.", "starter": "incident = {\"evidence\": [\"access.log\", \"auth.log\"], \"next\": [\"review exports\", \"add alerts\"]}\n# اطبع عدد الأدلة وأول خطوة\n", "expected": "2\nreview exports", "hint": "<code>len(incident[\"evidence\"])</code> و<code>incident[\"next\"][0]</code>.", "solution": "incident = {\"evidence\": [\"access.log\", \"auth.log\"], \"next\": [\"review exports\", \"add alerts\"]}\nprint(len(incident[\"evidence\"]))\nprint(incident[\"next\"][0])"}],
   quiz: [
     {
       q: 'إيه أول خطوة عملية بعد اكتشاف اختراق؟',
@@ -981,6 +988,7 @@ window.PYSEC_SECURITY = {
     code: 'checks = {\n    "كل مسار بيتحقق من الصلاحية": False,\n    "الاستعلامات مُعاملة": True,\n    "حد لمحاولات الدخول": False,\n    "أسرار برّه الكود": True,\n}\n\nopen_items = [k for k, ok in checks.items() if not ok]\nscore = round(100 * sum(checks.values()) / len(checks))\nprint("النسبة:", score, "%")\nprint("ناقص:")\nfor item in open_items:\n    print("-", item)',
     note: 'قائمة بسيطة زي دي، تتكرر كل فترة، بتمنع نسيان البنود الأساسية.'
   },
+  exercises: [{"id": "sec-17-ex1", "prompt": "مهمة تنفيذ: عندك قائمة بنود مراجعة OWASP وحالة كل بند. اطبع عدد البنود اللي لسه مفتوحة.", "starter": "checks = [{\"name\": \"Injection\", \"ok\": True}, {\"name\": \"Broken Access\", \"ok\": False}, {\"name\": \"XSS\", \"ok\": False}]\n# اطبع عدد المفتوح\n", "expected": "2", "hint": "عدّ اللي <code>ok</code> بتاعهم False.", "solution": "checks = [{\"name\": \"Injection\", \"ok\": True}, {\"name\": \"Broken Access\", \"ok\": False}, {\"name\": \"XSS\", \"ok\": False}]\nprint(sum(1 for c in checks if not c[\"ok\"]))"}],
   quiz: [
     {
       q: 'إيه أنسب طريقة تستخدم بيها OWASP Top 10؟',
