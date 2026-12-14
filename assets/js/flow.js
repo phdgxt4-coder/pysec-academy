@@ -196,7 +196,10 @@
       body.appendChild(out);
 
       step.options.forEach(function (o, i) {
-        var b = el('button', 'flow-opt', '<span class="dot">' + (i + 1) + '</span><span>' + esc(o) + '</span>');
+        var hasArabic = /[\u0600-\u06FF]/.test(o);
+        var cls = 'flow-opt' + (hasArabic ? '' : ' ltr');
+        var dir = hasArabic ? 'rtl' : 'ltr';
+        var b = el('button', cls, '<span class="dot">' + (i + 1) + '</span><span class="opt-text" dir="' + dir + '">' + esc(o) + '</span>');
         b.type = 'button';
         b.onclick = function () {
           if (i !== step.answer) {

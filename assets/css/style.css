@@ -654,3 +654,5 @@ h1,h2,h3,h4,p{margin:0}
 .more-box summary{cursor:pointer;font-weight:700;font-size:14px;color:var(--muted)}
 .more-body{margin-top:12px}
 .flow-head h1{font-size:22px}
+.flow-opt .opt-text{flex:1}
+.flow-opt.ltr .opt-text{font-family:var(--mono);font-size:13px;letter-spacing:0}

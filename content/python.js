@@ -243,7 +243,7 @@ window.PYSEC_PYTHON = {
         "title": "جرّب غيّر الرقم",
         "lead": "غيّر 45 لـ 70 وشغّل تاني — النتيجة هتتغير.",
         "code": "score = 70\nif score >= 50:\n    print(\"ناجح\")\nelse:\n    print(\"راسب\")",
-        "after": "المسافة البادئة (4 مسافات) هي اللي بتحدد الكود اللي جوه الشرط."
+        "after": "الإزاحة (المسافة البادئة) هي اللي بتحدد الكود اللي جوه الشرط. 4 مسافات قاعدة تنسيق شائعة في بايثون — مش رقم بايثون نفسها بتفرضه، المهم إن الإزاحة تكون متسقة في نفس البلوك."
     },
     {
         "type": "edit",
@@ -267,7 +267,7 @@ window.PYSEC_PYTHON = {
     {
         "type": "note",
         "title": "خلاصة الدرس",
-        "html": "<ul class=\"flow-list\"><li><b>if / elif / else</b> بتختار طريق واحد حسب الشرط.</li><li>الكود اللي جوه الشرط لازم يكون مزحّف 4 مسافات.</li><li>المقارنة بـ <code>== != &gt; &lt; &gt;= &lt;=</code>، والربط بـ <code>and / or / not</code>.</li></ul>"
+        "html": "<ul class=\"flow-list\"><li><b>if / elif / else</b> بتختار طريق واحد حسب الشرط.</li><li>الإزاحة هي اللي بتحدد البلوك اللي جوه الشرط — و4 مسافات قاعدة تنسيق شائعة (مش شرط من بايثون)، والأهم إنها تكون متسقة.</li><li>المقارنة بـ <code>== != &gt; &lt; &gt;= &lt;=</code>، والربط بـ <code>and / or / not</code>.</li></ul>"
     }
 ]},
 
@@ -360,11 +360,11 @@ window.PYSEC_PYTHON = {
         "code": "for i in range(1, 4):\n    print(i)",
         "question": "إيه اللي هيطلع؟",
         "options": [
-            "1 2 3",
-            "1 2 3 4",
-            "0 1 2 3",
-            "4"
-        ],
+                "الأرقام 1 و2 و3، كل واحد في سطر",
+                "الأرقام 1 و2 و3 و4، كل واحد في سطر",
+                "الأرقام 0 و1 و2 و3",
+                "الرقم 4 بس"
+            ],
         "answer": 0,
         "wrongHint": "النهاية مش بتتحسب: range(1, 4) بتدي 1 و2 و3."
     },
@@ -599,7 +599,55 @@ window.PYSEC_PYTHON = {
       explain: 'القاموس بيتوصل بالمفتاح مش بالترتيب، والمفتاح <b>0</b> مش موجود، فبيطلع <b>KeyError</b>.'
     }
   ]
-},
+,
+  flow: [
+    {
+        "type": "predict",
+        "title": "القائمة بتتحفظ بالترتيب",
+        "lead": "القائمة (list) عناصر مرتّبة، وبتوصل للعنصر برقمه بدءًا من صفر.",
+        "code": "fruits = [\"تفاح\", \"عنب\", \"موز\"]\nprint(fruits[0])\nprint(fruits[-1])",
+        "question": "إيه اللي هيظهر؟",
+        "options": [
+            "تفاح ثم موز",
+            "تفاح ثم عنب",
+            "موز ثم تفاح",
+            "خطأ"
+        ],
+        "answer": 0,
+        "wrongHint": "الرقم 0 أول عنصر، والرقم -1 آخر عنصر."
+    },
+    {
+        "type": "run",
+        "title": "القاموس بالمفتاح",
+        "lead": "القاموس (dict) بتربط مفتاح بقيمة، وبتوصل للقيمة باسم المفتاح مش برقمه.",
+        "code": "student = {\"name\": \"منى\", \"age\": 21}\nprint(student[\"name\"], student[\"age\"])\nfor key in student:\n    print(key, \"->\", student[key])",
+        "after": "اللف على القاموس بيديك المفاتيح، وstudent[key] بتديك القيمة."
+    },
+    {
+        "type": "edit",
+        "title": "جرّب انت",
+        "lead": "اعمل قائمة فيها 3 أسماء واطبع طولها وكل اسم في سطر.",
+        "task": "قائمة + len + حلقة.",
+        "starter": "",
+        "check": "nonempty",
+        "hint": "الشكل: names = [\"أ\", \"ب\", \"ج\"] ثم print(len(names)) ثم for n in names: print(n)."
+    },
+    {
+        "type": "edit",
+        "title": "دورك: أول وآخر عنصر",
+        "lead": "من غير مساعدة: اطبع المطلوب بالظبط.",
+        "ex": "py-05-ex1",
+        "task": "أول عنصر في سطر، وآخر عنصر في سطر.",
+        "starter": "# اكتب هنا\n",
+        "expected": "تفاح\nعنب",
+        "hint": "fruits[0] و fruits[-1]، كل واحد في print لوحده."
+    },
+    {
+        "type": "note",
+        "title": "خلاصة الدرس",
+        "html": "<ul class=\"flow-list\"><li><b>list</b> مرتّبة وبالرقم: <code>[0]</code> أول عنصر، <code>[-1]</code> آخر عنصر.</li><li><b>dict</b> بالمفتاح: <code>d[\"name\"]</code>، واللف بيديك المفاتيح.</li><li><code>len()</code> بتديك عدد العناصر في الاتنين.</li></ul>"
+    }
+]},
 
 /* ---------------------------------------------------------------- 06 */
 {
@@ -679,7 +727,55 @@ window.PYSEC_PYTHON = {
       explain: 'الـ <b>except</b> الفاضي بيمسك كل حاجة، فبتضيع أخطاء برمجتك الحقيقية ومش بتعرف إن فيه مشكلة.'
     }
   ]
-}
+,
+  flow: [
+    {
+        "type": "predict",
+        "title": "الكود مش هيقع",
+        "lead": "try/except بتمسك الخطأ وتكمّل بدل ما البرنامج يقف.",
+        "code": "try:\n    print(10 / 0)\nexcept ZeroDivisionError:\n    print(\"قسمة على صفر\")",
+        "question": "إيه اللي هيظهر؟",
+        "options": [
+            "قسمة على صفر",
+            "خطأ ووقف البرنامج",
+            "10",
+            "0"
+        ],
+        "answer": 0,
+        "wrongHint": "القسمة على صفر بترمي ZeroDivisionError، والـ except بتمسكها."
+    },
+    {
+        "type": "run",
+        "title": "finally بتشتغل دايمًا",
+        "lead": "شغّل وشوف ترتيب التنفيذ: try ثم except ثم finally.",
+        "code": "try:\n    x = int(\"abc\")\nexcept ValueError as e:\n    print(\"خطأ في التحويل\")\nfinally:\n    print(\"خلصنا\")",
+        "after": "finally بتشتغل سواء حصل خطأ أو لأ — مفيدة للتنظيف."
+    },
+    {
+        "type": "edit",
+        "title": "جرّب انت",
+        "lead": "اكتب try/except يمسك ValueError ويطبع رسالة من عندك.",
+        "task": "حاول تحويل نص مش رقم، وامسك الخطأ.",
+        "starter": "",
+        "check": "nonempty",
+        "hint": "try: int(\"x\") وبعدها except ValueError: print(\"...\")."
+    },
+    {
+        "type": "edit",
+        "title": "دورك: رسالة الخطأ",
+        "lead": "من غير مساعدة: اطبع الرسالة المطلوبة بالظبط.",
+        "ex": "py-06-ex1",
+        "task": "المطلوب سطر واحد.",
+        "starter": "# اكتب هنا\n",
+        "expected": "قيمة غير صالحة",
+        "hint": "امسك الخطأ واطبع الرسالة المطلوبة."
+    },
+    {
+        "type": "note",
+        "title": "خلاصة الدرس",
+        "html": "<ul class=\"flow-list\"><li><b>try/except</b> بتمسك خطأ متوقع وتكمّل.</li><li><b>finally</b> بتشتغل في كل الحالات.</li><li><b>raise</b> بترفع خطأ بنفسك لما المدخل مش منطقي.</li></ul>"
+    }
+]}
 ,
 
 /* ---------------------------------------------------------------- 07 */
@@ -761,7 +857,55 @@ window.PYSEC_PYTHON = {
       explain: 'بلوك <b>with</b> بيقفل الملف تلقائيًا، وده بيمنع ضياع بيانات أو ملفات مفتوحة.'
     }
   ]
-},
+,
+  flow: [
+    {
+        "type": "predict",
+        "title": "الملف بيتقري إزاي؟",
+        "lead": "بنفتح الملف وبعدين بنقراه. النص اللي جوه هو اللي بيتطبع.",
+        "code": "# بنكتب الملف الأول بعدين نقراه\nwith open(\"test.txt\", \"w\", encoding=\"utf-8\") as f:\n    f.write(\"مرحبا\")\n\nwith open(\"test.txt\", encoding=\"utf-8\") as f:\n    print(f.read())",
+        "question": "إيه اللي هيظهر؟",
+        "options": [
+            "مرحبا",
+            "test.txt",
+            "خطأ",
+            "ولا حاجة"
+        ],
+        "answer": 0,
+        "wrongHint": "read() بترجّع محتوى الملف كنص، وprint بتطبعه."
+    },
+    {
+        "type": "run",
+        "title": "سطر سطر",
+        "lead": "الملف ممكن يتقري سطر سطر بدل ما تقراه كله مرة واحدة.",
+        "code": "with open(\"lines.txt\", \"w\", encoding=\"utf-8\") as f:\n    f.write(\"سطر أول\\nسطر تاني\\n\")\n\nwith open(\"lines.txt\", encoding=\"utf-8\") as f:\n    for line in f:\n        print(line.strip())",
+        "after": "strip() بتشيل علامة السطر الجديد من آخر كل سطر."
+    },
+    {
+        "type": "edit",
+        "title": "جرّب انت",
+        "lead": "اكتب ملف فيه كلمة، وبعدين اقراه واطبع محتواه.",
+        "task": "open للكتابة ثم open للقراءة.",
+        "starter": "",
+        "check": "nonempty",
+        "hint": "استخدم with open(\"...\", \"w\", encoding=\"utf-8\") وبعدها \"r\"."
+    },
+    {
+        "type": "edit",
+        "title": "دورك: مرحبا",
+        "lead": "من غير مساعدة: اطبع محتوى المطلوب.",
+        "ex": "py-07-ex1",
+        "task": "المطلوب كلمة واحدة.",
+        "starter": "# اكتب هنا\n",
+        "expected": "مرحبا",
+        "hint": "اكتب الكلمة في الملف واقراها واطبعها."
+    },
+    {
+        "type": "note",
+        "title": "خلاصة الدرس",
+        "html": "<ul class=\"flow-list\"><li><b>with open(...)</b> بتفتح الملف وتقفله تلقائي.</li><li><code>\"w\"</code> كتابة (بتمسح القديم)، <code>\"a\"</code> إضافة، والقراءة الافتراضية.</li><li>حدّد <code>encoding=\"utf-8\"</code> دايمًا عشان العربي.</li></ul>"
+    }
+]},
 
 /* ---------------------------------------------------------------- 08 */
 {
@@ -843,7 +987,55 @@ window.PYSEC_PYTHON = {
       explain: '<b>__init__</b> بيتنفّذ تلقائيًا وقت إنشاء الكائن، ومكانه الطبيعي لتهيئة البيانات.'
     }
   ]
-},
+,
+  flow: [
+    {
+        "type": "predict",
+        "title": "الكلاس قالب والكائن نسخة",
+        "lead": "الكلاس بيوصف شكل البيانات والدوال، والكائن نسخة منه بقيمها.",
+        "code": "class Book:\n    def __init__(self, pages):\n        self.pages = pages\n\nb = Book(300)\nprint(b.pages)",
+        "question": "إيه اللي هيظهر؟",
+        "options": [
+            "300",
+            "Book",
+            "self",
+            "خطأ"
+        ],
+        "answer": 0,
+        "wrongHint": "__init__ بتخزّن pages في الكائن، وb.pages بترجّعها."
+    },
+    {
+        "type": "run",
+        "title": "__str__ بشكل مقروء",
+        "lead": "لما تطبع الكائن، __str__ هي اللي بتحدد شكله.",
+        "code": "class Book:\n    def __init__(self, title, pages):\n        self.title = title\n        self.pages = pages\n    def __str__(self):\n        return f\"{self.title} ({self.pages} صفحة)\"\n\nprint(Book(\"بايثون\", 300))",
+        "after": "من غير __str__ كان هيطلع شكل غير مفهوم زي <__main__.Book object>."
+    },
+    {
+        "type": "edit",
+        "title": "جرّب انت",
+        "lead": "اعمل كلاس Student فيه name و age، واطبع كائن منه.",
+        "task": "class + __init__ + print.",
+        "starter": "",
+        "check": "nonempty",
+        "hint": "الشكل: class Student: def __init__(self, name, age): self.name = name ... ثم print(s.name)."
+    },
+    {
+        "type": "edit",
+        "title": "دورك: 3",
+        "lead": "من غير مساعدة: اطبع الناتج المطلوب من الكلاس.",
+        "ex": "py-08-ex1",
+        "task": "المطلوب رقم واحد.",
+        "starter": "# اكتب هنا\n",
+        "expected": "3",
+        "hint": "اعمل قائمة أو كلاس فيه 3 عناصر واطبع الطول أو القيمة المطلوبة زي ما في التمرين."
+    },
+    {
+        "type": "note",
+        "title": "خلاصة الدرس",
+        "html": "<ul class=\"flow-list\"><li><b>class</b> قالب، و<b>الكائن</b> نسخة بقيم.</li><li><b>__init__</b> بتحضّر الكائن، و<b>self</b> بتشاور عليه.</li><li><b>__str__</b> بتحدد شكل الكائن في الطباعة، والوراثة بتخليك توسّع كلاس موجود.</li></ul>"
+    }
+]},
 
 /* ---------------------------------------------------------------- 09 */
 {
