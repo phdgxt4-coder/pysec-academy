@@ -20,7 +20,7 @@
   --pad:16px;
   --shadow:0 10px 30px rgba(0,0,0,.35);
   --mono:"JetBrains Mono",ui-monospace,SFMono-Regular,Menlo,monospace;
-  --sans:"Cairo",system-ui,-apple-system,"Segoe UI",Tahoma,sans-serif;
+  --sans:"IBM Plex Sans Arabic","Cairo",system-ui,-apple-system,"Segoe UI",Tahoma,sans-serif;
 }
 *,*::before,*::after{box-sizing:border-box}
 html,body{margin:0;padding:0}
