@@ -123,7 +123,55 @@ window.PYSEC_SECURITY = {
           explain: 'من غير تسجيل مش هتعرف إن فيه محاولة اختراق أصلًا، ومش هتعرف توقفها ولا تفهم إيه اللي حصل.'
         }
       ]
+    ,
+  flow: [
+    {
+        "type": "predict",
+        "title": "الهجوم سلسلة مش ضغطة زرار",
+        "lead": "الهجوم بيمشي في مراحل: استطلاع، محاولة دخول، استغلال، توسّع، خروج. وكل مرحلة ليها نقطة حماية.",
+        "code": "chain = [\"استطلاع\", \"محاولة دخول\", \"استغلال\", \"توسّع\", \"خروج\"]\n\ndefenses = {\n    \"استطلاع\": \"نقلل المعلومات المنشورة\",\n    \"محاولة دخول\": \"تحقق قوي وحد للمحاولات\",\n    \"استغلال\": \"تحديثات ومدخلات متحققة\",\n}\n\nprint(len(chain))\nprint(defenses.get(\"محاولة دخول\", \"مفيش حماية\"))",
+        "question": "إيه اللي هيظهر؟",
+        "options": [
+            "عدد المراحل خمسة، وحماية الدخول: تحقق قوي وحد للمحاولات",
+            "عدد المراحل تلاتة",
+            "مفيش حماية",
+            "خطأ"
+        ],
+        "answer": 0,
+        "wrongHint": "القايمة فيها خمس مراحل، والقيمة اللي بتطبع هي حماية مرحلة الدخول."
+    },
+    {
+        "type": "run",
+        "title": "كل مرحلة ونقطتها",
+        "lead": "لو عرفت المراحل، تقدر تحط حماية في كل واحدة بدل ما تستنى الضربة الأخيرة.",
+        "code": "chain = [\"استطلاع\", \"محاولة دخول\", \"استغلال\", \"توسّع\", \"خروج\"]\n\ncontrols = {\n    \"استطلاع\": \"تقليل المعلومات المنشورة ومراقبة البحث عن مسارات\",\n    \"محاولة دخول\": \"مصادقة قوية وحد لمحاولات الدخول\",\n    \"استغلال\": \"تحديثات ومدخلات متحققة وصلاحيات محدودة\",\n    \"توسّع\": \"أقل صلاحية وتقسيم الشبكة\",\n    \"خروج\": \"سجلات مركزية ونسخ احتياطية سليمة\",\n}\n\nfor stage in chain:\n    print(stage, \"→\", controls[stage])",
+        "after": "ده شرح مفهوم على بيانات وصفية بس: مفيش أي خطوة تنفيذ هجوم هنا، ولا استهداف لأي نظام."
+    },
+    {
+        "type": "edit",
+        "title": "جرّب انت",
+        "lead": "اطبع عدد المراحل وأول مرحلة.",
+        "task": "len ثم أول عنصر.",
+        "starter": "",
+        "check": "nonempty",
+        "hint": "الشكل: print(len(steps)) ثم print(steps[0])."
+    },
+    {
+        "type": "edit",
+        "title": "دورك: عدّ وابدأ",
+        "lead": "من غير مساعدة: خلي السطرين مطابقين.",
+        "ex": "sec-01-ex1",
+        "task": "سطرين: العدد ثم أول خطوة.",
+        "starter": "steps = [\"استطلاع\", \"محاولة دخول\", \"تنفيذ\"]\n# اطبع العدد وأول خطوة\n",
+        "expected": "3\nاستطلاع",
+        "hint": "len(steps) وsteps[0]."
+    },
+    {
+        "type": "note",
+        "title": "خلاصة الدرس",
+        "html": "<ul class=\"flow-list\"><li>الهجوم سلسلة مراحل، وأي مرحلة بتتوقف بتوقف اللي بعدها.</li><li>الحماية بتتحط في كل مرحلة: معلومات أقل، تحقق أقوى، تحديثات، صلاحيات أقل، وسجلات.</li><li>الدرس ده مفهومي بالكامل: مفيش تنفيذ ولا استهداف لأي نظام حقيقي.</li></ul>"
     }
+]}
 ,
 
 /* ---------------------------------------------------------------- sec-02 */
@@ -271,10 +319,10 @@ window.PYSEC_SECURITY = {
   ],
   example: {
     title: 'مثال: مقارنة هاش بأمان',
-    code: 'import hashlib, hmac\n\nstored = hashlib.sha256(b"secret123").hexdigest()\ngiven = hashlib.sha256(b"secret123").hexdigest()\n\nprint(hmac.compare_digest(stored, given))\nprint(hmac.compare_digest(stored, hashlib.sha256(b"wrong").hexdigest()))',
+    code: 'import hashlib, hmac\n\nstored = hashlib.sha256(b"salt-demo" + b"secret123").hexdigest()\ngiven = hashlib.sha256(b"salt-demo" + b"secret123").hexdigest()\n\nprint(hmac.compare_digest(stored, given))\nprint(hmac.compare_digest(stored, hashlib.sha256(b"salt-demo" + b"wrong").hexdigest()))\nprint("توضيح: الكود ده للفكرة بس — التخزين الحقيقي bcrypt أو argon2 مع salt لكل مستخدم")',
     note: '<code>compare_digest</code> بتقارن في وقت ثابت عشان ما تسرّبش معلومات من فرق التوقيت. (وفي الحقيقي استخدم bcrypt/argon2 مش SHA-256 لوحده.)'
   },
-  exercises: [{"id": "sec-03-ex1", "prompt": "مهمة تنفيذ: خزّن كلمة السر كـ هاش SHA-256 بـ hashlib، واطبع طول الهاش (عدد الحروف).", "starter": "import hashlib\n\npw = \"123456\"\n# احسب الهاش واطبع طوله\n", "expected": "64", "hint": "استخدم sha256 على النص المشفّر بايتات، وخد hexdigest، وبعدين len.", "solution": "import hashlib\n\npw = \"123456\"\nh = hashlib.sha256(pw.encode()).hexdigest()\nprint(len(h))"}],
+  exercises: [{"id": "sec-03-ex1", "prompt": "مهمة تنفيذ: احسب بصمة SHA-256 لكلمة السر مع salt واطبع طولها. (ده توضيح للفكرة بس — التخزين الحقيقي محتاج bcrypt أو argon2.)", "starter": "import hashlib\n\npw = \"123456\"\n# احسب البصمة مع salt واطبع طولها\n", "expected": "64", "hint": "استخدم hashlib.sha256 على salt + pw.encode()، وخد hexdigest، وبعدين len.", "solution": "import hashlib\n\npw = \"123456\"\nh = hashlib.sha256(b\"salt\" + pw.encode()).hexdigest()\nprint(len(h))"}],
   quiz: [
     {
       q: 'إزاي تخزّن كلمات مرور المستخدمين؟',
@@ -295,6 +343,55 @@ window.PYSEC_SECURITY = {
       explain: 'الرسالة الموحّدة بتمنع <b>account enumeration</b>، وده أول خطوة في هجوم تخمين منظم.'
     }
   ]
+,
+  flow: [
+    {
+        "type": "predict",
+        "title": "الـ salt بيغيّر الناتج",
+        "lead": "نفس كلمة المرور مع salt مختلف بتدي بصمة مختلفة، فالمقارنة لازم تبقى بنفس الـ salt المخزّن.",
+        "code": "import hashlib\n\na = hashlib.sha256(b\"salt-1\" + b\"secret123\").hexdigest()\nb = hashlib.sha256(b\"salt-2\" + b\"secret123\").hexdigest()\nprint(a == b)",
+        "question": "إيه اللي هيظهر؟",
+        "options": [
+            "False لأن الـ salt مختلف",
+            "True لأن كلمة المرور واحدة",
+            "خطأ",
+            "نص فاضي"
+        ],
+        "answer": 0,
+        "wrongHint": "الـ salt داخل في الحساب، فالبصمة بتتغير مع كل salt — وده اللي يمنع جداول التخمين الجاهزة."
+    },
+    {
+        "type": "run",
+        "title": "مقارنة من غير تسريب توقيت",
+        "lead": "المقارنة بتتعمل بـ <code>compare_digest</code> عشان وقت المقارنة ميفضحش أي جزء صح.",
+        "code": "import hashlib, hmac\n\nsalt = b\"salt-demo\"\ndef fingerprint(pw):\n    return hashlib.sha256(salt + pw.encode()).hexdigest()\n\nstored = fingerprint(\"secret123\")\nprint(\"نفس الكلمة:\", hmac.compare_digest(stored, fingerprint(\"secret123\")))\nprint(\"كلمة غلط:\", hmac.compare_digest(stored, fingerprint(\"secret124\")))\nprint(\"للتذكير: ده توضيح للفكرة — التخزين الحقيقي bcrypt أو argon2\")",
+        "after": "الأولى True والتانية False، ومفيش طباعة لكلمة المرور. الـ salt بيمنع مطابقة البصمة مع جداول جاهزة، لكن الهاش السريع لوحده لسه مش كفاية لكلمات المرور."
+    },
+    {
+        "type": "edit",
+        "title": "جرّب انت",
+        "lead": "احسب هاش بطيء لكلمة مرور واطبع طوله.",
+        "task": "pbkdf2_hmac ثم hex ثم len.",
+        "starter": "",
+        "check": "nonempty",
+        "hint": "الشكل: print(len(hashlib.pbkdf2_hmac(\"sha256\", pw.encode(), b\"salt\", 100000).hex()))."
+    },
+    {
+        "type": "edit",
+        "title": "دورك: طول الهاش",
+        "lead": "من غير مساعدة: اطبع الطول المطلوب.",
+        "ex": "sec-03-ex1",
+        "task": "المطلوب رقم واحد.",
+        "starter": "import hashlib\n\npw = \"123456\"\n# احسب البصمة مع salt واطبع طولها\n",
+        "expected": "64",
+        "hint": "pbkdf2_hmac(\"sha256\", pw.encode(), b\"salt\", 100000).hex() وبعدها len."
+    },
+    {
+        "type": "note",
+        "title": "خلاصة الدرس",
+        "html": "<ul class=\"flow-list\"><li>كلمة المرور بتتخزن بدالة بطيئة مخصصة (bcrypt أو argon2) مع salt لكل مستخدم — الهاش السريع لوحده مش كفاية.</li><li>المقارنة بـ <code>hmac.compare_digest</code>.</li><li>الجلسة: معرّف عشوائي طويل، وكوكي HttpOnly وSecure وSameSite، وحد لمحاولات الدخول.</li></ul>"
+    }
+]
 }
 ,
 

@@ -46,8 +46,10 @@ async function tapSel(page, sel) {
   check('python track lists 27 lessons', lessonCount === 27, 'found ' + lessonCount);
   await page.screenshot({ path: OUT + '/02-python-track.png' });
 
-  await page.goto(BASE + '#/projects/p-01', { waitUntil: 'domcontentloaded' });
-  await page.waitForSelector('.exercise[data-ex="p-01-ex1"]');
+  await page.goto(BASE + '#/python/py-16', { waitUntil: 'domcontentloaded' });
+  await page.waitForSelector('.more-box');
+  await page.evaluate(() => { document.querySelector('.more-box').open = true; });
+  await page.waitForSelector('.exercise[data-ex="py-16-ex1"]');
   await sleep(600);
   await page.screenshot({ path: OUT + '/03-lesson-top.png' });
 
@@ -55,16 +57,15 @@ async function tapSel(page, sel) {
   await page.waitForFunction('window.PyRunner && window.PyRunner.isReady()', { timeout: 120000 });
   check('pyodide engine ready', true, ((Date.now() - t0) / 1000).toFixed(1) + 's');
 
-  await tapSel(page, '#runExample');
-  await page.waitForFunction(() => {
-    const o = document.querySelector('#exampleOut');
-    return o && !o.hidden && o.textContent.trim().length > 0;
-  }, { timeout: 30000 });
-  const exOut = await page.$eval('#exampleOut', e => e.textContent);
-  check('example runs and prints output', exOut.trim().length > 0, exOut.replace(/\s+/g, ' ').slice(0, 70));
-  await page.evaluate(() => document.querySelector('#exampleOut').scrollIntoView({ block: 'center' }));
-  await sleep(400);
-  await page.screenshot({ path: OUT + '/04-example-run.png' });
+  // الدرس موجّه: أول خطوة بتعرض كود واختيارات، و«التالي» مقفول لحد ما المتعلّم يتفاعل
+  const step1 = await page.evaluate(() => ({
+    opts: document.querySelectorAll('.flow-opt').length,
+    code: !!document.querySelector('.flow-code'),
+    nextDisabled: (() => { const b = document.querySelector('[data-f="next"]'); return b ? b.disabled : null; })()
+  }));
+  check('guided first step shows code + choices', step1.code && step1.opts >= 2, 'opts=' + step1.opts);
+  check('next stays locked before the learner acts', step1.nextDisabled === true);
+  await page.screenshot({ path: OUT + '/04-flow-first-step.png' });
 
   const setCode = (id, code) => page.evaluate((id, code) => {
     const card = document.querySelector('.exercise[data-ex="' + id + '"]');
@@ -74,62 +75,63 @@ async function tapSel(page, sel) {
   }, id, code);
 
   // wrong answer -> mismatch + automatic hint (real tap on the button)
-  await setCode('p-01-ex1', 'print(1)\n');
-  await tapSel(page, '.exercise[data-ex="p-01-ex1"] [data-act="check"]');
+  await setCode('py-16-ex1', 'print(1)\n');
+  await tapSel(page, '.exercise[data-ex="py-16-ex1"] [data-act="check"]');
   await page.waitForFunction(() => {
-    const c = document.querySelector('.exercise[data-ex="p-01-ex1"]');
+    const c = document.querySelector('.exercise[data-ex="py-16-ex1"]');
     const o = c.querySelector('.out');
     const h = c.querySelector('.hint');
     return !o.hidden && o.textContent.indexOf('اللي طلع من كودك') > -1 && !h.hidden;
   }, { timeout: 30000 });
   check('wrong answer shows mismatch + auto hint', true);
-  await page.evaluate(() => document.querySelector('.exercise[data-ex="p-01-ex1"]').scrollIntoView({ block: 'center' }));
+  await page.evaluate(() => document.querySelector('.exercise[data-ex="py-16-ex1"]').scrollIntoView({ block: 'center' }));
   await sleep(400);
   await page.screenshot({ path: OUT + '/05-wrong-answer.png' });
 
   // right answer -> solved
-  await setCode('p-01-ex1', 'print("أهلاً mona")\n');
-  await tapSel(page, '.exercise[data-ex="p-01-ex1"] [data-act="check"]');
-  await page.waitForFunction(() => document.querySelector('.exercise[data-ex="p-01-ex1"]').classList.contains('solved'), { timeout: 30000 });
+  await setCode('py-16-ex1', 'print("Wasla")\n');
+  await tapSel(page, '.exercise[data-ex="py-16-ex1"] [data-act="check"]');
+  await page.waitForFunction(() => document.querySelector('.exercise[data-ex="py-16-ex1"]').classList.contains('solved'), { timeout: 30000 });
   const okLine = await page.evaluate(() => {
-    const el = document.querySelector('.exercise[data-ex="p-01-ex1"] .ex-ok');
+    const el = document.querySelector('.exercise[data-ex="py-16-ex1"] .ex-ok');
     return el ? { text: el.textContent.trim(), dir: el.dir } : null;
   });
   check('correct answer marks exercise solved', !!okLine && okLine.text === 'مخرجاتك مطابقة للمطلوب.', okLine ? okLine.text : 'no .ex-ok');
-  await page.evaluate(() => document.querySelector('.exercise[data-ex="p-01-ex1"]').scrollIntoView({ block: 'center' }));
+  await page.evaluate(() => document.querySelector('.exercise[data-ex="py-16-ex1"]').scrollIntoView({ block: 'center' }));
   await sleep(300);
   await page.screenshot({ path: OUT + '/06-exercise-solved.png' });
 
   // syntax error
-  await setCode('p-01-ex2', 'print("اسمي\n');
-  await page.evaluate(() => document.querySelector('.exercise[data-ex="p-01-ex2"] [data-act="check"]').click());
+  await setCode('py-16-ex4', 'print("اسمي\n');
+  await page.evaluate(() => document.querySelector('.exercise[data-ex="py-16-ex4"] [data-act="check"]').click());
   await page.waitForFunction(() => {
-    const o = document.querySelector('.exercise[data-ex="p-01-ex2"] .out');
+    const o = document.querySelector('.exercise[data-ex="py-16-ex4"] .out');
     return !o.hidden && /SyntaxError|خطأ/.test(o.textContent);
   }, { timeout: 30000 });
   check('syntax error shown, page stays alive', true);
 
   // infinite loop guard
-  await setCode('p-01-ex3', 'while True:\n    pass\n');
+  await setCode('py-16-ex2', 'while True:\n    pass\n');
   const tLoop = Date.now();
-  await page.evaluate(() => document.querySelector('.exercise[data-ex="p-01-ex3"] [data-act="check"]').click());
+  await page.evaluate(() => document.querySelector('.exercise[data-ex="py-16-ex2"] [data-act="check"]').click());
   await page.waitForFunction(() => {
-    const o = document.querySelector('.exercise[data-ex="p-01-ex3"] .out');
+    const o = document.querySelector('.exercise[data-ex="py-16-ex2"] .out');
     return !o.hidden && o.textContent.indexOf('انتهت المهلة') > -1;
   }, { timeout: 40000 });
   check('infinite loop killed by timeout', true, ((Date.now() - tLoop) / 1000).toFixed(1) + 's');
   // and the engine recovers afterwards
-  await setCode('p-01-ex3', 'print("mona")\n');
-  await page.evaluate(() => document.querySelector('.exercise[data-ex="p-01-ex3"] [data-act="check"]').click());
-  await page.waitForFunction(() => document.querySelector('.exercise[data-ex="p-01-ex3"]').classList.contains('solved'), { timeout: 60000 });
+  await setCode('py-16-ex2', 'print(2)\n');
+  await page.evaluate(() => document.querySelector('.exercise[data-ex="py-16-ex2"] [data-act="check"]').click());
+  await page.waitForFunction(() => document.querySelector('.exercise[data-ex="py-16-ex2"]').classList.contains('solved'), { timeout: 60000 });
   check('engine recovers after a killed worker', true);
 
   // asyncio runs inside the browser engine
-  await page.goto(BASE + '#/projects/p-01', { waitUntil: 'domcontentloaded' });
-  await page.waitForSelector('.exercise[data-ex="p-01-ex2"]');
-  await setCode('p-01-ex2', 'import asyncio\n\nasync def get_value():\n    return 3\n\nprint(asyncio.run(get_value()))\n');
-  await page.evaluate(() => document.querySelector('.exercise[data-ex="p-01-ex2"] [data-act="check"]').click());
-  await page.waitForFunction(() => document.querySelector('.exercise[data-ex="p-01-ex2"]').classList.contains('solved'), { timeout: 30000 });
+  await page.goto(BASE + '#/python/py-16', { waitUntil: 'domcontentloaded' });
+  await page.evaluate(() => { const d = document.querySelector('.more-box'); if (d) d.open = true; });
+  await page.waitForSelector('.exercise[data-ex="py-16-ex4"]');
+  await setCode('py-16-ex4', 'import asyncio\n\nasync def get_name():\n    return "منى"\n\nprint(f"الاسم: {asyncio.run(get_name())}")\n');
+  await page.evaluate(() => document.querySelector('.exercise[data-ex="py-16-ex4"] [data-act="check"]').click());
+  await page.waitForFunction(() => document.querySelector('.exercise[data-ex="py-16-ex4"]').classList.contains('solved'), { timeout: 30000 });
   check('asyncio code runs and is graded in the browser', true);
 
   // security track
@@ -139,6 +141,8 @@ async function tapSel(page, sel) {
   await page.screenshot({ path: OUT + '/07-security.png' });
 
   await page.goto(BASE + '#/security/sec-01', { waitUntil: 'domcontentloaded' });
+  await page.waitForSelector('.more-box');
+  await page.evaluate(() => { const d = document.querySelector('.more-box'); if (d) d.open = true; });
   await page.waitForSelector('.quiz');
   await sleep(500);
   await page.screenshot({ path: OUT + '/08-security-lesson.png' });
