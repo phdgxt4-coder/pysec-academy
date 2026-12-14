@@ -14,11 +14,15 @@ const puppeteer = require('puppeteer-core');
   const sleep = ms => new Promise(r => setTimeout(r, ms));
 
   await p.goto('about:blank');
-  await p.goto(base + '#/basics/' + lessonId, { waitUntil: 'domcontentloaded' });
+  const route = lessonId.indexOf('py-') === 0 ? 'python' : (lessonId.indexOf('p-') === 0 ? 'projects' : (lessonId.indexOf('sec-') === 0 ? 'security' : 'basics'));
+  await p.goto(base + '#/' + route + '/' + lessonId, { waitUntil: 'domcontentloaded' });
   await p.waitForSelector('#flowHost .flow-body', { timeout: 30000 });
 
   const steps = await p.evaluate(id => {
-    const l = window.PYSEC_BASICS.lessons.find(x => x.id === id);
+    const tracks = [window.PYSEC_BASICS, window.PYSEC_PYTHON, window.PYSEC_PROJECTS, window.PYSEC_SECURITY].filter(Boolean);
+    let l = null;
+    tracks.forEach(t => { const hit = (t.lessons || []).find(x => x.id === id); if (hit) l = hit; });
+    if (!l) return [];
     return (l.flow || []).map(s => {
       const ex = s.ex ? (l.exercises || []).find(e => e.id === s.ex) : null;
       return {
