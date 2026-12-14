@@ -46,7 +46,7 @@
     t.textContent = msg;
     t.className = 'toast show' + (kind ? ' ' + kind : '');
     clearTimeout(toastTimer);
-    toastTimer = setTimeout(function () { t.className = 'toast' + (kind ? ' ' + kind : ''); }, 2200);
+    toastTimer = setTimeout(function () { t.className = 'toast' + (kind ? ' ' + kind : ''); }, 1800);
   }
   function pct(a, b) { return b > 0 ? Math.round((a / b) * 100) : 0; }
 
@@ -119,7 +119,7 @@
 
     var html = '';
     html += '<section class="hero"><div class="hero-glow"></div>' +
-      '<h1>اتعلّم <em>بايثون</em> للأخير، وافهم <em>الأمن</em> بجد</h1>' +
+      '<h1>اتعلّم <em>بايثون</em> للأخير، وافهم <em>الأمن</em> صح</h1>' +
       '<p>كل درس بيتنفّذ قدامك: تكتب الكود، تشغّله في المتصفح، والموقع يصحّح تمارينك لوحده. ومعامل تدريب على أهداف محاكاة جوه الصفحة.</p>' +
       '<div class="row"><a class="btn primary" href="' + cta.href + '">' + cta.label + '</a>' +
       '<a class="btn ghost" href="#/progress">شوف تقدمي</a></div></section>';

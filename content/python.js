@@ -462,6 +462,573 @@ window.PYSEC_PYTHON = {
     }
   ]
 }
+,
+
+/* ---------------------------------------------------------------- 07 */
+{
+  id: 'py-07',
+  title: 'الملفات: قراءة وكتابة',
+  level: 'متوسط',
+  minutes: 14,
+  goal: 'تقرأ بيانات من ملف وتكتب نتائج فيه، وتقفل الملف صح.',
+  sections: [
+    {
+      h: 'فتح ملف وقراءته',
+      p: 'دالة <code>open</code> بتفتح ملف وبترجّع كائن. الوضع <code>"r"</code> للقراءة و<code>"w"</code> للكتابة (بيمسح الملف) و<code>"a"</code> للإضافة في الآخر. و<code>with</code> بتقفل الملف لوحدها حتى لو حصل خطأ.',
+      code: 'with open("data.txt", "w", encoding="utf-8") as f:\n    f.write("سطر أول\\n")\n    f.write("سطر تاني\\n")\n\nwith open("data.txt", "r", encoding="utf-8") as f:\n    print(f.read())'
+    },
+    {
+      h: 'قراءة سطر بسطر',
+      p: '<code>readlines()</code> بترجّع قائمة كل سطر فيها، و<code>strip()</code> بتشيل علامة السطر الجديد <code>\\n</code>. لو نسيت <code>strip</code> هتلاقي سطور فاضية في الطباعة.',
+      code: 'with open("data.txt", encoding="utf-8") as f:\n    for line in f:\n        print(line.strip())'
+    },
+    {
+      h: 'دايمًا encoding="utf-8"',
+      p: 'من غيرها ممكن النص العربي يتقرأ غلط على أجهزة تانية. خليها عادة.'
+    }
+  ],
+  example: {
+    title: 'مثال: كتابة أرقام وقراءتها',
+    code: 'with open("numbers.txt", "w", encoding="utf-8") as f:\n    for n in [10, 20, 30]:\n        f.write(f"{n}\\n")\n\ntotal = 0\nwith open("numbers.txt", encoding="utf-8") as f:\n    for line in f:\n        total += int(line.strip())\nprint(total)',
+    note: 'الملف بيتكتب في ذاكرة المتصفح، فبيختفي لما تقفل الصفحة.'
+  },
+  exercises: [
+    {
+      id: 'py-07-ex1',
+      prompt: 'اكتب النص <code>مرحبا</code> في ملف اسمه <code>hello.txt</code>، وبعدين اقرا الملف واطبع محتواه.',
+      starter: 'with open("hello.txt", "w", encoding="utf-8") as f:\n    f.write("مرحبا")\n# اقرا واطبع\n',
+      expected: 'مرحبا',
+      hint: 'افتح الملف تاني بوضع <code>"r"</code> واطبع <code>f.read()</code>.',
+      solution: 'with open("hello.txt", "w", encoding="utf-8") as f:\n    f.write("مرحبا")\n\nwith open("hello.txt", encoding="utf-8") as f:\n    print(f.read())'
+    },
+    {
+      id: 'py-07-ex2',
+      prompt: 'الملف <code>lines.txt</code> فيه 3 أسطر. اطبع عدد الأسطر.',
+      starter: 'with open("lines.txt", "w", encoding="utf-8") as f:\n    f.write("أ\\nب\\nج\\n")\n\n# اطبع عدد الأسطر\n',
+      expected: '3',
+      hint: '<code>readlines()</code> بترجّع قائمة، و<code>len()</code> بتقولك عدد عناصرها.',
+      solution: 'with open("lines.txt", "w", encoding="utf-8") as f:\n    f.write("أ\\nب\\nج\\n")\n\nwith open("lines.txt", encoding="utf-8") as f:\n    print(len(f.readlines()))'
+    },
+    {
+      id: 'py-07-ex3',
+      prompt: 'الملف <code>nums.txt</code> فيه رقم في كل سطر. اطبع مجموع الأرقام.',
+      starter: 'with open("nums.txt", "w", encoding="utf-8") as f:\n    f.write("10\\n20\\n30\\n")\n\n# اجمع واطبع\n',
+      expected: '60',
+      hint: 'كل سطر بييجي كنص، فحوّله بـ <code>int(line.strip())</code> قبل ما تجمعه.',
+      solution: 'with open("nums.txt", "w", encoding="utf-8") as f:\n    f.write("10\\n20\\n30\\n")\n\ntotal = 0\nwith open("nums.txt", encoding="utf-8") as f:\n    for line in f:\n        total += int(line.strip())\nprint(total)'
+    }
+  ],
+  quiz: [
+    {
+      q: 'إيه اللي بيعمله وضع <code>"w"</code> لما تفتح ملف موجود؟',
+      options: ['يضيف في الآخر', 'بيمسح المحتوى ويبدأ من الأول', 'بيقرأ بس', 'بيمنع الكتابة'],
+      answer: 1,
+      explain: '<b>"w"</b> بيفتح للكتابة وبيمسح الملف القديم. للإضافة استخدم <b>"a"</b>.'
+    },
+    {
+      q: 'ليه نستخدم <code>with open(...)</code> بدل <code>open(...)</code> لوحدها؟',
+      options: ['أسرع', 'بتقفل الملف تلقائيًا حتى لو حصل خطأ', 'بتشتغل على الموبايل بس', 'مفيش فرق'],
+      answer: 1,
+      explain: 'بلوك <b>with</b> بيقفل الملف تلقائيًا، وده بيمنع ضياع بيانات أو ملفات مفتوحة.'
+    }
+  ]
+},
+
+/* ---------------------------------------------------------------- 08 */
+{
+  id: 'py-08',
+  title: 'الكلاسات والبرمجة الكائنية',
+  level: 'متقدم',
+  minutes: 18,
+  goal: 'تعمل نوع بيانات خاص بيك: كلاس فيه بيانات ودوال بتشتغل عليها.',
+  sections: [
+    {
+      h: 'الكلاس والكائن',
+      p: 'الكلاس قالب، والكائن (object) نسخة منه. <code>__init__</code> بيشتغل تلقائيًا لما تعمل كائن جديد، و<code>self</code> هو الكائن نفسه جوه الكلاس.',
+      code: 'class Student:\n    def __init__(self, name, age):\n        self.name = name\n        self.age = age\n\n    def intro(self):\n        return f"أنا {self.name} وعمري {self.age}"\n\ns = Student("منى", 21)\nprint(s.intro())'
+    },
+    {
+      h: 'الدوال جوه الكلاس',
+      p: 'أي دالة جوه الكلاس أول معامل فيها <code>self</code>، وبتنادي عليها من الكائن بنقطة. الدالة اللي بتحسب من بيانات الكائن مش محتاجة أي مدخلات تانية.',
+      code: 'class Circle:\n    def __init__(self, r):\n        self.r = r\n\n    def area(self):\n        return round(3.14 * self.r ** 2, 2)\n\nprint(Circle(2).area())'
+    },
+    {
+      h: '__str__ والوراثة',
+      p: '<code>__str__</code> بتحدد شكل الكائن لما تطبعه بـ <code>print</code>. والوراثة بتخلي كلاس ياخد خصائص كلاس تاني ويضيف عليها.',
+      code: 'class Animal:\n    def __init__(self, name):\n        self.name = name\n    def speak(self):\n        return "صوت"\n\nclass Cat(Animal):\n    def speak(self):\n        return "مياو"\n\nprint(Animal("x").speak())\nprint(Cat("بسي").speak())'
+    }
+  ],
+  example: {
+    title: 'مثال: حساب بنكي بسيط',
+    code: 'class Account:\n    def __init__(self, owner, balance=0):\n        self.owner = owner\n        self.balance = balance\n\n    def deposit(self, amount):\n        self.balance += amount\n        return self.balance\n\nacc = Account("أحمد", 100)\nprint(acc.deposit(50))\nprint(acc.owner)',
+    note: 'لاحظ إن <code>balance</code> ليها قيمة افتراضية، فتقدر تعمل حساب بـ 0 من غير ما تكتبها.'
+  },
+  exercises: [
+    {
+      id: 'py-08-ex1',
+      prompt: 'اعمل كلاس <code>Counter</code> فيه عدّاد بيبدأ من 0، ودالة <code>inc()</code> بتزيده بواحد. نادي <code>inc()</code> 3 مرات واطبع القيمة.',
+      starter: 'class Counter:\n    def __init__(self):\n        self.n = 0\n\n    def inc(self):\n        pass\n\nc = Counter()\n# نادي 3 مرات واطبع\n',
+      expected: '3',
+      hint: 'جوه <code>inc</code>: <code>self.n += 1</code>. بعدين <code>print(c.n)</code>.',
+      solution: 'class Counter:\n    def __init__(self):\n        self.n = 0\n\n    def inc(self):\n        self.n += 1\n\nc = Counter()\nc.inc()\nc.inc()\nc.inc()\nprint(c.n)'
+    },
+    {
+      id: 'py-08-ex2',
+      prompt: 'اعمل كلاس <code>Rectangle</code> بياخد العرض والطول، ودالة <code>area()</code> ترجّع المساحة. اطبع مساحة مستطيل 5×4.',
+      starter: 'class Rectangle:\n    def __init__(self, w, h):\n        self.w = w\n        self.h = h\n\n    def area(self):\n        pass\n\nprint(Rectangle(5, 4).area())\n',
+      expected: '20',
+      hint: 'المساحة = <code>self.w * self.h</code>.',
+      solution: 'class Rectangle:\n    def __init__(self, w, h):\n        self.w = w\n        self.h = h\n\n    def area(self):\n        return self.w * self.h\n\nprint(Rectangle(5, 4).area())'
+    },
+    {
+      id: 'py-08-ex3',
+      prompt: 'ضيف للكلاس <code>__str__</code> بترجّع <code>الاسم والعمر</code> مفصولين بمسافة، واطبع الكائن: لازم يطلع <code>منى 21</code>.',
+      starter: 'class Student:\n    def __init__(self, name, age):\n        self.name = name\n        self.age = age\n\n    # ضيف __str__ هنا\n\nprint(Student("منى", 21))\n',
+      expected: 'منى 21',
+      hint: 'الدالة لازم ترجّع نص: <code>return f"{self.name} {self.age}"</code>.',
+      solution: 'class Student:\n    def __init__(self, name, age):\n        self.name = name\n        self.age = age\n\n    def __str__(self):\n        return f"{self.name} {self.age}"\n\nprint(Student("منى", 21))'
+    }
+  ],
+  quiz: [
+    {
+      q: 'إيه وظيفة <code>self</code>؟',
+      options: ['كلمة مفتاحية للوراثة', 'إشارة للكائن نفسه جوه الكلاس', 'اسم الملف', 'بتخلي الدالة أسرع'],
+      answer: 1,
+      explain: '<b>self</b> بيمثل الكائن اللي الدالة شغالة عليه، وبيه توصل لبياناته.'
+    },
+    {
+      q: 'إمتى بيتنفّذ <code>__init__</code>؟',
+      options: ['لما تنادي عليه بإيدك', 'لحظة إنشاء الكائن', 'آخر البرنامج', 'لما تطبع الكائن'],
+      answer: 1,
+      explain: '<b>__init__</b> بيتنفّذ تلقائيًا وقت إنشاء الكائن، ومكانه الطبيعي لتهيئة البيانات.'
+    }
+  ]
+},
+
+/* ---------------------------------------------------------------- 09 */
+{
+  id: 'py-09',
+  title: 'المديولات والحزم',
+  level: 'متقدم',
+  minutes: 14,
+  goal: 'تستخدم كود جاهز من مكتبة بايثون بدل ما تكتبه من الصفر.',
+  sections: [
+    {
+      h: 'import و from',
+      p: 'المكتبة القياسية فيها مئات المديولات جاهزة: <code>math</code> للحساب، <code>random</code> للعشوائي، <code>json</code> للتحويل، <code>datetime</code> للتواريخ. <code>import math</code> بتجيب المديول كله، و<code>from math import sqrt</code> بتجيب دالة واحدة.',
+      code: 'import math\nfrom math import sqrt\n\nprint(math.pi)\nprint(sqrt(81))'
+    },
+    {
+      h: 'json: تحويل البيانات لنص والعكس',
+      p: 'أي قاموس أو قائمة تقدر تحولها لنص JSON تتخزنه أو تبعته، وترجعها تاني لبيانات بايثون.',
+      code: 'import json\n\ndata = {"name": "منى", "age": 21}\ntext = json.dumps(data, ensure_ascii=False)\nprint(text)\nprint(json.loads(text)["age"])'
+    },
+    {
+      h: 'مديولاتك إنت',
+      p: 'أي ملف <code>.py</code> تقدر تستورده لو في نفس المجلد. الملف <code>tools.py</code> فيه <code>def double(x): return x * 2</code>، وتستورده بـ <code>from tools import double</code>.'
+    }
+  ],
+  example: {
+    title: 'مثال: عشوائي ثابت بالـ seed',
+    code: 'import random\n\nrandom.seed(7)\nprint(random.randint(1, 100))\nprint(round(random.random(), 3))',
+    note: 'الـ <code>seed</code> بيخلي النتيجة متكررة — مفيد في الاختبارات.'
+  },
+  exercises: [
+    {
+      id: 'py-09-ex1',
+      prompt: 'استورد <code>math</code> واطبع الجذر التربيعي لـ 81.',
+      starter: 'import math\n# اطبع الجذر التربيعي لـ 81\n',
+      expected: '9.0',
+      hint: 'الدالة اسمها <code>math.sqrt(81)</code>. النتيجة float فبتطلع 9.0.',
+      solution: 'import math\nprint(math.sqrt(81))'
+    },
+    {
+      id: 'py-09-ex2',
+      prompt: 'استورد <code>pi</code> من <code>math</code> واطبع قيمتها مقرّبة لرقمين عشريين.',
+      starter: 'from math import pi\n# اطبع القيمة مقربة\n',
+      expected: '3.14',
+      hint: '<code>round(pi, 2)</code>.',
+      solution: 'from math import pi\nprint(round(pi, 2))'
+    },
+    {
+      id: 'py-09-ex3',
+      prompt: 'حوّل القاموس <code>{"name": "منى", "age": 21}</code> لنص JSON (من غير ما تحوّل العربي لرموز) واطبعه، بعدين اطبع قيمة <code>age</code> من النص بعد ما ترجعه لقاموس.',
+      starter: 'import json\n\ndata = {"name": "منى", "age": 21}\n# حوّل واطبع ثم ارجع واستخرج age\n',
+      expected: '{"name": "منى", "age": 21}\n21',
+      hint: 'استخدم <code>json.dumps(data, ensure_ascii=False)</code> وبعدين <code>json.loads(...)["age"]</code>.',
+      solution: 'import json\n\ndata = {"name": "منى", "age": 21}\ntext = json.dumps(data, ensure_ascii=False)\nprint(text)\nprint(json.loads(text)["age"])'
+    }
+  ],
+  quiz: [
+    {
+      q: 'إيه الفرق بين <code>import math</code> و<code>from math import sqrt</code>؟',
+      options: ['مفيش فرق', 'الأولى بتجيب المديول كله والثانية دالة واحدة بس', 'التانية أسرع دايمًا', 'الأولى للنسخ بس'],
+      answer: 1,
+      explain: 'الأولى بتستخدم <b>math.sqrt</b>، والتانية بتستخدم <b>sqrt</b> على طول.'
+    },
+    {
+      q: 'إيه فايدة <code>ensure_ascii=False</code> في json؟',
+      options: ['بتسرّع التحويل', 'بتخلي النص العربي يظهر عربي مش رموز \\u', 'بتمنع الأخطاء', 'ملهاش فايدة'],
+      answer: 1,
+      explain: 'من غيرها العربي بيتحول لرموز <b>\\uXXXX</b>، والنص بيبقى مش مقروء.'
+    }
+  ]
+},
+
+/* ---------------------------------------------------------------- 10 */
+{
+  id: 'py-10',
+  title: 'الـ Comprehensions: كود أقصر وأوضح',
+  level: 'متقدم',
+  minutes: 12,
+  goal: 'تبني قوائم وقواميس في سطر واحد بدل حلقة كاملة.',
+  sections: [
+    {
+      h: 'قائمة من حلقة',
+      p: 'الشكل: <code>[التعبير for عنصر in المجموعة]</code>. بيقرا كأنه جملة: «مربع كل رقم في المدى».',
+      code: 'squares = [n * n for n in range(1, 6)]\nprint(squares)'
+    },
+    {
+      h: 'بشرط',
+      p: 'تقدر تضيف <code>if</code> في الآخر لتصفية العناصر.',
+      code: 'evens = [n for n in range(1, 11) if n % 2 == 0]\nprint(evens)'
+    },
+    {
+      h: 'قاموس ومجموعة',
+      p: 'نفس الفكرة بـ <code>{}</code>: <code>{key: value for ...}</code> للقاموس، و<code>{x for ...}</code> للمجموعة (بتمنع التكرار).',
+      code: 'words = ["أحمد", "منى", "سارة"]\nlengths = {w: len(w) for w in words}\nprint(lengths)'
+    }
+  ],
+  example: {
+    title: 'مثال: أسعار بعد الخصم',
+    code: 'prices = [100, 250, 80, 40]\nfinal = [p * 0.9 for p in prices if p > 50]\nprint(final)',
+    note: 'الشرط بيتنفّذ الأول، فالعناصر الصغيرة بتتشال قبل الحساب.'
+  },
+  exercises: [
+    {
+      id: 'py-10-ex1',
+      prompt: 'اعمل قائمة فيها مربعات الأرقام من 1 لـ 5، واطبعها.',
+      starter: '# comprehension في سطر واحد\n',
+      expected: '[1, 4, 9, 16, 25]',
+      hint: '<code>[n * n for n in range(1, 6)]</code>',
+      solution: 'print([n * n for n in range(1, 6)])'
+    },
+    {
+      id: 'py-10-ex2',
+      prompt: 'من الأرقام 1 لـ 10، اعمل قائمة بالأرقام الزوجية بس واطبعها.',
+      starter: '# استخدم if جوه الـ comprehension\n',
+      expected: '[2, 4, 6, 8, 10]',
+      hint: '<code>[n for n in range(1, 11) if n % 2 == 0]</code>',
+      solution: 'print([n for n in range(1, 11) if n % 2 == 0])'
+    },
+    {
+      id: 'py-10-ex3',
+      prompt: 'اعمل قاموس مفتاحه كل كلمة من <code>["علي", "منى"]</code> وقيمته طول الكلمة، واطبعه.',
+      starter: 'words = ["علي", "منى"]\n# قاموس بالـ comprehension\n',
+      expected: "{'علي': 3, 'منى': 3}",
+      hint: '<code>{w: len(w) for w in words}</code>',
+      solution: 'words = ["علي", "منى"]\nprint({w: len(w) for w in words})'
+    }
+  ],
+  quiz: [
+    {
+      q: 'إيه ناتج <code>[x * 2 for x in [1, 2, 3] if x != 2]</code>؟',
+      options: ['[2, 4, 6]', '[2, 6]', '[4]', 'خطأ'],
+      answer: 1,
+      explain: 'الشرط بيشيل 2، فالباقي 1 و3، ومضروبين في 2 يبقوا <b>[2, 6]</b>.'
+    },
+    {
+      q: 'إمتى الـ comprehension أوضح من الحلقة؟',
+      options: ['دايمًا', 'لما تكون بتبني مجموعة بسيطة في خطوة واحدة', 'لما يكون فيه شغل معقد ومتعدد الخطوات', 'عمرها ما تكون أوضح'],
+      answer: 1,
+      explain: 'لو المنطق معقد، الحلقة العادية أوضح. الـ comprehension بيسهّل الحالات البسيطة.'
+    }
+  ]
+},
+
+/* ---------------------------------------------------------------- 11 */
+{
+  id: 'py-11',
+  title: 'المكرّرات والمولّدات',
+  level: 'متقدم',
+  minutes: 16,
+  goal: 'تنتج قيم واحدة واحدة بدل ما تحطها كلها في الذاكرة.',
+  sections: [
+    {
+      h: 'iter و next',
+      p: 'أي حاجة تقدر تلف عليها بـ <code>for</code> هي مكرّر. <code>next()</code> بتجيب القيمة اللي بعدها، ولما تخلص بيرفع <code>StopIteration</code>.',
+      code: 'nums = iter([10, 20])\nprint(next(nums))\nprint(next(nums))'
+    },
+    {
+      h: 'دالة مولّد بـ yield',
+      p: 'أي دالة فيها <code>yield</code> بتبقى مولّد: مش بترجّع القيم مرة واحدة، لكن بتطلّع قيمة وتقف، وتكمل من نفس المكان لما تطلب اللي بعدها. مفيدة للأرقام الكبيرة أو اللانهائية.',
+      code: 'def count_up(n):\n    i = 1\n    while i <= n:\n        yield i\n        i += 1\n\nfor x in count_up(3):\n    print(x)'
+    },
+    {
+      h: 'مولّد تعبيري',
+      p: 'زي الـ comprehension بس بأقواس عادية <code>()</code>، وبيستهلك ذاكرة أقل لأنه بيطلّع قيمة واحدة في كل مرة.',
+      code: 'total = sum(n * n for n in range(1, 5))\nprint(total)'
+    }
+  ],
+  example: {
+    title: 'مثال: مولّد أرقام فيبوناتشي',
+    code: 'def fib(n):\n    a, b = 0, 1\n    for _ in range(n):\n        yield a\n        a, b = b, a + b\n\nprint(list(fib(7)))',
+    note: '<code>list()</code> بس هي اللي بتحوّل المولّد لقائمة كاملة.'
+  },
+  exercises: [
+    {
+      id: 'py-11-ex1',
+      prompt: 'اعمل مولّد <code>count_up(n)</code> بيطلّع الأرقام من 1 لـ n، واطبع قائمته لـ n=4.',
+      starter: 'def count_up(n):\n    pass\n\nprint(list(count_up(4)))\n',
+      expected: '[1, 2, 3, 4]',
+      hint: 'جوه الدالة استخدم <code>for i in range(1, n + 1): yield i</code>.',
+      solution: 'def count_up(n):\n    for i in range(1, n + 1):\n        yield i\n\nprint(list(count_up(4)))'
+    },
+    {
+      id: 'py-11-ex2',
+      prompt: 'استخدم مولّد تعبيري لحساب مجموع مربعات الأرقام من 1 لـ 4، واطبع الناتج.',
+      starter: '# مولّد تعبيري جوه sum\n',
+      expected: '30',
+      hint: '<code>sum(n * n for n in range(1, 5))</code> — من غير أقواس مربعة.',
+      solution: 'print(sum(n * n for n in range(1, 5)))'
+    },
+    {
+      id: 'py-11-ex3',
+      prompt: 'اعمل <code>nums = iter([5, 6])</code>، اطبع أول قيمة بـ <code>next</code>، وبعدين اطبع القيمة اللي بعدها.',
+      starter: 'nums = iter([5, 6])\n# اطبع القيمتين بـ next\n',
+      expected: '5\n6',
+      hint: 'كل <code>next(nums)</code> بترجّع القيمة اللي بعدها وبتقدّم المكرّر.',
+      solution: 'nums = iter([5, 6])\nprint(next(nums))\nprint(next(nums))'
+    }
+  ],
+  quiz: [
+    {
+      q: 'إيه أهم فرق بين دالة عادية ومولّد؟',
+      options: ['المولّد أسرع دايمًا', 'المولّد بيطلّع قيم واحدة واحدة ومش بيحتفظ بكل حاجة في الذاكرة', 'المولّد مش بيرجّع قيم', 'مفيش فرق'],
+      answer: 1,
+      explain: 'المولّد بيشتغل بالطلب، فمناسب للبيانات الضخمة أو اللانهائية.'
+    },
+    {
+      q: 'إيه اللي بيحصل لما تخلص قيم المكرّر وتنادي <code>next</code> تاني؟',
+      options: ['بيرجع None', 'بيرفع StopIteration', 'بيبدأ من الأول', 'بيطبع صفر'],
+      answer: 1,
+      explain: 'بيرفع <b>StopIteration</b>، وده اللي حلقة <b>for</b> بتفهم منه إنها توقف.'
+    }
+  ]
+},
+
+/* ---------------------------------------------------------------- 12 */
+{
+  id: 'py-12',
+  title: 'الديكوريتورز',
+  level: 'متقدم',
+  minutes: 15,
+  goal: 'تضيف سلوك لدالة موجودة من غير ما تعدّل كودها.',
+  sections: [
+    {
+      h: 'الدوال قيم',
+      p: 'في بايثون الدالة نفسها قيمة: تقدر تخزنها في متغير أو تبعتـها كمعامل. ده أساس الديكوريتور.',
+      code: 'def hello():\n    return "أهلاً"\n\nf = hello\nprint(f())'
+    },
+    {
+      h: 'دالة بترجّع دالة',
+      p: 'الديكوريتور دالة بتاخد دالة وترجّع نسخة معدّلة منها. الجوهر: <code>wrapper</code> بتنفّذ حاجة قبل أو بعد الدالة الأصلية.',
+      code: 'def loud(func):\n    def wrapper():\n        return func().upper()\n    return wrapper\n\n@loud\ndef greet():\n    return "أهلاً"\n\nprint(greet())'
+    },
+    {
+      h: 'معاملات و functools.wraps',
+      p: 'لو الدالة الأصلية بتاخد معاملات، استخدم <code>*args, **kwargs</code> في الـ wrapper عشان تمررها زي ما هي. و<code>@functools.wraps(func)</code> بتحافظ على اسم الدالة ووصفها.',
+      code: 'import functools\n\ndef logged(func):\n    @functools.wraps(func)\n    def wrapper(*args, **kwargs):\n        print(f"بينفّذ {func.__name__}")\n        return func(*args, **kwargs)\n    return wrapper\n\n@logged\ndef add(a, b):\n    return a + b\n\nprint(add(2, 3))'
+    }
+  ],
+  example: {
+    title: 'مثال: ديكوريتور بيعدّ الاستدعاءات',
+    code: 'def counter(func):\n    calls = {"n": 0}\n    def wrapper(*args, **kwargs):\n        calls["n"] += 1\n        print(f"استدعاء رقم {calls[\'n\']}")\n        return func(*args, **kwargs)\n    return wrapper\n\n@counter\ndef ping():\n    return "بونج"\n\nping()\nping()',
+    note: 'المتغير <code>calls</code> عايش جوه الديكوريتور، فبيتحفظ بين الاستدعاءات.'
+  },
+  exercises: [
+    {
+      id: 'py-12-ex1',
+      prompt: 'اعمل ديكوريتور <code>shout</code> بيحوّل نتيجة الدالة لحروف كبيرة، وطبّقه على دالة ترجّع <code>ok</code>. اطبع الناتج.',
+      starter: 'def shout(func):\n    def wrapper():\n        pass\n    return wrapper\n\n@shout\ndef say():\n    return "ok"\n\nprint(say())\n',
+      expected: 'OK',
+      hint: 'جوه الـ wrapper: <code>return func().upper()</code>.',
+      solution: 'def shout(func):\n    def wrapper():\n        return func().upper()\n    return wrapper\n\n@shout\ndef say():\n    return "ok"\n\nprint(say())'
+    },
+    {
+      id: 'py-12-ex2',
+      prompt: 'اعمل ديكوريتور <code>double_result</code> بيضرب نتيجة الدالة في 2، وطبّقه على دالة ترجّع 10. اطبع الناتج.',
+      starter: 'def double_result(func):\n    def wrapper():\n        pass\n    return wrapper\n\n@double_result\ndef ten():\n    return 10\n\nprint(ten())\n',
+      expected: '20',
+      hint: '<code>return func() * 2</code>.',
+      solution: 'def double_result(func):\n    def wrapper():\n        return func() * 2\n    return wrapper\n\n@double_result\ndef ten():\n    return 10\n\nprint(ten())'
+    },
+    {
+      id: 'py-12-ex3',
+      prompt: 'اعمل ديكوريتور <code>logged</code> بيطبع سطر <code>قبل</code> قبل تنفيذ الدالة، وطبّقه على دالة بترجّع <code>تم</code>، ثم اطبع ناتج الدالة.',
+      starter: 'def logged(func):\n    def wrapper():\n        pass\n    return wrapper\n\n@logged\ndef work():\n    return "تم"\n\nprint(work())\n',
+      expected: 'قبل\nتم',
+      hint: 'جوه الـ wrapper اطبع <code>"قبل"</code> الأول، وبعدين <code>return func()</code>.',
+      solution: 'def logged(func):\n    def wrapper():\n        print("قبل")\n        return func()\n    return wrapper\n\n@logged\ndef work():\n    return "تم"\n\nprint(work())'
+    }
+  ],
+  quiz: [
+    {
+      q: 'الديكوريتور بيرجّع إيه؟',
+      options: ['نتيجة الدالة', 'دالة جديدة بتحيط بالأصلية', 'None', 'قائمة'],
+      answer: 1,
+      explain: 'الديكوريتور بيرجّع <b>دالة جديدة</b> (wrapper) بتنفّذ الأصلية مع إضافة سلوك.'
+    },
+    {
+      q: 'ليه نستخدم <code>@functools.wraps(func)</code>؟',
+      options: ['بيسرّع الدالة', 'بيحافظ على اسم الدالة ووصفها', 'بيمنع الأخطاء', 'بيلغي الديكوريتور'],
+      answer: 1,
+      explain: 'من غيره اسم الدالة بيتغيّر لـ <b>wrapper</b>، وده بيلخبط أدوات التشخيص والتوثيق.'
+    }
+  ]
+}
+,
+
+/* ---------------------------------------------------------------- 13 */
+{
+  id: 'py-13',
+  title: 'الأنواع (Type Hints)',
+  level: 'متقدم',
+  minutes: 13,
+  goal: 'تكتب أنواع المدخلات والمخرجات فتفهم دالتك من غير ما تقرا جسمها.',
+  sections: [
+    {
+      h: 'ليه نكتب الأنواع؟',
+      p: 'بايثون مش بتفرض الأنواع وقت التشغيل، لكن كتابتها بتوضّح نية الكود، وبتخلي المحرر وأدوات زي <code>mypy</code> تمسك أخطاء قبل ما تشغّل حاجة. الشكل: <code>اسم: النوع</code> وبعد الأقواس <code>-&gt; نوع الناتج</code>.',
+      code: 'def add(a: int, b: int) -> int:\n    return a + b\n\nprint(add(2, 3))\nprint(add.__annotations__)'
+    },
+    {
+      h: 'أنواع المجموعات',
+      p: 'في بايثون الحديثة تكتب <code>list[int]</code> و<code>dict[str, int]</code> مباشرة. أقدم شوية كان <code>List[int]</code> من <code>typing</code>.',
+      code: 'def total(numbers: list[int]) -> int:\n    return sum(numbers)\n\nprint(total([1, 2, 3]))'
+    },
+    {
+      h: 'None و Optional',
+      p: 'لو الدالة ممكن ترجّع <code>None</code>، اكتبها صريح: <code>int | None</code>. ده بيمنع المستخدم إنه ينسى يتحقق من الحالة الفاضية.',
+      code: 'def first(items: list[int]) -> int | None:\n    return items[0] if items else None\n\nprint(first([7]))\nprint(first([]))'
+    }
+  ],
+  example: {
+    title: 'مثال: دالة بأنواع وقيمة افتراضية',
+    code: 'def greet(name: str, times: int = 2) -> str:\n    return " | ".join([f"أهلاً {name}"] * times)\n\nprint(greet("منى"))\nprint(greet("علي", 1))',
+    note: 'الأنواع مش بتمنع تمرير نص مكان رقم، لكن بتخلي الخطأ واضح للمحرر وللقارئ.'
+  },
+  exercises: [
+    {
+      id: 'py-13-ex1',
+      prompt: 'الدالة تحت بتلزق الأرقام كنصوص فبتطلع <code>23</code> بدل <code>5</code>. صلّحها تجمع جمع رقمي، وحدّد الأنواع: <code>a: int</code> و<code>b: int</code> والناتج <code>-&gt; int</code>.',
+      starter: 'def add(a, b):\n    return str(a) + str(b)\n\nprint(add(2, 3))\n',
+      expected: '5',
+      hint: 'شيل <code>str()</code> وخليها <code>return a + b</code>، وبعدين ضيف الأنواع في التعريف.',
+      solution: 'def add(a: int, b: int) -> int:\n    return a + b\n\nprint(add(2, 3))'
+    },
+    {
+      id: 'py-13-ex2',
+      prompt: 'اكتب <code>index_of(names: list[str], target: str) -> int</code> بترجّع فهرس الاسم، أو -1 لو مش موجود. اطبع <code>index_of(["سارة", "علي"], "علي")</code>.',
+      starter: 'def index_of(names, target):\n    pass\n\nprint(index_of(["سارة", "علي"], "علي"))\n',
+      expected: '1',
+      hint: 'تقدر تستخدم <code>names.index(target)</code> جوه <code>try</code>، أو <code>for i, n in enumerate(names)</code>.',
+      solution: 'def index_of(names: list[str], target: str) -> int:\n    for i, n in enumerate(names):\n        if n == target:\n            return i\n    return -1\n\nprint(index_of(["سارة", "علي"], "علي"))'
+    },
+    {
+      id: 'py-13-ex3',
+      prompt: 'اكتب <code>first(items: list[int]) -> int | None</code> ترجّع أول عنصر أو <code>None</code> لو القائمة فاضية. اطبع ناتج <code>first([])</code> في سطر، وناتج <code>first([7])</code> في السطر اللي بعده.',
+      starter: 'def first(items):\n    pass\n\nprint(first([]))\nprint(first([7]))\n',
+      expected: 'None\n7',
+      hint: 'لو القائمة فاضية <code>items[0]</code> هيرفع <code>IndexError</code>، فاختبر <code>if not items:</code> الأول.',
+      solution: 'def first(items: list[int]) -> int | None:\n    if not items:\n        return None\n    return items[0]\n\nprint(first([]))\nprint(first([7]))'
+    }
+  ],
+  quiz: [
+    {
+      q: 'هل بايثون بتمنع تمرير نوع غلط وقت التشغيل بسبب الـ type hints؟',
+      options: ['أيوه بتمنع', 'لأ، هي للتوضيح والتحقق الساكن بس', 'بتمنع في الدوال بس', 'بتمنع لو استخدمت mypy'],
+      answer: 1,
+      explain: 'الأنواع <b>إرشادية</b>: أدوات زي mypy بتفحصها قبل التشغيل، لكن بايثون نفسها مش هترفض القيمة.'
+    },
+    {
+      q: 'إيه معنى <code>int | None</code> كناتج دالة؟',
+      options: ['دالة بترجّع رقمين', 'ممكن ترجّع int أو None', 'دالة من غير ناتج', 'خطأ في الكتابة'],
+      answer: 1,
+      explain: 'ده اتحاد أنواع: الناتج إما <b>int</b> أو <b>None</b>، فالمستخدم لازم يتحقق قبل ما يستخدمه كرقم.'
+    }
+  ]
+},
+
+/* ---------------------------------------------------------------- 14 */
+{
+  id: 'py-14',
+  title: 'الاختبارات',
+  level: 'متقدم',
+  minutes: 14,
+  goal: 'تتأكد إن الكود بتاعك شغال صح بعد أي تعديل، بدل ما تجرب بإيدك كل مرة.',
+  sections: [
+    {
+      h: 'assert: أبسط اختبار',
+      p: 'كلمة <code>assert</code> بتفحص شرط، ولو غلط بترفع <code>AssertionError</code>. لو البرنامج كمل للآخر يبقى كل الفحوصات نجحت.',
+      code: 'assert 2 + 2 == 4\nassert "abc".upper() == "ABC"\nprint("كله تمام")'
+    },
+    {
+      h: 'دوال اختبار',
+      p: 'الطريقة المتعارف عليها: دوال اسمها يبدأ بـ <code>test_</code>، وكل واحدة بتختبر حاجة واحدة. مش محتاجة تطبع حاجة، النجاح معناه مفيش خطأ.',
+      code: 'def is_even(n: int) -> bool:\n    return n % 2 == 0\n\ndef test_is_even():\n    assert is_even(4) is True\n    assert is_even(7) is False\n    assert is_even(0) is True\n\ntest_is_even()\nprint("الاختبارات نجحت")'
+    },
+    {
+      h: 'pytest',
+      p: 'في المشاريع الحقيقية بتستخدم <code>pytest</code>: بيشتغل تلقائيًا على أي ملف اسمه <code>test_*.py</code> وبينفّذ كل دالة اسمها يبدأ بـ <code>test_</code>، وبيقيس التغطية والتقارير. التشغيل في التيرمنال: <code>python -m pytest</code>.'
+    }
+  ],
+  example: {
+    title: 'مثال: اختبار دالة قسمة',
+    code: 'def safe_div(a: float, b: float) -> float:\n    if b == 0:\n        raise ValueError("قسمة على صفر")\n    return a / b\n\nassert safe_div(10, 2) == 5\n\ntry:\n    safe_div(1, 0)\nexcept ValueError:\n    print("رفض القسمة على صفر كما هو متوقع")',
+    note: 'اختبار الحالة الصحيحة والحالة الغلط أهم من اختبار الحالة الصحيحة بس.'
+  },
+  exercises: [
+    {
+      id: 'py-14-ex1',
+      prompt: 'اكتب <code>assert</code> يتأكد إن <code>2 + 2 == 4</code>، وبعده اطبع <code>صح</code>.',
+      starter: '# اكتب assert ثم الطباعة\n',
+      expected: 'صح',
+      hint: '<code>assert 2 + 2 == 4</code>',
+      solution: 'assert 2 + 2 == 4\nprint("صح")'
+    },
+    {
+      id: 'py-14-ex2',
+      prompt: 'اكتب دالة <code>is_even(n)</code>، وبعدها 3 فحوصات assert (زوجي، فردي، صفر)، واطبع <code>كل الاختبارات نجحت</code>.',
+      starter: 'def is_even(n):\n    pass\n\n# اكتب 3 asserts\n',
+      expected: 'كل الاختبارات نجحت',
+      hint: 'الزوجي باقي قسمته على 2 يساوي صفر: <code>n % 2 == 0</code>.',
+      solution: 'def is_even(n):\n    return n % 2 == 0\n\nassert is_even(4) is True\nassert is_even(7) is False\nassert is_even(0) is True\nprint("كل الاختبارات نجحت")'
+    },
+    {
+      id: 'py-14-ex3',
+      prompt: 'لفّ فحص فاشل <code>assert 1 == 2</code> جوه <code>try/except AssertionError</code>، واطبع <code>فشل متوقع</code>.',
+      starter: '# try / except AssertionError\n',
+      expected: 'فشل متوقع',
+      hint: 'نوع الخطأ اللي بيرفعه assert اسمه <code>AssertionError</code>.',
+      solution: 'try:\n    assert 1 == 2\nexcept AssertionError:\n    print("فشل متوقع")'
+    }
+  ],
+  quiz: [
+    {
+      q: 'إيه اللي بيحصل لو شرط <code>assert</code> طلع غلط؟',
+      options: ['بيتجاهله', 'بيرفع AssertionError', 'بيطبع تحذير ويكمل', 'بيوقف الملف من غير رسالة'],
+      answer: 1,
+      explain: 'بيرفع <b>AssertionError</b>، ولو مفيش معالجة البرنامج بيقف ويقولك فين.'
+    },
+    {
+      q: 'ليه الاختبارات مهمة بعد كل تعديل؟',
+      options: ['بتسرّع الكود', 'بتكشف إن تعديل جديد كسر حاجة كانت شغالة', 'بتقلل حجم الملف', 'مش مهمة'],
+      answer: 1,
+      explain: 'الاختبارات شبكة أمان: بتلقط <b>regressions</b> قبل ما توصل للمستخدم.'
+    }
+  ]
+}
 
   ]
 };

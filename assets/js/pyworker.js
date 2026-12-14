@@ -8,8 +8,18 @@ var pyodide = null;
 var bootStarted = false;
 
 var HELPER = [
-  'import sys, io, traceback, builtins',
+  'import sys, io, traceback, builtins, os',
+  '_LIB = "/tmp/userlibs"',
+  'os.makedirs(_LIB, exist_ok=True)',
+  'if _LIB not in sys.path:',
+  '    sys.path.insert(0, _LIB)',
+  'def _purge_user_modules():',
+  '    for _name in list(sys.modules):',
+  '        _f = getattr(sys.modules.get(_name), "__file__", None)',
+  '        if _f and str(_f).startswith(_LIB):',
+  '            del sys.modules[_name]',
   'def __run_user_code(__code):',
+  '    _purge_user_modules()',
   '    __buf = io.StringIO()',
   '    __old_out, __old_err = sys.stdout, sys.stderr',
   '    sys.stdout = __buf',
