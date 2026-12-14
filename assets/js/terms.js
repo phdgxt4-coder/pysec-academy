@@ -81,7 +81,8 @@
       if (t.ar && t.ar.length >= 4) patterns.push(new RegExp(escapeRe(t.ar)));
 
       var nodes = textNodes(root);
-      for (var i = 0; i < nodes.length && !used[t.id]; i++) {
+      var hits = 0;
+      for (var i = 0; i < nodes.length && hits < 3; i++) {
         var node = nodes[i];
         for (var p = 0; p < patterns.length; p++) {
           var m = patterns[p].exec(node.nodeValue);
@@ -112,6 +113,7 @@
           if (after) frag.appendChild(document.createTextNode(after));
           node.parentNode.replaceChild(frag, node);
           used[t.id] = true;
+          hits++;
           break;
         }
       }
