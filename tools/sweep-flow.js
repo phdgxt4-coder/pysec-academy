@@ -14,7 +14,7 @@ const sleep = ms => new Promise(r => setTimeout(r, ms));
   await sleep(600);
   const lessons = await p.evaluate(() => {
     const out = [];
-    [['basics', window.PYSEC_BASICS], ['python', window.PYSEC_PYTHON]].forEach(([route, t]) => {
+    [['basics', window.PYSEC_BASICS], ['python', window.PYSEC_PYTHON], ['security', window.PYSEC_SECURITY], ['projects', window.PYSEC_PROJECTS]].forEach(([route, t]) => {
       (t.lessons || []).forEach(l => { if (l.flow) out.push([route, l.id]); });
     });
     return out;
