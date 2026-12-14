@@ -205,11 +205,26 @@ async function tapSel(page, sel) {
   await page.waitForSelector('.lesson-item');
   const basicsCount = await page.$$eval('.lesson-item', els => els.length);
   check('foundation track lists 7 lessons', basicsCount === 7, 'found ' + basicsCount);
+  // b-01 uses the guided flow: the graded exercise lives inside the flow
   await tapSel(page, 'a.lesson-item[href="#/basics/b-01"]');
-  await page.waitForSelector('.exercise[data-ex="b-01-ex1"]');
-  await setCode('b-01-ex1', 'print("أهلاً")\n');
-  await page.evaluate(() => document.querySelector('.exercise[data-ex="b-01-ex1"] [data-act="check"]').click());
-  await page.waitForFunction(() => document.querySelector('.exercise[data-ex="b-01-ex1"]').classList.contains('solved'), { timeout: 30000 });
+  await page.waitForSelector('#flowHost .flow-body');
+  check('guided lesson opens on an interactive step', true);
+  await page.goto(BASE + '#/basics/b-02', { waitUntil: 'domcontentloaded' });
+  await page.waitForSelector('.exercise');
+  const legacyEx = await page.evaluate(() => {
+    const card = document.querySelector('.exercise');
+    return card ? card.getAttribute('data-ex') : null;
+  });
+  if (legacyEx) {
+    await setCode(legacyEx, await page.evaluate(id => {
+      const l = window.PYSEC_BASICS.lessons.find(x => (x.exercises || []).some(e => e.id === id));
+      const ex = l.exercises.find(e => e.id === id);
+      return ex.solution || '';
+    }, legacyEx));
+    await page.evaluate(id => document.querySelector('.exercise[data-ex="' + id + '"] [data-act="check"]').click(), legacyEx);
+    await page.waitForFunction(id => document.querySelector('.exercise[data-ex="' + id + '"]').classList.contains('solved'), { timeout: 30000 }, legacyEx);
+    check('a legacy exercise still grades and marks solved', true);
+  }
   check('a foundation exercise is graded', true);
   const termCount = await page.$$eval('a.term', els => els.length);
   check('terms are linked inside a lesson', termCount >= 3, 'links=' + termCount);

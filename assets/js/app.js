@@ -249,6 +249,78 @@
     setTab(tab);
   }
 
+  function renderFlowLesson(l, track, base, tab, idx) {
+    var used = {};
+    (l.flow || []).forEach(function (st) { if (st.ex) used[st.ex] = true; });
+    var extra = (l.exercises || []).filter(function (e) { return !used[e.id]; });
+
+    var html = '';
+    html += '<a class="back" href="' + base + '"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 6l6 6-6 6"/></svg> ' + esc(track.title) + '</a>';
+    html += '<div class="lesson-head flow-head"><h1>' + esc(l.title) + '</h1>' +
+      '<div class="row wrap"><span class="chip">' + esc(l.level) + '</span>' +
+      '<span class="chip">' + l.minutes + ' دقيقة</span>' +
+      '<span class="chip' + (lessonSolved(l) ? ' ok' : '') + '">' + lessonSolvedCount(l) + '/' + l.exercises.length + ' تمرين</span></div>' +
+      (l.goal ? goalLine(l.goal) : '') + '</div>';
+    html += '<div id="flowHost" class="flow-host"></div>';
+
+    var more = '';
+    more += '<div class="prose">';
+    (l.sections || []).forEach(function (sec) {
+      more += '<h3>' + sec.h + '</h3>';
+      if (sec.p) more += '<p>' + sec.p + '</p>';
+      if (sec.code) more += codeBlock(sec.code);
+    });
+    more += '</div>';
+    if (l.quiz && l.quiz.length) {
+      more += '<div class="section-title"><h2>اختبر فهمك</h2><span>' + l.quiz.length + ' سؤال</span></div>';
+      l.quiz.forEach(function (q, i) { more += quizHtml(q, i); });
+    }
+    if (extra.length) {
+      more += '<div class="section-title"><h2>تمارين زيادة</h2><span>' + extra.length + '</span></div>';
+      extra.forEach(function (ex, i) {
+        var solved = !!progress.ex[ex.id];
+        more += '<div class="exercise' + (solved ? ' solved' : '') + '" data-ex="' + esc(ex.id) + '">' +
+          '<div class="ex-head"><span class="ex-badge">' + (solved ? '✓' : (i + 1)) + '</span><p>' + ex.prompt + '</p></div>' +
+          '<div class="expect"><span>المخرجات المطلوبة:</span><code>' + esc(ex.expected) + '</code></div>' +
+          '<div class="editor-wrap"><textarea spellcheck="false" autocapitalize="off" autocorrect="off" aria-label="محرر الكود"></textarea></div>' +
+          '<div class="ex-actions"><button class="btn primary sm" data-act="check">تحقّق</button>' +
+          '<button class="btn sm" data-act="run">▶ تشغيل</button>' +
+          '<button class="btn ghost sm" data-act="hint">تلميح</button>' +
+          '<button class="btn ghost sm" data-act="reset">استعادة</button></div>' +
+          '<div class="hint" hidden></div><div class="out" hidden></div></div>';
+      });
+    }
+    html += '<details class="more-box"><summary>الشرح الكامل والاختبار والتمارين الزيادة</summary><div class="more-body">' + more + '</div></details>';
+
+    var prev = track.lessons[idx - 1], next = track.lessons[idx + 1];
+    html += '<div class="row" style="margin-top:18px;gap:10px">';
+    if (prev) html += '<a class="btn ghost sm" href="' + base + '/' + prev.id + '">→ ' + esc(prev.title) + '</a>';
+    if (next) html += '<a class="btn sm" href="' + base + '/' + next.id + '" style="margin-inline-start:auto">' + esc(next.title) + ' ←</a>';
+    html += '</div>';
+
+    setView(html);
+    setTab(tab);
+    bindLesson(l);
+    window.Flow.render($('#flowHost'), l, {
+      draft: function (id, fb) { return drafts[id] != null ? drafts[id] : fb; },
+      setDraft: function (id, v) { drafts[id] = v; writeJSON(DKEY, drafts); },
+      solve: function (id) {
+        if (progress.ex[id]) return;
+        progress.ex[id] = true;
+        saveProgress();
+        updateRing();
+        toast('صح ✓ اتحسب في تقدمك', 'ok');
+      },
+      finish: function (lesson) {
+        toast('خلصت درس «' + lesson.title + '» 🎉', 'ok');
+        var nx = track.lessons[idx + 1];
+        if (nx) location.hash = base + '/' + nx.id;
+        else location.hash = base;
+      }
+    });
+    if (window.Terms) window.Terms.link($('#view'));
+  }
+
   function renderLesson(id) {
     var track = PY, base = '#/python', tab = 'python', idx = -1;
     BAS.lessons.forEach(function (l, i) { if (l.id === id) { track = BAS; base = '#/basics'; tab = 'basics'; idx = i; } });
@@ -256,6 +328,7 @@
     if (idx < 0) { PRO.lessons.forEach(function (l, i) { if (l.id === id) { track = PRO; base = '#/projects'; tab = 'projects'; idx = i; } }); }
     if (idx < 0) { renderNotFound(); return; }
     var l = track.lessons[idx];
+    if (l.flow && l.flow.length && window.Flow) { renderFlowLesson(l, track, base, tab, idx); return; }
 
     var html = '';
     html += '<a class="back" href="' + base + '"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 6l6 6-6 6"/></svg> ' + esc(track.title) + '</a>';
