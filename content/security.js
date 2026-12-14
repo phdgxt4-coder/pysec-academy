@@ -188,7 +188,55 @@ window.PYSEC_SECURITY = {
       explain: 'المهاجم بيلفّ حول القوائم السوداء بسهولة. القائمة البيضاء بتحدد المسموح بدقة.'
     }
   ]
-},
+,
+  flow: [
+    {
+        "type": "predict",
+        "title": "القاعدة: كل مدخل غير موثوق",
+        "lead": "أول حاجة: نضّف المدخل وقارنه بقائمة مسموحة. اللي مش مطابق بيترفض قبل ما يوصل لأي حاجة تانية.",
+        "code": "import re\n\ndef clean_name(raw):\n    raw = raw.strip()\n    if not re.fullmatch(r\"[\\u0600-\\u06FFa-zA-Z ]{2,30}\", raw):\n        raise ValueError(\"اسم غير صالح\")\n    return raw\n\nprint(clean_name(\"  منى  \"))",
+        "question": "إيه اللي هيظهر؟",
+        "options": [
+            "الاسم منى بعد شيل المسافات",
+            "خطأ ValueError",
+            "النص زي ما هو بمسافاته",
+            "None"
+        ],
+        "answer": 0,
+        "wrongHint": "strip شالت المسافات، والاسم مطابق للقائمة المسموحة، فاتقبل."
+    },
+    {
+        "type": "run",
+        "title": "المدخل الخطر بيترفض",
+        "lead": "لو المدخل فيه حاجة برّه القائمة المسموحة، بنرفضه ونكمّل من غير ما نستخدمه.",
+        "code": "import re\n\ndef clean_name(raw):\n    raw = raw.strip()\n    if not re.fullmatch(r\"[\\u0600-\\u06FFa-zA-Z ]{2,30}\", raw):\n        raise ValueError(\"اسم غير صالح\")\n    return raw\n\ntry:\n    clean_name(\"<script>\")\nexcept ValueError as e:\n    print(\"مرفوض:\", e)",
+        "after": "المدخل اللي فيه رموز HTML اترفض قبل ما يتخزن أو يتعرض في صفحة — ده اللي بيمنع XSS من الأساس."
+    },
+    {
+        "type": "edit",
+        "title": "جرّب انت",
+        "lead": "اكتب دالة بترفض أي نص فيه < أو > وترجّع «مرفوض».",
+        "task": "شرط بسيط ثم return.",
+        "starter": "",
+        "check": "nonempty",
+        "hint": "الشكل: if \"<\" in text or \">\" in text: return \"مرفوض\"."
+    },
+    {
+        "type": "edit",
+        "title": "دورك: رفض المدخل",
+        "lead": "من غير مساعدة: خلي الطباعة تطلع المطلوب.",
+        "ex": "sec-02-ex1",
+        "task": "المطلوب كلمة واحدة.",
+        "starter": "def clean(text):\n    # نفّذ الفحص\n    pass\n\nprint(clean(\"<script>\"))\n",
+        "expected": "مرفوض",
+        "hint": "اختبر وجود < أو > وارجع «مرفوض»، وغير كده «مقبول»."
+    },
+    {
+        "type": "note",
+        "title": "خلاصة الدرس",
+        "html": "<ul class=\"flow-list\"><li>التحقق في السيرفر دايمًا، حتى لو فيه تحقق في الواجهة.</li><li>قائمة مسموحة (allow-list) أقوى من قائمة ممنوعة.</li><li>الاستعلام المُعامل (<code>?</code>) للمدخلات، وترميز المخرجات قبل العرض في صفحة.</li></ul>"
+    }
+]},
 
 /* ---------------------------------------------------------------- sec-03 */
 {
@@ -320,7 +368,55 @@ window.PYSEC_SECURITY = {
       explain: 'الاحتواء أولًا (اعزل وغيّر الأسرار)، مع الحفاظ على الأدلة قبل أي تنظيف.'
     }
   ]
-}
+,
+  flow: [
+    {
+        "type": "predict",
+        "title": "أقل صلاحية",
+        "lead": "كل دور بياخد أقل صلاحية محتاجها. الفحص بيبقى صريح في الكود، مش بالاعتماد على الواجهة.",
+        "code": "def can_delete(role):\n    return role == \"مدير\"\n\nprint(can_delete(\"معلمة\"))",
+        "question": "إيه اللي هيظهر؟",
+        "options": [
+            "False لأن الصلاحية للمدير بس",
+            "True",
+            "خطأ",
+            "None"
+        ],
+        "answer": 0,
+        "wrongHint": "الدور «معلمة» مش مدير، فالنتيجة False."
+    },
+    {
+        "type": "run",
+        "title": "سجل بيحكي اللي حصل",
+        "lead": "سطر سجل منظم (وقت، حدث، نتيجة) بيديك دليل بعد الحادثة، من غير بيانات حساسة.",
+        "code": "import json, datetime\n\nevent = {\n    \"ts\": datetime.datetime(2026, 12, 14, 3, 12, 5).isoformat(),\n    \"event\": \"login_failed\",\n    \"user\": \"admin\",\n    \"ip\": \"45.33.12.9\",\n    \"result\": \"denied\",\n}\nprint(json.dumps(event, ensure_ascii=False))\nprint(\"فيه كلمة مرور في السجل؟\", \"password\" in json.dumps(event).lower())",
+        "after": "السجل فيه مين وإمتى ونتيجة المحاولة، ومفيش أي سر جواه — ده اللي يخليه مفيد وآمن."
+    },
+    {
+        "type": "edit",
+        "title": "جرّب انت",
+        "lead": "اكتب دالة ترجّع True لو الدور مدير بس.",
+        "task": "مقارنة واحدة و return.",
+        "starter": "",
+        "check": "nonempty",
+        "hint": "الشكل: return role == \"مدير\"."
+    },
+    {
+        "type": "edit",
+        "title": "دورك: منع الحذف",
+        "lead": "من غير مساعدة: خلي الطباعة تطلع المطلوب.",
+        "ex": "sec-04-ex1",
+        "task": "المطلوب False.",
+        "starter": "def can_delete(role):\n    # المدير بس\n    pass\n\nprint(can_delete(\"معلمة\"))\n",
+        "expected": "False",
+        "hint": "قارن الدور بـ «مدير» وارجع النتيجة."
+    },
+    {
+        "type": "note",
+        "title": "خلاصة الدرس",
+        "html": "<ul class=\"flow-list\"><li>أقل صلاحية ممكنة لكل حساب ولكل خدمة.</li><li>سجّل الأحداث المهمة (دخول فاشل، تغيير صلاحيات) بدون كلمات مرور أو توكنات.</li><li>خطة استجابة: مين بيتصرف، إيه اللي بيتقفل، وإزاي بترجع من نسخة احتياطية.</li></ul>"
+    }
+]}
 ,
 
 /* ---------------------------------------------------------------- sec-05 */
@@ -753,7 +849,55 @@ window.PYSEC_SECURITY = {
       explain: 'التاريخ محفوظ. لازم تدوير السر، وممكن تنظيف التاريخ كخطوة تانية.'
     }
   ]
-},
+,
+  flow: [
+    {
+        "type": "predict",
+        "title": "دور على الأسرار بالنمط",
+        "lead": "المفاتيح المتروكة في الكود ليها أشكال معروفة، فتقدر تلاقيها بنمط قبل ما ترفع الكود.",
+        "code": "import re\n\ntext = \"AWS_ACCESS_KEY=AKIAIOSFODNN7EXAMPLE\\nDB_URL=postgres://user:pass@db.internal/app\"\nhits = re.findall(r\"AKIA[0-9A-Z]{16}\", text)\nprint(len(hits))",
+        "question": "إيه اللي هيظهر؟",
+        "options": [
+            "مفتاح واحد مطابق للنمط",
+            "اتنين",
+            "صفر",
+            "خطأ في النمط"
+        ],
+        "answer": 0,
+        "wrongHint": "النص فيه قيمة واحدة بشكل مفتاح AWS، فالمطابقة واحدة."
+    },
+    {
+        "type": "run",
+        "title": "تقرير: فين محتاج سر",
+        "lead": "بدل ما تدوّر بإيدك، خلي الكود يقولك أي إعدادات لسه فاضية ومحتاجة سر من البيئة.",
+        "code": "config = {\"API_KEY\": \"\", \"DB_PASSWORD\": \"secret123\", \"SMTP_HOST\": \"\"}\n\nempty = [k for k, v in config.items() if v == \"\"]\nprint(empty)\nprint(\"عدد الناقص:\", len(empty))",
+        "after": "التقرير بيقولك المفتاحين الناقصين — اللي المفروض يتحطوا في متغيرات بيئة مش في الكود."
+    },
+    {
+        "type": "edit",
+        "title": "جرّب انت",
+        "lead": "اطبع عدد القيم الفاضية في الإعدادات.",
+        "task": "sum مع شرط.",
+        "starter": "",
+        "check": "nonempty",
+        "hint": "الشكل: print(sum(1 for v in config.values() if v == \"\"))."
+    },
+    {
+        "type": "edit",
+        "title": "دورك: عدّ الناقص",
+        "lead": "من غير مساعدة: اطبع العدد المطلوب.",
+        "ex": "sec-12-ex1",
+        "task": "المطلوب رقم واحد.",
+        "starter": "config = {\"API_KEY\": \"\", \"DB_PASSWORD\": \"secret123\", \"SMTP_HOST\": \"\"}\n# اطبع عدد القيم الفاضية\n",
+        "expected": "2",
+        "hint": "sum(1 for v in config.values() if v == \"\")."
+    },
+    {
+        "type": "note",
+        "title": "خلاصة الدرس",
+        "html": "<ul class=\"flow-list\"><li>الأسرار في متغيرات بيئة أو مدير أسرار، ومفيش مفاتيح في الكود ولا في git.</li><li>لو مفتاح اتسرّب: غيّره فورًا (rotation) وشيله من التاريخ.</li><li>راجع التبعيات القديمة بـ <code>pip-audit</code> وحدّثها.</li></ul>"
+    }
+]},
 
 /* ---------------------------------------------------------------- sec-13 */
 {
@@ -855,7 +999,55 @@ window.PYSEC_SECURITY = {
       explain: 'الدفاع طبقات. الهيدرات بتقلل الأثر، والتحقق بيمنع الثغرة.'
     }
   ]
-},
+,
+  flow: [
+    {
+        "type": "predict",
+        "title": "السيرفر بيبعت هيدرات حماية",
+        "lead": "الهيدرات بتتضاف من السيرفر نفسه، وبتقلل هجمات شائعة من غير ما تلمس كود التطبيق.",
+        "code": "headers = {\"content-type\": \"text/html\", \"x-frame-options\": \"DENY\"}\n\nrequired = [\"content-security-policy\", \"x-content-type-options\",\n            \"x-frame-options\", \"strict-transport-security\"]\n\nmissing = [h for h in required if h not in headers]\nprint(len(missing))",
+        "question": "كام هيدر ناقص؟",
+        "options": [
+            "تلاتة ناقصين",
+            "واحد بس",
+            "أربعة كلهم",
+            "مفيش ناقص"
+        ],
+        "answer": 0,
+        "wrongHint": "الموجود واحد من الأربعة، فالباقي تلاتة."
+    },
+    {
+        "type": "run",
+        "title": "اعرف الناقص بالاسم",
+        "lead": "التقرير بالاسم بيخلي الإصلاح واضح: ضيف الهيدر الفلاني للسيرفر.",
+        "code": "headers = {\"content-type\": \"text/html\", \"x-frame-options\": \"DENY\"}\n\nrequired = [\"content-security-policy\", \"x-content-type-options\",\n            \"x-frame-options\", \"strict-transport-security\"]\n\nfor h in required:\n    print(h, \"موجود\" if h in headers else \"ناقص\")",
+        "after": "كل هيدر جانب حالته — ده نفس اللي هتشوفه لما تفحص رد السيرفر بـ curl -I."
+    },
+    {
+        "type": "edit",
+        "title": "جرّب انت",
+        "lead": "اطبع عدد الهيدرات الناقصة من قايمة المطلوب.",
+        "task": "فلترة ثم len.",
+        "starter": "",
+        "check": "nonempty",
+        "hint": "الشكل: print(len([h for h in required if h not in headers]))."
+    },
+    {
+        "type": "edit",
+        "title": "دورك: عدّ الناقص",
+        "lead": "من غير مساعدة: اطبع العدد المطلوب.",
+        "ex": "sec-14-ex1",
+        "task": "المطلوب رقم واحد.",
+        "starter": "headers = {\"Content-Security-Policy\": \"default-src 'self'\"}\nrequired = [\"Content-Security-Policy\", \"Strict-Transport-Security\", \"X-Frame-Options\"]\n",
+        "expected": "2",
+        "hint": "عدّ اللي في required ومش في headers."
+    },
+    {
+        "type": "note",
+        "title": "خلاصة الدرس",
+        "html": "<ul class=\"flow-list\"><li>الأربعة المهمين: <code>Content-Security-Policy</code>، <code>X-Content-Type-Options</code>، <code>X-Frame-Options</code>، <code>Strict-Transport-Security</code>.</li><li>بتتضاف من السيرفر أو الـ reverse proxy.</li><li>اتأكد إنها بتوصل فعلًا: <code>curl -I</code> أو تبويب الشبكة في المتصفح.</li></ul>"
+    }
+]},
 
 /* ---------------------------------------------------------------- sec-15 */
 {
@@ -1003,7 +1195,55 @@ window.PYSEC_SECURITY = {
       explain: 'التحقق من الصلاحية على السيرفر هو الحل الجذري، مش في الواجهة.'
     }
   ]
-}
+,
+  flow: [
+    {
+        "type": "predict",
+        "title": "قائمة مراجعة مش امتحان",
+        "lead": "بنمر على البنود ونسأل سؤال واضح لكل بند، واللي جوابه «لأ» بيبقى بند مفتوح.",
+        "code": "checks = {\n    \"كل مسار بيتحقق من الصلاحية\": False,\n    \"الاستعلامات مُعاملة\": True,\n}\n\nopen_items = [k for k, ok in checks.items() if not ok]\nprint(len(open_items))",
+        "question": "كام بند مفتوح؟",
+        "options": [
+            "بند واحد مفتوح",
+            "اتنين",
+            "صفر",
+            "خطأ"
+        ],
+        "answer": 0,
+        "wrongHint": "بند واحد بس جوابه False، فهو المفتوح."
+    },
+    {
+        "type": "run",
+        "title": "نسبة الجاهزية",
+        "lead": "نفس الفكرة بس بنسبة مئوية، عشان تشوف التقدم بعد كل إصلاح.",
+        "code": "checks = {\n    \"كل مسار بيتحقق من الصلاحية\": False,\n    \"الاستعلامات مُعاملة\": True,\n    \"حد لمحاولات الدخول\": False,\n    \"أسرار برّه الكود\": True,\n}\n\nscore = round(100 * sum(checks.values()) / len(checks))\nprint(score)\nprint([k for k, ok in checks.items() if not ok])",
+        "after": "النسبة بتتحسن مع كل بند بيتقفل، والقائمة بتفضل تقولك اللي ناقص."
+    },
+    {
+        "type": "edit",
+        "title": "جرّب انت",
+        "lead": "اطبع عدد البنود المفتوحة في القائمة.",
+        "task": "فلترة ثم len.",
+        "starter": "",
+        "check": "nonempty",
+        "hint": "الشكل: print(len([c for c in checks if not c[\"ok\"]]))."
+    },
+    {
+        "type": "edit",
+        "title": "دورك: عدّ المفتوح",
+        "lead": "من غير مساعدة: اطبع العدد المطلوب.",
+        "ex": "sec-17-ex1",
+        "task": "المطلوب رقم واحد.",
+        "starter": "checks = [{\"name\": \"Injection\", \"ok\": True}, {\"name\": \"Broken Access\", \"ok\": False}, {\"name\": \"XSS\", \"ok\": False}]\n# اطبع عدد المفتوح\n",
+        "expected": "2",
+        "hint": "عدّ اللي ok بتاعته False."
+    },
+    {
+        "type": "note",
+        "title": "خلاصة الدرس",
+        "html": "<ul class=\"flow-list\"><li>OWASP Top 10 قائمة مراجعة: صلاحيات، استعلامات مُعاملة، مدخلات، أسرار، تحديثات، سجلات.</li><li>السؤال العملي أهم من اسم البند.</li><li>راجعها قبل كل إصدار، وكرر بعد أي تغيير كبير.</li></ul>"
+    }
+]}
 
   ],
 

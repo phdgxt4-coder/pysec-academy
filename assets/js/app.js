@@ -463,6 +463,11 @@
     var l = null;
     SEC.lessons.forEach(function (x) { if (x.id === id) l = x; });
     if (!l) { renderNotFound(); return; }
+    if (l.flow && l.flow.length && window.Flow) {
+      var idxS = SEC.lessons.indexOf(l);
+      renderFlowLesson(l, SEC, '#/security', 'security', idxS);
+      return;
+    }
     var html = '';
     html += '<a class="back" href="#/security"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 6l6 6-6 6"/></svg> مسار الأمن</a>';
     html += '<div class="lesson-head"><h1>' + esc(l.title) + '</h1>' +
