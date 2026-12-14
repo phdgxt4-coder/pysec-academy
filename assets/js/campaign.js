@@ -132,8 +132,8 @@
     };
   }
 
-  function runMobile(ops) {
-    var sms = 0, calls = 0, allowed = 0, blocked = 0, badAllowed = 0, goodAllowed = 0;
+  function runMobile(ops, target) {
+    var sms = 0, calls = 0, allowed = 0, blocked = 0, badAllowed = 0, goodAllowed = 0, rows = [];
     ops.forEach(function (o) {
       if (o.kind === 'call') calls++; else sms++;
       if (!o.allowed) { blocked++; return; }
@@ -141,10 +141,12 @@
       var p = String(o.payload);
       var bad = o.source === 'SIM-C' || p.indexOf('كسبت') > -1 || p.indexOf('احتيالي') > -1;
       if (bad) badAllowed++; else goodAllowed++;
+      rows.push({ target: target || 'SIM', kind: o.kind, source: o.source, payload: o.payload, allowed: o.allowed, bad: bad });
     });
     return {
       mode: 'mobile', series: [{ load: sms, down: false }, { load: calls, down: false }], capacity: CAPACITY,
       sms: sms, calls: calls, allowed: allowed, blocked: blocked, badAllowed: badAllowed, goodAllowed: goodAllowed,
+      target: target, rows: rows,
       success: badAllowed === 0 && goodAllowed >= 1,
       metrics: [['رسائل', sms], ['مكالمات', calls], ['اتمنع', blocked], ['عدّى (ضار)', badAllowed], ['عدّى (سليم)', goodAllowed]]
     };
@@ -163,7 +165,14 @@
     if (res.mode === 'mobile') {
       html += '<div class="sim-panel"><div class="sim-panel-title"><b>بوابات الشبكة الوهمية</b><span>رسائل / مكالمات</span></div>' +
         '<div class="sim-gateway-grid"><div><b>بوابة الرسائل</b><span>' + res.sms + ' عملية</span></div>' +
-        '<div><b>بوابة المكالمات</b><span>' + res.calls + ' عملية</span></div></div></div>';
+        '<div><b>بوابة المكالمات</b><span>' + res.calls + ' عملية</span></div></div>' +
+        '<p class="sim-num-note">الرقم الهدف (وهمي): <b dir="ltr">' + esc(res.target || '—') + '</b> — مفيش أي مكالمة أو رسالة حقيقية بتتبعت.</p></div>';
+      html += '<div class="sim-panel"><div class="sim-panel-title"><b>لوج العمليات</b><span>' + (res.rows || []).length + ' عملية على رقم وهمي</span></div>' +
+        '<div class="sim-log" dir="ltr">' + (res.rows || []).slice(0, 10).map(function (r) {
+          return '<div class="sim-line ' + (r.allowed ? (r.bad ? 'err' : 'ok') : 'dim') + '" dir="ltr">' +
+            esc(r.kind === 'call' ? 'CALL' : 'SMS') + ' → ' + esc(r.target || 'SIM') + ' | ' + esc(r.source) + ' | ' +
+            (r.allowed ? (r.bad ? 'عدّى (ضار)' : 'عدّى (سليم)') : 'اتمنع') + ' | ' + esc(String(r.payload).slice(0, 40)) + '</div>';
+        }).join('') + '</div></div>';
     }
     return html;
   }
@@ -181,7 +190,10 @@
       (s.mode === 'mobile'
         ? '<div class="sim-numbers"><b>أرقام وهمية غير قابلة للاتصال</b><div>' +
           Object.keys(REPUTATION).map(function (k) { return '<span class="chip sm">' + k + ' · ' + REPUTATION[k] + '</span>'; }).join('') +
-          '</div><small>بوابة رسائل + بوابة مكالمات · مفيش أي إرسال حقيقي</small></div>'
+          '</div><small>بوابة رسائل + بوابة مكالمات · مفيش أي إرسال حقيقي</small>' +
+          '<label class="sim-field sim-num-field">الرقم الهدف (وهمي)' +
+          '<input data-camp="number" dir="ltr" inputmode="numeric" autocomplete="off" value="' + esc(s.number || '01013285470') + '" placeholder="01000000000"></label>' +
+          '<p class="sim-num-note">رقم وهمي — مفيش أي مكالمة أو رسالة حقيقية بتتبعت.</p></div>'
         : '<div class="sim-target"><span class="sim-dot"></span><div class="sim-target-body"><b>الهدف الوهمي</b><code dir="ltr">sim-target://local/' + esc(id) + '</code><span class="dim small">مقيّد جوه الصفحة</span></div></div>') +
       '<div class="sim-code-grid">' +
       '<label class="sim-code-card"><span>الحملة الثابتة — نفس الكود في الجولتين</span><textarea class="sim-attack" dir="ltr" readonly spellcheck="false"></textarea></label>' +
@@ -200,7 +212,25 @@
     defense.addEventListener('input', function () { try { localStorage.setItem(draftKey, defense.value.slice(0, 8000)); } catch (e) { /* ignore */ } });
     var baseline = null;
 
+    function readNumber() {
+      var box = host.querySelector('[data-camp="number"]');
+      if (!box) return { ok: true, value: '' };
+      var raw = String(box.value || '').trim();
+      var digits = raw.replace(/[\s+\-()]/g, '');
+      if (!/^[0-9]{6,15}$/.test(digits)) {
+        return { ok: false, message: 'الرقم لازم يكون أرقام بس (من 6 لـ 15 رقم). مثال: 01013285470' };
+      }
+      return { ok: true, value: digits };
+    }
+
     function execute(defended) {
+      var num = readNumber();
+      if (!num.ok) {
+        fb.hidden = false;
+        fb.className = 'out sim-feedback err';
+        fb.textContent = num.message;
+        return;
+      }
       var code = baseGuard() + (defended ? defense.value : '') + '\n' + attack.value;
       var btns = Array.prototype.slice.call(host.querySelectorAll('[data-camp="base"],[data-camp="defended"]'));
       btns.forEach(function (b) { b.disabled = true; });
@@ -223,11 +253,11 @@
           fb.textContent = 'الكود ما أنتجش أي عملية. استخدم send_request أو send_mobile جوه الحملة.' + (data.error ? ' الخطأ: ' + data.error : '');
           return;
         }
-        var result = s.mode === 'server' ? runServer(ops) : (s.mode === 'mobile' ? runMobile(ops) : runTarget(id, ops));
+        var result = s.mode === 'server' ? runServer(ops) : (s.mode === 'mobile' ? runMobile(ops, num.value) : runTarget(id, ops));
         if (!defended) baseline = result;
         if (defended && !baseline) {
           var open = ops.map(function (o) { var c = Object.assign({}, o); c.allowed = true; return c; });
-          baseline = s.mode === 'server' ? runServer(open) : (s.mode === 'mobile' ? runMobile(open) : runTarget(id, open));
+          baseline = s.mode === 'server' ? runServer(open) : (s.mode === 'mobile' ? runMobile(open, num.value) : runTarget(id, open));
         }
         dash.hidden = false;
         dash.innerHTML = dashboard(result, id, defended);
