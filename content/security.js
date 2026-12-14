@@ -141,7 +141,7 @@ window.PYSEC_SECURITY = {
     {
       h: 'التحقق بالقائمة المسموحة',
       p: 'الأفضل توصف الشكل الصح وتقبل اللي يطابقه بس (allowlist). القائمة السوداء («امنع علامة التنصيص») بتنكسر بسهولة لأن فيه طرق تانية للتمثيل. مثال: رقم موبايل مصري لازم 11 رقم ويبدأ بـ 01.',
-      code: 'import re\n\ndef valid_phone(value: str) -> bool:\n    return re.fullmatch(r"01[0-9]{9}", value) is not None\n\nprint(valid_phone("01013905431"))   # True\nprint(valid_phone("0101390543\' OR 1=1"))  # False'
+      code: 'import re\n\ndef valid_phone(value: str) -> bool:\n    return re.fullmatch(r"01[0-9]{9}", value) is not None\n\nprint(valid_phone("01000000000"))   # True\nprint(valid_phone("0101390543\' OR 1=1"))  # False'
     },
     {
       h: 'الحقن: الاستعلام المُعامل',
