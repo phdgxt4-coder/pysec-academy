@@ -1622,7 +1622,7 @@ window.PYSEC_PYTHON = {
     {
         "type": "run",
         "title": "None و Optional",
-        "lead": "Optional[int] معناها: رقم أو None.",
+        "lead": "Optional[int] معناها: عدد صحيح أو None — النوع نفسه مش أي رقم.",
         "code": "from typing import Optional\n\ndef find(x: Optional[int]) -> Optional[int]:\n    if x is None:\n        return None\n    return x + 1\n\nprint(find(None))\nprint(find(6))",
         "after": "أول نداء رجّع None، والتاني رجّع 7."
     },
@@ -1721,7 +1721,55 @@ window.PYSEC_PYTHON = {
       explain: 'الاختبارات شبكة أمان: بتلقط <b>regressions</b> قبل ما توصل للمستخدم.'
     }
   ]
-}
+,
+  flow: [
+    {
+        "type": "predict",
+        "title": "assert بيسكت لو عدّى",
+        "lead": "<code>assert</code> بيتأكد من شرط: لو صح بيكمّل من غير ما يطبع حاجة، ولو غلط بيرمي AssertionError.",
+        "code": "def double(n):\n    return n * 2\n\nassert double(3) == 6\nprint(\"تمام\")",
+        "question": "إيه اللي هيظهر في المخرجات؟",
+        "options": [
+            "كلمة واحدة بس: تمام",
+            "سطر بيقول AssertionError",
+            "True ثم تمام",
+            "مفيش أي مخرجات"
+        ],
+        "answer": 0,
+        "wrongHint": "الشرط عدّى، والـ assert مش بيطبع أي حاجة لو نجح — السطر اللي بعده بس هو اللي بيطبع."
+    },
+    {
+        "type": "run",
+        "title": "لما الاختبار يفشل",
+        "lead": "لو الشرط غلط، بايثون بترمي خطأ. تقدر تمسكه بـ try/except وتكمّل.",
+        "code": "try:\n    assert 1 == 2\nexcept AssertionError:\n    print(\"فشل متوقع\")",
+        "after": "الفشل المتوقع اتمسك، والبرنامج كمّل بدل ما يقف."
+    },
+    {
+        "type": "edit",
+        "title": "جرّب انت",
+        "lead": "اكتب اختبار بسيط: تأكد إن 2 + 2 = 4، وبعدها اطبع «صح».",
+        "task": "سطرين: assert ثم print.",
+        "starter": "",
+        "check": "nonempty",
+        "hint": "الشكل: assert 2 + 2 == 4 ثم print(\"صح\")."
+    },
+    {
+        "type": "edit",
+        "title": "دورك: اختبار يعدّي",
+        "lead": "من غير مساعدة: خلي البرنامج يطبع المطلوب بعد اختبار ناجح.",
+        "ex": "py-14-ex1",
+        "task": "المطلوب كلمة واحدة.",
+        "starter": "# اكتب assert ثم الطباعة\n",
+        "expected": "صح",
+        "hint": "الـ assert لازم يكون شرط صح، وبعده print(\"صح\")."
+    },
+    {
+        "type": "note",
+        "title": "خلاصة الدرس",
+        "html": "<ul class=\"flow-list\"><li><b>assert</b> بيفحص شرط، ولو غلط بيرمي AssertionError.</li><li>الاختبارات بتخليك تعدّل بثقة بدل التجربة اليدوية كل مرة.</li><li>مش بنستخدم assert للتحقق من مدخلات المستخدم في برنامج شغّال — ده مكانه <code>if</code> و<code>raise</code>.</li></ul>"
+    }
+]}
 ,
 
 /* ---------------------------------------------------------------- 15 */
@@ -1798,7 +1846,55 @@ window.PYSEC_PYTHON = {
       explain: 'بيبدأهم مع بعض ويرجّع نتايجهم بنفس الترتيب، فالوقت الكلي بيقرب من أطول مهمة.'
     }
   ]
-},
+,
+  flow: [
+    {
+        "type": "predict",
+        "title": "async مش بتنفّذ لوحدها",
+        "lead": "الدالة اللي قبلها <code>async</code> بترجّع coroutine، ومش بتشتغل غير لما تشغّلها بـ <code>asyncio.run</code>.",
+        "code": "import asyncio\n\nasync def get():\n    return 42\n\nprint(asyncio.run(get()))",
+        "question": "إيه اللي هيظهر؟",
+        "options": [
+            "الرقم 42",
+            "كائن coroutine مطبوع زي ما هو",
+            "None",
+            "خطأ لأن الدالة async"
+        ],
+        "answer": 0,
+        "wrongHint": "asyncio.run بتنفّذ الـ coroutine وترجّع ناتجها، فالمطبوع هو 42."
+    },
+    {
+        "type": "run",
+        "title": "شغلين مستنيين في نفس الوقت",
+        "lead": "<code>gather</code> بيشغّل المهام مع بعض، فالانتظار بيتداخل بدل ما يتجمع.",
+        "code": "import asyncio\n\nasync def fetch(name, delay):\n    await asyncio.sleep(delay)\n    return name + \" جاهز\"\n\nasync def main():\n    a, b = await asyncio.gather(fetch(\"مستخدم\", 0.02), fetch(\"إعدادات\", 0.01))\n    print(a)\n    print(b)\n\nasyncio.run(main())",
+        "after": "المهمتين اشتغلوا مع بعض: الوقت الكلي قريب من أطول مهمة، مش مجموع الاتنين."
+    },
+    {
+        "type": "edit",
+        "title": "جرّب انت",
+        "lead": "اكتب دالة async بترجّع 42 وشغّلها بـ asyncio.run.",
+        "task": "async def + return + asyncio.run.",
+        "starter": "",
+        "check": "nonempty",
+        "hint": "الشكل: async def get(): return 42 ثم print(asyncio.run(get()))."
+    },
+    {
+        "type": "edit",
+        "title": "دورك: 42",
+        "lead": "من غير مساعدة: خلي البرنامج يطبع الناتج المطلوب.",
+        "ex": "py-15-ex1",
+        "task": "المطلوب رقم واحد.",
+        "starter": "import asyncio\n\nasync def get_value():\n    pass\n\n# شغّلها واطبع\n",
+        "expected": "42",
+        "hint": "رجّع 42 من الدالة، وبعدها asyncio.run(get_value())."
+    },
+    {
+        "type": "note",
+        "title": "خلاصة الدرس",
+        "html": "<ul class=\"flow-list\"><li><b>async def</b> بتعرّف دالة غير متزامنة، و<b>await</b> بتستنى نتيجة من غير ما تقفل البرنامج.</li><li><b>asyncio.gather</b> بيشغّل أكتر من مهمة مع بعض.</li><li>جوه async استخدم <code>await asyncio.sleep</code> مش <code>time.sleep</code>.</li></ul>"
+    }
+]},
 
 /* ---------------------------------------------------------------- 16 */
 {
@@ -1874,11 +1970,155 @@ window.PYSEC_PYTHON = {
       explain: '<b>get</b> بترجّع قيمة افتراضية بدل ما ترفع خطأ، فالكود بيكمل بأمان.'
     }
   ]
-},
+,
+  flow: [
+    {
+        "type": "predict",
+        "title": "المفتاح الناقص",
+        "lead": "الرد ممكن يكون ناقص مفتاح. <code>get</code> بترجّع قيمة افتراضية بدل ما ترمي خطأ.",
+        "code": "import json\n\nraw = '{\"name\": \"Wasla\", \"stars\": 5}'\ndata = json.loads(raw)\nprint(data.get(\"bio\", \"مفيش\"))",
+        "question": "إيه اللي هيظهر؟",
+        "options": [
+            "كلمة: مفيش",
+            "None",
+            "خطأ KeyError",
+            "كلمة bio"
+        ],
+        "answer": 0,
+        "wrongHint": "المفتاح bio مش موجود، فـ get رجّعت القيمة الافتراضية اللي انت كتبتها."
+    },
+    {
+        "type": "run",
+        "title": "تاخد اللي تحتاجه بس",
+        "lead": "الرد ممكن يبقى كبير، فتفلتر منه اللي يهمك بدل ما تطبعه كله.",
+        "code": "import json\n\nraw = '{\"items\": [{\"name\": \"منى\", \"active\": true}, {\"name\": \"علي\", \"active\": false}]}'\ndata = json.loads(raw)\nactive = [u[\"name\"] for u in data[\"items\"] if u[\"active\"]]\nprint(active)",
+        "after": "طلعت بس الأسماء النشطة: قائمة فيها اسم واحد."
+    },
+    {
+        "type": "edit",
+        "title": "جرّب انت",
+        "lead": "من نص JSON فيه name، اطبع قيمة الاسم.",
+        "task": "json.loads ثم اطبع المفتاح.",
+        "starter": "",
+        "check": "nonempty",
+        "hint": "الشكل: import json ثم raw = '{\"name\": \"Wasla\"}' ثم print(json.loads(raw)[\"name\"])."
+    },
+    {
+        "type": "edit",
+        "title": "دورك: مفتاح ناقص",
+        "lead": "من غير مساعدة: اطبع القيمة الافتراضية لما المفتاح مش موجود.",
+        "ex": "py-16-ex3",
+        "task": "المطلوب جملة واحدة.",
+        "starter": "import json\n\nraw = '{\"name\": \"Wasla\", \"stars\": 5}'\ndata = json.loads(raw)\n# استخدم get\n",
+        "expected": "مفيش بايو",
+        "hint": "data.get(\"bio\", \"مفيش بايو\")."
+    },
+    {
+        "type": "note",
+        "title": "خلاصة الدرس",
+        "html": "<ul class=\"flow-list\"><li>الرد غالبًا JSON: حوّله بـ <code>json.loads</code> وخد اللي تحتاجه.</li><li>استخدم <code>get</code> للمفاتيح اللي ممكن تكون ناقصة.</li><li>مفاتيح الـ API والأسرار مش بتتحط في الكود ولا في المتصفح.</li></ul>"
+    }
+]},
 
-{"id": "py-17", "title": "venv و pip: بيئة نظيفة لكل مشروع", "level": "متوسط", "minutes": 16, "goal": "تفصل مكتبات كل مشروع في بيئة لوحدها، وتثبّت النسخ اللي محتاجها بالظبط.", "sections": [{"h": "المشكلة اللي بتحصل من غير بيئة", "p": "لو ثبّتت كل المكتبات في بايثون الأساسي، مشروعين ممكن يحتاجوا نسختين مختلفين من نفس المكتبة. واحد بيشتغل والتاني بيقع، ومش عارف ليه. الحل مش «ثبّت تاني»، الحل إن كل مشروع يبقى ليه بيئة معزولة."}, {"h": "الأوامر اللي هتستخدمها فعليًا", "p": "<b>١) اعمل بيئة:</b> <code>python -m venv .venv</code> — بيعمل مجلد فيه نسخة بايثون مستقلة. <b>٢) فعّلها:</b> على لينكس وماك <code>source .venv/bin/activate</code>، وعلى ويندوز <code>.venv\\\\Scripts\\\\activate</code>. <b>٣) ثبّت:</b> <code>pip install requests</code>. <b>٤) ثبّت من ملف:</b> <code>pip install -r requirements.txt</code>. <b>٥) سجّل النسخ:</b> <code>pip freeze &gt; requirements.txt</code>.", "code": "# دول أوامر بتتكتب في الطرفية مش في بايثون\n# python -m venv .venv\n# source .venv/bin/activate\n# pip install -r requirements.txt\n# pip freeze > requirements.txt"}, {"h": "ملف requirements.txt شكله إيه", "p": "كل سطر فيه اسم مكتبة، وممكن معاها النسخة بالظبط بعد <code>==</code>. تثبيت النسخة مهم عشان كل الناس تشتغل بنفس الحاجة، ومش تتغير من غير ما تعرف."}, {"h": "قواعد عملية", "p": "متضيفش مجلد <code>.venv</code> للمستودع (بيبقى كبير ومش محتاج). ثبّت النسخ. وراجع المكتبات بثغرات بـ <code>pip-audit</code> كل فترة."}], "example": {"title": "اقرا ملف المتطلبات واطبع خطة التثبيت", "code": "requirements = \"\"\"\nrequests==2.32.3\nflask==3.0.3\npython-dotenv\n\"\"\"\n\nplan = []\nfor line in requirements.strip().splitlines():\n    line = line.strip()\n    if not line:\n        continue\n    name, _, version = line.partition(\"==\")\n    plan.append((name, version or \"أحدث نسخة\"))\n\nprint(\"عدد الحزم:\", len(plan))\nfor name, version in plan:\n    print(f\"هيثبّت {name} -> {version}\")", "note": "ده نفس المنطق اللي pip بيعمله: بيقرا الملف ويحدد نسخة كل مكتبة."}, "exercises": [{"id": "py-17-ex1", "prompt": "مهمة تنفيذ: من نص <code>requirements.txt</code> اطبع عدد الحزم المطلوبة.", "starter": "requirements = \"\"\"\nrequests==2.32.3\nflask==3.0.3\npython-dotenv\n\"\"\"\n\n# اطبع عدد الحزم\n", "expected": "3", "hint": "قسّم النص لأسطر، واستبعد الأسطر الفاضية، وعدّ الباقي.", "solution": "requirements = \"\"\"\nrequests==2.32.3\nflask==3.0.3\npython-dotenv\n\"\"\"\n\nlines = [l.strip() for l in requirements.strip().splitlines() if l.strip()]\nprint(len(lines))"}, {"id": "py-17-ex2", "prompt": "مهمة تنفيذ: اطبع أسماء الحزم اللي نسختها مثبّتة بـ <code>==</code> بس (اسم واحد في كل سطر).", "starter": "requirements = \"\"\"\nrequests==2.32.3\nflask==3.0.3\npython-dotenv\n\"\"\"\n\n# اطبع الحزم المثبتة بنسخة\n", "expected": "requests\nflask", "hint": "اختبر إن السطر فيه <code>==</code>، وخد الجزء اللي قبلها.", "solution": "requirements = \"\"\"\nrequests==2.32.3\nflask==3.0.3\npython-dotenv\n\"\"\"\n\nfor line in requirements.strip().splitlines():\n    line = line.strip()\n    if \"==\" in line:\n        print(line.split(\"==\")[0])"}], "quiz": [{"q": "ليه بنعمل بيئة افتراضية لكل مشروع؟", "options": ["عشان الكود يبقى أسرع", "عشان كل مشروع يبقى ليه نسخ مكتبات مستقلة ومفيش تعارض", "عشان الملفات تبقى أصغر", "مش مهمة"], "answer": 1, "explain": "التعارض بين نسخ المكتبات هو أكبر سبب لمشاكل «بيشتغل عندي ومش عندك»."}, {"q": "إيه فايدة requirements.txt؟", "options": ["بيخلي الكود أسرع", "بيثبّت نسخ المكتبات عشان كل حد يثبّت نفس الحاجة", "بيشفّر المشروع", "بيمنع الأخطاء"], "answer": 1, "explain": "الملف بيسجل النسخ بالظبط، فأي حد يثبّت يطلع عنده نفس البيئة."}]},
+{"id": "py-17", "title": "venv و pip: بيئة نظيفة لكل مشروع", "level": "متوسط", "minutes": 16, "goal": "تفصل مكتبات كل مشروع في بيئة لوحدها، وتثبّت النسخ اللي محتاجها بالظبط.", "sections": [{"h": "المشكلة اللي بتحصل من غير بيئة", "p": "لو ثبّتت كل المكتبات في بايثون الأساسي، مشروعين ممكن يحتاجوا نسختين مختلفين من نفس المكتبة. واحد بيشتغل والتاني بيقع، ومش عارف ليه. الحل مش «ثبّت تاني»، الحل إن كل مشروع يبقى ليه بيئة معزولة."}, {"h": "الأوامر اللي هتستخدمها فعليًا", "p": "<b>١) اعمل بيئة:</b> <code>python -m venv .venv</code> — بيعمل مجلد فيه نسخة بايثون مستقلة. <b>٢) فعّلها:</b> على لينكس وماك <code>source .venv/bin/activate</code>، وعلى ويندوز <code>.venv\\\\Scripts\\\\activate</code>. <b>٣) ثبّت:</b> <code>pip install requests</code>. <b>٤) ثبّت من ملف:</b> <code>pip install -r requirements.txt</code>. <b>٥) سجّل النسخ:</b> <code>pip freeze &gt; requirements.txt</code>.", "code": "# دول أوامر بتتكتب في الطرفية مش في بايثون\n# python -m venv .venv\n# source .venv/bin/activate\n# pip install -r requirements.txt\n# pip freeze > requirements.txt"}, {"h": "ملف requirements.txt شكله إيه", "p": "كل سطر فيه اسم مكتبة، وممكن معاها النسخة بالظبط بعد <code>==</code>. تثبيت النسخة مهم عشان كل الناس تشتغل بنفس الحاجة، ومش تتغير من غير ما تعرف."}, {"h": "قواعد عملية", "p": "متضيفش مجلد <code>.venv</code> للمستودع (بيبقى كبير ومش محتاج). ثبّت النسخ. وراجع المكتبات بثغرات بـ <code>pip-audit</code> كل فترة."}], "example": {"title": "اقرا ملف المتطلبات واطبع خطة التثبيت", "code": "requirements = \"\"\"\nrequests==2.32.3\nflask==3.0.3\npython-dotenv\n\"\"\"\n\nplan = []\nfor line in requirements.strip().splitlines():\n    line = line.strip()\n    if not line:\n        continue\n    name, _, version = line.partition(\"==\")\n    plan.append((name, version or \"أحدث نسخة\"))\n\nprint(\"عدد الحزم:\", len(plan))\nfor name, version in plan:\n    print(f\"هيثبّت {name} -> {version}\")", "note": "ده نفس المنطق اللي pip بيعمله: بيقرا الملف ويحدد نسخة كل مكتبة."}, "exercises": [{"id": "py-17-ex1", "prompt": "مهمة تنفيذ: من نص <code>requirements.txt</code> اطبع عدد الحزم المطلوبة.", "starter": "requirements = \"\"\"\nrequests==2.32.3\nflask==3.0.3\npython-dotenv\n\"\"\"\n\n# اطبع عدد الحزم\n", "expected": "3", "hint": "قسّم النص لأسطر، واستبعد الأسطر الفاضية، وعدّ الباقي.", "solution": "requirements = \"\"\"\nrequests==2.32.3\nflask==3.0.3\npython-dotenv\n\"\"\"\n\nlines = [l.strip() for l in requirements.strip().splitlines() if l.strip()]\nprint(len(lines))"}, {"id": "py-17-ex2", "prompt": "مهمة تنفيذ: اطبع أسماء الحزم اللي نسختها مثبّتة بـ <code>==</code> بس (اسم واحد في كل سطر).", "starter": "requirements = \"\"\"\nrequests==2.32.3\nflask==3.0.3\npython-dotenv\n\"\"\"\n\n# اطبع الحزم المثبتة بنسخة\n", "expected": "requests\nflask", "hint": "اختبر إن السطر فيه <code>==</code>، وخد الجزء اللي قبلها.", "solution": "requirements = \"\"\"\nrequests==2.32.3\nflask==3.0.3\npython-dotenv\n\"\"\"\n\nfor line in requirements.strip().splitlines():\n    line = line.strip()\n    if \"==\" in line:\n        print(line.split(\"==\")[0])"}], "quiz": [{"q": "ليه بنعمل بيئة افتراضية لكل مشروع؟", "options": ["عشان الكود يبقى أسرع", "عشان كل مشروع يبقى ليه نسخ مكتبات مستقلة ومفيش تعارض", "عشان الملفات تبقى أصغر", "مش مهمة"], "answer": 1, "explain": "التعارض بين نسخ المكتبات هو أكبر سبب لمشاكل «بيشتغل عندي ومش عندك»."}, {"q": "إيه فايدة requirements.txt؟", "options": ["بيخلي الكود أسرع", "بيثبّت نسخ المكتبات عشان كل حد يثبّت نفس الحاجة", "بيشفّر المشروع", "بيمنع الأخطاء"], "answer": 1, "explain": "الملف بيسجل النسخ بالظبط، فأي حد يثبّت يطلع عنده نفس البيئة."}],
+  flow: [
+    {
+        "type": "predict",
+        "title": "اقرا ملف المكتبات",
+        "lead": "ملف <code>requirements.txt</code> سطر لكل حزمة، وممكن يكون فيه نسخة بعد <code>==</code>.",
+        "code": "requirements = \"\"\"requests==2.32.3\nflask==3.0.3\npython-dotenv\"\"\"\n\nlines = [l for l in requirements.splitlines() if l.strip()]\nprint(len(lines))",
+        "question": "إيه اللي هيظهر؟",
+        "options": [
+            "عدد الحزم: تلاتة",
+            "عدد الحزم: اتنين",
+            "نص فيه أسماء الحزم",
+            "خطأ"
+        ],
+        "answer": 0,
+        "wrongHint": "كل سطر فيه حزمة، والملف فيه تلات أسطر — سطر python-dotenv من غير نسخة برضه حزمة."
+    },
+    {
+        "type": "run",
+        "title": "افصل الاسم عن النسخة",
+        "lead": "<code>partition</code> بتقسم السطر لتلات أجزاء: الاسم، الفاصل، النسخة.",
+        "code": "requirements = \"\"\"requests==2.32.3\npython-dotenv\"\"\"\n\nfor line in requirements.splitlines():\n    name, _, version = line.partition(\"==\")\n    print(name, version or \"بدون نسخة\")",
+        "after": "الحزمة اللي ليها نسخة اتطبع جانبها رقمها، واللي من غير نسخة اتكتب جانبها «بدون نسخة»."
+    },
+    {
+        "type": "edit",
+        "title": "جرّب انت",
+        "lead": "اطبع عدد الحزم في ملف المكتبات.",
+        "task": "قسّم الأسطر واشيل الفاضي واطبع العدد.",
+        "starter": "",
+        "check": "nonempty",
+        "hint": "len([l for l in requirements.splitlines() if l.strip()])."
+    },
+    {
+        "type": "edit",
+        "title": "دورك: عدّ الحزم",
+        "lead": "من غير مساعدة: اطبع العدد المطلوب.",
+        "ex": "py-17-ex1",
+        "task": "المطلوب رقم واحد.",
+        "starter": "requirements = \"\"\"\nrequests==2.32.3\nflask==3.0.3\npython-dotenv\n\"\"\"\n\n# اطبع عدد الحزم\n",
+        "expected": "3",
+        "hint": "قسّم بـ splitlines، اشيل الأسطر الفاضية، واطبع len."
+    },
+    {
+        "type": "note",
+        "title": "خلاصة الدرس",
+        "html": "<ul class=\"flow-list\"><li>بيئة افتراضية لكل مشروع: <code>python -m venv .venv</code> ثم تفعيلها.</li><li>تثبيت من ملف: <code>pip install -r requirements.txt</code>.</li><li>ثبّت النسخ (<code>==</code>) عشان المشروع يشتغل بنفس الشكل عند أي حد.</li></ul>"
+    }
+]},
 
-{"id": "py-18", "title": "logging: سجل يحكي اللي حصل", "level": "متوسط", "minutes": 15, "goal": "تسجّل أحداث برنامجك بمستويات ووقت، وتقدر ترجع للسجل بعد ما المشكلة تحصل.", "sections": [{"h": "ليه print مش كفاية", "p": "<code>print</code> بيطبع وخلاص: مفيش مستوى، مفيش وقت، ومفيش طريقة تطفيه في الإنتاج. الـ <b>logging</b> بيديك سجل منظم: مين حصل، إمتى، وبأهمية قد إيه."}, {"h": "المستويات", "p": "من الأقل أهمية للأعلى: <code>DEBUG</code> (تفاصيل للمطور)، <code>INFO</code> (حاجة حصلت طبيعي)، <code>WARNING</code> (حاجة غريبة بس مكملين)، <code>ERROR</code> (عملية فشلت)، <code>CRITICAL</code> (البرنامج نفسه في خطر). بتحدد المستوى الأدنى اللي يهمك، والباقي بيتفلتر."}, {"h": "الشكل والإعداد", "p": "<code>logging.Formatter</code> بيحدد شكل السطر. <code>%(levelname)s</code> المستوى، <code>%(message)s</code> الرسالة، و<code>%(asctime)s</code> الوقت. و<code>StreamHandler</code> بيطلع للشاشة، و<code>FileHandler</code> بيكتب في ملف.", "code": "import logging, io\n\nlog_stream = io.StringIO()\nhandler = logging.StreamHandler(log_stream)\nhandler.setFormatter(logging.Formatter(\"%(levelname)s | %(message)s\"))\nlog = logging.getLogger(\"app\")\nlog.setLevel(logging.DEBUG)\nlog.addHandler(handler)\n\nlog.info(\"المستخدم دخل\")\nlog.warning(\"محاولة دخول فاشلة للمرة 3\")\nprint(log_stream.getvalue())"}, {"h": "قاعدة الأمان", "p": "متسجّلش كلمات السر ولا التوكنات ولا بيانات شخصية في اللوج. اللوج نفسه ممكن يتسرّب، وساعتها اللي كتبته بيبقى مشكلة."}], "example": {"title": "سجل أحداث بمستويات مختلفة", "code": "import logging, io\n\nlog_stream = io.StringIO()\nhandler = logging.StreamHandler(log_stream)\nhandler.setFormatter(logging.Formatter(\"%(levelname)s | %(message)s\"))\nlog = logging.getLogger(\"app\")\nlog.setLevel(logging.DEBUG)\nlog.addHandler(handler)\n\nlog.debug(\"قيمة المتغير x = 5\")\nlog.info(\"تم إنشاء الطلب #1024\")\nlog.warning(\"القرص قرب يتملى\")\nlog.error(\"فشل الاتصال بقاعدة البيانات\")\nprint(log_stream.getvalue())", "note": "لو غيّرت المستوى لـ WARNING، سطور INFO وDEBUG هتختفي من السجل."}, "exercises": [{"id": "py-18-ex1", "prompt": "مهمة تنفيذ: سجّل رسالة تحذير نصها <code>محاولة دخول فاشلة</code> بالمستوى WARNING، واطبع السجل. المخرجات المتوقعة بالسطر اللي إحنا ظابطينه.", "starter": "import logging, io\n\nlog_stream = io.StringIO()\nhandler = logging.StreamHandler(log_stream)\nhandler.setFormatter(logging.Formatter(\"%(levelname)s | %(message)s\"))\nlog = logging.getLogger(\"app\")\nlog.setLevel(logging.DEBUG)\nlog.addHandler(handler)\n\n# سجّل التحذير واطبع السجل\n", "expected": "WARNING | محاولة دخول فاشلة", "hint": "استخدم <code>log.warning(...)</code> وبعدين <code>print(log_stream.getvalue().strip())</code>.", "solution": "import logging, io\n\nlog_stream = io.StringIO()\nhandler = logging.StreamHandler(log_stream)\nhandler.setFormatter(logging.Formatter(\"%(levelname)s | %(message)s\"))\nlog = logging.getLogger(\"app\")\nlog.setLevel(logging.DEBUG)\nlog.addHandler(handler)\n\nlog.warning(\"محاولة دخول فاشلة\")\nprint(log_stream.getvalue().strip())"}, {"id": "py-18-ex2", "prompt": "مهمة تنفيذ: خلي مستوى الـ logger <code>ERROR</code>، وبعدين سجّل INFO وERROR، واطبع السجل — هتلاقي INFO اتفلترت.", "starter": "import logging, io\n\nlog_stream = io.StringIO()\nhandler = logging.StreamHandler(log_stream)\nhandler.setFormatter(logging.Formatter(\"%(levelname)s | %(message)s\"))\nlog = logging.getLogger(\"app\")\nlog.setLevel(logging.DEBUG)\nlog.addHandler(handler)\n\n# غيّر المستوى وسجّل الاتنين\n", "expected": "ERROR | فشل الحفظ", "hint": "<code>log.setLevel(logging.ERROR)</code> قبل التسجيل.", "solution": "import logging, io\n\nlog_stream = io.StringIO()\nhandler = logging.StreamHandler(log_stream)\nhandler.setFormatter(logging.Formatter(\"%(levelname)s | %(message)s\"))\nlog = logging.getLogger(\"app\")\nlog.setLevel(logging.DEBUG)\nlog.addHandler(handler)\n\nlog.setLevel(logging.ERROR)\nlog.info(\"حاجة عادية\")\nlog.error(\"فشل الحفظ\")\nprint(log_stream.getvalue().strip())"}], "quiz": [{"q": "إيه الفرق الأساسي بين print و logging؟", "options": ["مفيش فرق", "اللوج ليه مستويات ووقت وتقدر تفلتره وتوديه ملف", "اللوج أسرع", "اللوج بيشتغل من غير بايثون"], "answer": 1, "explain": "المستويات والفلترة والتوجيه لملف هي اللي بتخلي السجل مفيد وقت المشكلة."}, {"q": "إيه اللي مينفعش يتكتب في اللوج؟", "options": ["وقت الحدث", "كلمات السر والتوكنات", "اسم العملية", "كود الخطأ"], "answer": 1, "explain": "اللوج بيتنقل وبيتخزن ويتسرّب، فالأسرار ممنوعة فيه."}]},
+{"id": "py-18", "title": "logging: سجل يحكي اللي حصل", "level": "متوسط", "minutes": 15, "goal": "تسجّل أحداث برنامجك بمستويات ووقت، وتقدر ترجع للسجل بعد ما المشكلة تحصل.", "sections": [{"h": "ليه print مش كفاية", "p": "<code>print</code> بيطبع وخلاص: مفيش مستوى، مفيش وقت، ومفيش طريقة تطفيه في الإنتاج. الـ <b>logging</b> بيديك سجل منظم: مين حصل، إمتى، وبأهمية قد إيه."}, {"h": "المستويات", "p": "من الأقل أهمية للأعلى: <code>DEBUG</code> (تفاصيل للمطور)، <code>INFO</code> (حاجة حصلت طبيعي)، <code>WARNING</code> (حاجة غريبة بس مكملين)، <code>ERROR</code> (عملية فشلت)، <code>CRITICAL</code> (البرنامج نفسه في خطر). بتحدد المستوى الأدنى اللي يهمك، والباقي بيتفلتر."}, {"h": "الشكل والإعداد", "p": "<code>logging.Formatter</code> بيحدد شكل السطر. <code>%(levelname)s</code> المستوى، <code>%(message)s</code> الرسالة، و<code>%(asctime)s</code> الوقت. و<code>StreamHandler</code> بيطلع للشاشة، و<code>FileHandler</code> بيكتب في ملف.", "code": "import logging, io\n\nlog_stream = io.StringIO()\nhandler = logging.StreamHandler(log_stream)\nhandler.setFormatter(logging.Formatter(\"%(levelname)s | %(message)s\"))\nlog = logging.getLogger(\"app\")\nlog.setLevel(logging.DEBUG)\nlog.addHandler(handler)\n\nlog.info(\"المستخدم دخل\")\nlog.warning(\"محاولة دخول فاشلة للمرة 3\")\nprint(log_stream.getvalue())"}, {"h": "قاعدة الأمان", "p": "متسجّلش كلمات السر ولا التوكنات ولا بيانات شخصية في اللوج. اللوج نفسه ممكن يتسرّب، وساعتها اللي كتبته بيبقى مشكلة."}], "example": {"title": "سجل أحداث بمستويات مختلفة", "code": "import logging, io\n\nlog_stream = io.StringIO()\nhandler = logging.StreamHandler(log_stream)\nhandler.setFormatter(logging.Formatter(\"%(levelname)s | %(message)s\"))\nlog = logging.getLogger(\"app\")\nlog.setLevel(logging.DEBUG)\nlog.addHandler(handler)\n\nlog.debug(\"قيمة المتغير x = 5\")\nlog.info(\"تم إنشاء الطلب #1024\")\nlog.warning(\"القرص قرب يتملى\")\nlog.error(\"فشل الاتصال بقاعدة البيانات\")\nprint(log_stream.getvalue())", "note": "لو غيّرت المستوى لـ WARNING، سطور INFO وDEBUG هتختفي من السجل."}, "exercises": [{"id": "py-18-ex1", "prompt": "مهمة تنفيذ: سجّل رسالة تحذير نصها <code>محاولة دخول فاشلة</code> بالمستوى WARNING، واطبع السجل. المخرجات المتوقعة بالسطر اللي إحنا ظابطينه.", "starter": "import logging, io\n\nlog_stream = io.StringIO()\nhandler = logging.StreamHandler(log_stream)\nhandler.setFormatter(logging.Formatter(\"%(levelname)s | %(message)s\"))\nlog = logging.getLogger(\"app\")\nlog.setLevel(logging.DEBUG)\nlog.addHandler(handler)\n\n# سجّل التحذير واطبع السجل\n", "expected": "WARNING | محاولة دخول فاشلة", "hint": "استخدم <code>log.warning(...)</code> وبعدين <code>print(log_stream.getvalue().strip())</code>.", "solution": "import logging, io\n\nlog_stream = io.StringIO()\nhandler = logging.StreamHandler(log_stream)\nhandler.setFormatter(logging.Formatter(\"%(levelname)s | %(message)s\"))\nlog = logging.getLogger(\"app\")\nlog.setLevel(logging.DEBUG)\nlog.addHandler(handler)\n\nlog.warning(\"محاولة دخول فاشلة\")\nprint(log_stream.getvalue().strip())"}, {"id": "py-18-ex2", "prompt": "مهمة تنفيذ: خلي مستوى الـ logger <code>ERROR</code>، وبعدين سجّل INFO وERROR، واطبع السجل — هتلاقي INFO اتفلترت.", "starter": "import logging, io\n\nlog_stream = io.StringIO()\nhandler = logging.StreamHandler(log_stream)\nhandler.setFormatter(logging.Formatter(\"%(levelname)s | %(message)s\"))\nlog = logging.getLogger(\"app\")\nlog.setLevel(logging.DEBUG)\nlog.addHandler(handler)\n\n# غيّر المستوى وسجّل الاتنين\n", "expected": "ERROR | فشل الحفظ", "hint": "<code>log.setLevel(logging.ERROR)</code> قبل التسجيل.", "solution": "import logging, io\n\nlog_stream = io.StringIO()\nhandler = logging.StreamHandler(log_stream)\nhandler.setFormatter(logging.Formatter(\"%(levelname)s | %(message)s\"))\nlog = logging.getLogger(\"app\")\nlog.setLevel(logging.DEBUG)\nlog.addHandler(handler)\n\nlog.setLevel(logging.ERROR)\nlog.info(\"حاجة عادية\")\nlog.error(\"فشل الحفظ\")\nprint(log_stream.getvalue().strip())"}], "quiz": [{"q": "إيه الفرق الأساسي بين print و logging؟", "options": ["مفيش فرق", "اللوج ليه مستويات ووقت وتقدر تفلتره وتوديه ملف", "اللوج أسرع", "اللوج بيشتغل من غير بايثون"], "answer": 1, "explain": "المستويات والفلترة والتوجيه لملف هي اللي بتخلي السجل مفيد وقت المشكلة."}, {"q": "إيه اللي مينفعش يتكتب في اللوج؟", "options": ["وقت الحدث", "كلمات السر والتوكنات", "اسم العملية", "كود الخطأ"], "answer": 1, "explain": "اللوج بيتنقل وبيتخزن ويتسرّب، فالأسرار ممنوعة فيه."}],
+  flow: [
+    {
+        "type": "predict",
+        "title": "المستوى بيصفّي الرسايل",
+        "lead": "لما تحدد مستوى <code>WARNING</code>، الرسايل الأخف منه (زي INFO) مش بتظهر.",
+        "code": "import logging, io\n\nstream = io.StringIO()\nh = logging.StreamHandler(stream)\nh.setFormatter(logging.Formatter(\"%(levelname)s | %(message)s\"))\nlog = logging.getLogger(\"app\")\nlog.setLevel(logging.WARNING)\nlog.handlers = [h]\n\nlog.info(\"تفاصيل\")\nlog.warning(\"محاولة دخول فاشلة\")\nprint(stream.getvalue().strip())",
+        "question": "إيه اللي هيظهر في المخرجات؟",
+        "options": [
+            "سطر واحد بس: WARNING | محاولة دخول فاشلة",
+            "سطرين: INFO ثم WARNING",
+            "مفيش أي سطر",
+            "خطأ"
+        ],
+        "answer": 0,
+        "wrongHint": "المستوى WARNING معناه إن INFO وDEBUG بيتشالوا، فاللي ظهر رسالة التحذير بس."
+    },
+    {
+        "type": "run",
+        "title": "مستوى ERROR",
+        "lead": "نفس الفكرة: كل ما المستوى يعلى، الرسايل الأقل أهمية بتتشال.",
+        "code": "import logging, io\n\nstream = io.StringIO()\nh = logging.StreamHandler(stream)\nh.setFormatter(logging.Formatter(\"%(levelname)s | %(message)s\"))\nlog = logging.getLogger(\"app2\")\nlog.setLevel(logging.ERROR)\nlog.handlers = [h]\n\nlog.warning(\"تحذير\")\nlog.error(\"فشل الحفظ\")\nprint(stream.getvalue().strip())",
+        "after": "التحذير اتشال لأن المستوى ERROR، وفضل سطر الفشل بس."
+    },
+    {
+        "type": "edit",
+        "title": "جرّب انت",
+        "lead": "سجّل رسالة تحذير بنفس الشكل، واطبع اللي اتسجل.",
+        "task": "log.warning ثم اطبع stream.getvalue().",
+        "starter": "",
+        "check": "nonempty",
+        "hint": "الشكل: log.warning(\"محاولة دخول فاشلة\") ثم print(stream.getvalue().strip())."
+    },
+    {
+        "type": "edit",
+        "title": "دورك: سطر تحذير",
+        "lead": "من غير مساعدة: خلي السجل يطلع السطر المطلوب بالظبط.",
+        "ex": "py-18-ex1",
+        "task": "المطلوب سطر واحد بالشكل المستوى | الرسالة.",
+        "starter": "",
+        "expected": "WARNING | محاولة دخول فاشلة",
+        "hint": "سجّل بـ log.warning بالنص المطلوب، واطبع محتوى السجل."
+    },
+    {
+        "type": "note",
+        "title": "خلاصة الدرس",
+        "html": "<ul class=\"flow-list\"><li>السجل بيحتفظ بالوقت والمستوى، مش مجرد طباعة.</li><li>المستويات: DEBUG ثم INFO ثم WARNING ثم ERROR ثم CRITICAL.</li><li>قاعدة أمان: ممنوع تسجّل كلمات مرور أو توكنات في السجل.</li></ul>"
+    }
+]},
 
 {"id": "py-19", "title": "sqlite3: قاعدة بيانات جوه ملف", "level": "متوسط", "minutes": 20, "goal": "تخزّن بيانات حقيقية في قاعدة بيانات، وتقراها باستعلام آمن.", "sections": [{"h": "ليه قاعدة بيانات مش ملف نصي", "p": "لو خزّنت البيانات في ملف نصي، البحث والتعديل والتزامن بيبقوا فوضى. قاعدة البيانات بتنظمها: جدول بأعمدة، بحث سريع، وقيود بتمنع بيانات غلط."}, {"h": "الاتصال وإنشاء جدول", "p": "<code>sqlite3.connect(\":memory:\")</code> بتعمل قاعدة في الذاكرة (بتختفي بعد التشغيل)، ولو كتبت اسم ملف بتتحفظ على القرص. <code>execute</code> بتنفّذ أمر SQL.", "code": "import sqlite3\n\nconn = sqlite3.connect(\":memory:\")\ncur = conn.cursor()\ncur.execute(\"CREATE TABLE users (id INTEGER PRIMARY KEY, name TEXT, role TEXT)\")\ncur.execute(\"INSERT INTO users (name, role) VALUES (?, ?)\", (\"منى\", \"معلمة\"))\nconn.commit()"}, {"h": "الاستعلام الآمن", "p": "استخدم دايمًا <code>?</code> وتمرير القيم في tuple. متبنیش الاستعلام بالنص، لأن ده بالظبط اللي بيفتح باب حقن SQL.", "code": "import sqlite3\n\nconn = sqlite3.connect(\":memory:\")\ncur = conn.cursor()\ncur.execute(\"CREATE TABLE users (id INTEGER PRIMARY KEY, name TEXT, role TEXT)\")\ncur.execute(\"INSERT INTO users (name, role) VALUES (?, ?)\", (\"منى\", \"معلمة\"))\ncur.execute(\"INSERT INTO users (name, role) VALUES (?, ?)\", (\"أحمد\", \"طالب\"))\nconn.commit()\ncur.execute(\"SELECT name FROM users WHERE role = ?\", (\"طالب\",))\nprint(cur.fetchall())"}, {"h": "بعد الشغل", "p": "<code>conn.commit()</code> بيثبّت التغييرات، و<code>conn.close()</code> بيقفل الاتصال. ولو حصل خطأ في النص، <code>rollback</code> بيرجّع الحالة."}], "example": {"title": "جدول مستخدمين كامل", "code": "import sqlite3\n\nconn = sqlite3.connect(\":memory:\")\ncur = conn.cursor()\ncur.execute(\"CREATE TABLE users (id INTEGER PRIMARY KEY, name TEXT, role TEXT)\")\ncur.execute(\"INSERT INTO users (name, role) VALUES (?, ?)\", (\"منى\", \"معلمة\"))\ncur.execute(\"INSERT INTO users (name, role) VALUES (?, ?)\", (\"أحمد\", \"طالب\"))\ncur.execute(\"INSERT INTO users (name, role) VALUES (?, ?)\", (\"سارة\", \"طالب\"))\nconn.commit()\ncur.execute(\"SELECT COUNT(*) FROM users\")\nprint(\"عدد المستخدمين:\", cur.fetchone()[0])\ncur.execute(\"SELECT name FROM users WHERE role = ?\", (\"طالب\",))\nfor row in cur.fetchall():\n    print(row[0])\nconn.close()", "note": "جرّب تغيّر الاستعلام أو تضيف مستخدم، وشوف النتيجة."}, "exercises": [{"id": "py-19-ex1", "prompt": "مهمة تنفيذ: أنشئ جدول <code>notes</code> فيه عمود <code>text</code>، أدرج 3 ملاحظات، واطبع العدد.", "starter": "import sqlite3\n\nconn = sqlite3.connect(\":memory:\")\ncur = conn.cursor()\n# أنشئ الجدول وأدرج 3 ملاحظات واطبع العدد\n", "expected": "3", "hint": "<code>CREATE TABLE notes (text TEXT)</code>، وبعدين 3 أوامر INSERT و<code>SELECT COUNT(*)</code>.", "solution": "import sqlite3\n\nconn = sqlite3.connect(\":memory:\")\ncur = conn.cursor()\ncur.execute(\"CREATE TABLE notes (text TEXT)\")\ncur.executemany(\"INSERT INTO notes (text) VALUES (?)\", [(\"أولى\",), (\"تانية\",), (\"تالتة\",)])\nconn.commit()\ncur.execute(\"SELECT COUNT(*) FROM notes\")\nprint(cur.fetchone()[0])"}, {"id": "py-19-ex2", "prompt": "مهمة تنفيذ: من جدول <code>users</code> فيه منى (معلمة) وأحمد (طالب)، اطبع أسماء الطلاب بس باستعلام مُعامَل.", "starter": "import sqlite3\n\nconn = sqlite3.connect(\":memory:\")\ncur = conn.cursor()\ncur.execute(\"CREATE TABLE users (id INTEGER PRIMARY KEY, name TEXT, role TEXT)\")\n\n# أدرج مستخدمين واطبع أسماء الطلاب\n", "expected": "أحمد", "hint": "أدرج الصفين، وبعدين <code>SELECT name FROM users WHERE role = ?</code> مع تمرير \"طالب\".", "solution": "import sqlite3\n\nconn = sqlite3.connect(\":memory:\")\ncur = conn.cursor()\ncur.execute(\"CREATE TABLE users (id INTEGER PRIMARY KEY, name TEXT, role TEXT)\")\ncur.execute(\"INSERT INTO users (name, role) VALUES (?, ?)\", (\"منى\", \"معلمة\"))\ncur.execute(\"INSERT INTO users (name, role) VALUES (?, ?)\", (\"أحمد\", \"طالب\"))\nconn.commit()\ncur.execute(\"SELECT name FROM users WHERE role = ?\", (\"طالب\",))\nprint(cur.fetchone()[0])"}], "quiz": [{"q": "ليه بنستخدم ? في الاستعلام بدل ما نلزق القيم؟", "options": ["عشان الكود أقصر", "عشان القيم تتمرر كبيانات ومتتحوّلش كود (منع حقن SQL)", "عشان أسرع", "مش مهم"], "answer": 1, "explain": "الاستعلام المُعامَل هو الإصلاح الجذري لحقن SQL."}, {"q": "إيه وظيفة commit؟", "options": ["بتقفل الاتصال", "بتثبّت التغييرات في قاعدة البيانات", "بتمسح الجدول", "بتعمل نسخة احتياطية"], "answer": 1, "explain": "من غير commit التغييرات مش بتتثبت."}]},
 

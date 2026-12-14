@@ -661,3 +661,9 @@ h1,h2,h3,h4,p{margin:0}
 .flow-head h1{font-size:22px}
 .flow-opt .opt-text{flex:1}
 .flow-opt.ltr .opt-text{font-family:var(--mono);font-size:13px;letter-spacing:0}
+
+/* اقفل ligatures في الكود: -> لازم تبان شرطة وسهم منفصلين، مش رمز واحد */
+pre,code,textarea,.code-block pre,.editor-wrap textarea,.flow-code,.flow-editor textarea,.flow-out,.out,.expect code{
+  font-variant-ligatures:none;
+  font-feature-settings:"liga" 0,"clig" 0,"calt" 0,"dlig" 0;
+}

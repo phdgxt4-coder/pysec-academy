@@ -47,7 +47,7 @@ def find_object_bounds(text, start_idx):
 
 
 for lid, flow in FLOWS.items():
-    m = re.search(r"id:\s*'%s'" % re.escape(lid), s)
+    m = re.search(r"""id["']?\s*:\s*['"]%s['"]""" % re.escape(lid), s)
     assert m, lid
     open_idx, close_idx = find_object_bounds(s, m.start())
     if 'flow:' in s[open_idx:close_idx]:
