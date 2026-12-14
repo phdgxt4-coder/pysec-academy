@@ -382,3 +382,37 @@ h1,h2,h3,h4,p{margin:0}
 @media (prefers-reduced-motion:reduce){
   *{animation-duration:.001s!important;transition-duration:.001s!important}
 }
+
+/* ============ log lab ============ */
+.loglab{border-radius:var(--r-lg);overflow:hidden;border:1px solid var(--line-2);background:#0a1017;box-shadow:var(--shadow)}
+.loglab-bar{display:flex;align-items:center;gap:8px;padding:9px 12px;background:#0e1621;border-bottom:1px solid var(--line)}
+.loglab-bar span{font-size:11px;color:var(--dim);font-weight:700;direction:ltr}
+.loglab-bar .dots{display:flex;gap:5px;direction:ltr}
+.loglab-bar .dots i{width:9px;height:9px;border-radius:50%;display:block}
+.loglab-bar .dots i:nth-child(1){background:#ff6b6b}
+.loglab-bar .dots i:nth-child(2){background:#e9c46a}
+.loglab-bar .dots i:nth-child(3){background:#3ddc97}
+.logfilters{display:flex;gap:6px;padding:8px 10px;background:#0c131c;border-bottom:1px solid var(--line);overflow-x:auto}
+.logfilters .btn{min-height:30px;padding:4px 10px;font-size:11.5px;white-space:nowrap;direction:ltr}
+.logfilters .btn.on{border-color:rgba(61,220,151,.45);color:var(--accent);background:rgba(61,220,151,.1)}
+.logbody{max-height:340px;overflow:auto;padding:4px 0;direction:ltr}
+.logline{display:grid;grid-template-columns:96px 58px 44px 1fr 38px 52px;gap:6px;padding:4px 10px;font-family:var(--mono);font-size:10.5px;line-height:1.6;color:#a9bfd6;border-bottom:1px solid rgba(30,43,60,.5);unicode-bidi:plaintext}
+.logline.bad{background:rgba(255,107,107,.06)}
+.logline .lg-ip{color:#cfe0f5;font-weight:600}
+.logline .lg-t{color:#6b7f96}
+.logline .lg-m{color:#8fb6e0}
+.logline .lg-p{color:#d5e5f5;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.logline .lg-c{font-weight:700}
+.logline .lg-c.c200{color:#3ddc97}
+.logline .lg-c.c401,.logline .lg-c.c400,.logline .lg-c.c500{color:#ff8f8f}
+.logline .lg-c.c404{color:#e9c46a}
+.logline .lg-s{color:#6b7f96;text-align:right}
+.logq{margin-top:12px}
+.logq label,.logq .lbl-inline{display:block;font-size:13px;font-weight:700;line-height:1.8;margin-bottom:6px}
+.loginput{width:100%;padding:10px 12px;border-radius:10px;border:1px solid var(--line-2);background:#0a1017;color:#d5e5f5;font-family:var(--mono);font-size:13px}
+.loginput:focus{outline:none;border-color:rgba(61,220,151,.45);box-shadow:0 0 0 3px rgba(61,220,151,.09)}
+.logfix{display:grid;gap:8px}
+@media (max-width:420px){
+  .logline{grid-template-columns:82px 48px 36px 1fr 34px;font-size:10px}
+  .logline .lg-s{display:none}
+}

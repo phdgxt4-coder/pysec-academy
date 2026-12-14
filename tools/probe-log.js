@@ -1,0 +1,26 @@
+const puppeteer=require('puppeteer-core');
+(async()=>{
+const b=await puppeteer.launch({executablePath:'/usr/bin/google-chrome',headless:'new',args:['--no-sandbox','--disable-dev-shm-usage']});
+const p=await b.newPage();
+await p.setViewport({width:390,height:844,deviceScaleFactor:2,isMobile:true,hasTouch:true});
+const errs=[];p.on('pageerror',e=>errs.push(e.message));
+await p.goto('http://127.0.0.1:8123/#/lab/lab-log',{waitUntil:'networkidle2'});
+await p.waitForSelector('.logline');
+await new Promise(r=>setTimeout(r,600));
+await p.screenshot({path:'/downloads/24-log-lab.png'});
+await p.evaluate(()=>{document.querySelector('#lq0').value='1.2.3.4';document.querySelector('#lq1').value='3';document.querySelector('#lq2').value='404';document.querySelector('[data-fix="0"]').click();document.querySelector('#logCheck').click();});
+await new Promise(r=>setTimeout(r,300));
+const wrongMsg = await p.$eval('#logOut',e=>e.textContent);
+console.log('wrong ->', /مش مظبوطة/.test(wrongMsg) ? 'rejected' : 'PROBLEM: '+wrongMsg);
+await p.evaluate(()=>{document.querySelector('#lq0').value='45.33.12.9';document.querySelector('#lq1').value='6 محاولات';document.querySelector('#lq2').value='200 OK';document.querySelector('[data-fix="1"]').click();document.querySelector('#logCheck').click();});
+await new Promise(r=>setTimeout(r,500));
+const okMsg = await p.$eval('#logOut',e=>e.textContent);
+console.log('right ->', /صح/.test(okMsg) ? 'accepted' : 'PROBLEM: '+okMsg);
+console.log('chip:', await p.$eval('#labChip',e=>e.textContent));
+console.log('stored:', await p.evaluate(()=>localStorage.getItem('pysec.progress.v1')));
+await p.evaluate(()=>document.querySelector('[data-filter="401"]').click());
+console.log('401 filter visible lines:', await p.$$eval('.logline',els=>els.filter(e=>e.style.display!=='none').length));
+await p.screenshot({path:'/downloads/25-log-lab-passed.png'});
+console.log('page errors:', errs.length?errs.join('|'):'none');
+await b.close();
+})().catch(e=>{console.error('CRASH',e.message);process.exit(1)});

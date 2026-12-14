@@ -189,6 +189,38 @@ async function tapSel(page, sel) {
     await page.screenshot({ path: OUT + '/11-lab-after.png' });
   }
 
+
+  // lab 2: log analysis
+  await page.goto(BASE + '#/lab/lab-log', { waitUntil: 'networkidle2' });
+  await page.waitForSelector('.logline');
+  await sleep(400);
+  await page.evaluate(() => {
+    document.querySelector('#lq0').value = '1.2.3.4';
+    document.querySelector('#lq1').value = '3';
+    document.querySelector('#lq2').value = '404';
+    document.querySelector('[data-fix="0"]').click();
+    document.querySelector('#logCheck').click();
+  });
+  await sleep(300);
+  const logWrong = await page.$eval('#logOut', e => e.textContent);
+  check('log lab rejects wrong answers', /مش مظبوطة/.test(logWrong));
+  await page.evaluate(() => {
+    document.querySelector('#lq0').value = '45.33.12.9';
+    document.querySelector('#lq1').value = '6 محاولات';
+    document.querySelector('#lq2').value = '200 OK';
+    document.querySelector('[data-fix="1"]').click();
+    document.querySelector('#logCheck').click();
+  });
+  await sleep(400);
+  check('log lab accepts the correct analysis and records the pass',
+    /صح/.test(await page.$eval('#logOut', e => e.textContent)) &&
+    /مُجتاز/.test(await page.$eval('#labChip', e => e.textContent)));
+  const filterCount = await page.evaluate(() => {
+    document.querySelector('[data-filter="401"]').click();
+    return Array.from(document.querySelectorAll('.logline')).filter(e => e.style.display !== 'none').length;
+  });
+  check('log filter shows only the 6 failed attempts', filterCount === 6, 'visible=' + filterCount);
+
   await page.goto(BASE + '#/progress', { waitUntil: 'networkidle2' });
   await page.waitForSelector('.pg-big');
   await sleep(600);

@@ -135,3 +135,140 @@
     }
   };
 })();
+
+/* ---------- المعمل الثاني: تحليل ملف لوج (بيانات حقيقية داخل الصفحة) ---------- */
+(function () {
+  'use strict';
+
+  var LOG = [
+    { ip: '10.0.0.5', time: '03:11:02', method: 'GET', path: '/index.html', code: 200, size: 5123 },
+    { ip: '10.0.0.7', time: '03:11:40', method: 'GET', path: '/about', code: 200, size: 2311 },
+    { ip: '45.33.12.9', time: '03:12:05', method: 'POST', path: '/admin/login', code: 401, size: 231 },
+    { ip: '10.0.0.9', time: '03:12:19', method: 'GET', path: '/api/health', code: 200, size: 12 },
+    { ip: '45.33.12.9', time: '03:12:22', method: 'POST', path: '/admin/login', code: 401, size: 231 },
+    { ip: '45.33.12.9', time: '03:12:39', method: 'POST', path: '/admin/login', code: 401, size: 231 },
+    { ip: '10.0.0.5', time: '03:12:44', method: 'GET', path: '/assets/app.js', code: 200, size: 8120 },
+    { ip: '45.33.12.9', time: '03:12:55', method: 'POST', path: '/admin/login', code: 401, size: 231 },
+    { ip: '185.220.101.4', time: '03:13:03', method: 'GET', path: '/../../etc/passwd', code: 400, size: 0 },
+    { ip: '45.33.12.9', time: '03:13:11', method: 'POST', path: '/admin/login', code: 401, size: 231 },
+    { ip: '10.0.0.11', time: '03:13:20', method: 'GET', path: '/contact', code: 200, size: 1980 },
+    { ip: '45.33.12.9', time: '03:13:28', method: 'POST', path: '/admin/login', code: 401, size: 231 },
+    { ip: '185.220.101.4', time: '03:13:35', method: 'GET', path: '/.env', code: 404, size: 162 },
+    { ip: '45.33.12.9', time: '03:13:47', method: 'POST', path: '/admin/login', code: 200, size: 1042 },
+    { ip: '10.0.0.7', time: '03:14:02', method: 'GET', path: '/grades', code: 200, size: 4410 },
+    { ip: '45.33.12.9', time: '03:14:10', method: 'GET', path: '/admin/users', code: 200, size: 9821 },
+    { ip: '10.0.0.5', time: '03:14:21', method: 'GET', path: '/favicon.ico', code: 200, size: 1150 },
+    { ip: '45.33.12.9', time: '03:14:33', method: 'GET', path: '/admin/export', code: 200, size: 220411 },
+    { ip: '10.0.0.9', time: '03:14:40', method: 'GET', path: '/api/health', code: 200, size: 12 },
+    { ip: '185.220.101.4', time: '03:14:52', method: 'POST', path: '/wp-login.php', code: 404, size: 162 },
+    { ip: '10.0.0.11', time: '03:15:01', method: 'GET', path: '/', code: 200, size: 5123 },
+    { ip: '10.0.0.7', time: '03:15:14', method: 'GET', path: '/grades', code: 500, size: 0 }
+  ];
+
+  var QUESTIONS = [
+    { key: 'ip', q: 'إيه الـ IP اللي عمل المحاولات الفاشلة المتكررة على <code>/admin/login</code>؟', expect: '45.33.12.9', norm: function (v) { return v.trim(); } },
+    { key: 'count', q: 'كام محاولة فاشلة (401) طلعت من الـ IP ده؟', expect: '6', norm: function (v) { var m = v.match(/\d+/); return m ? m[0] : ''; } },
+    { key: 'code', q: 'إيه كود الحالة اللي بيقول إن محاولة الدخول نجحت بعدهم؟', expect: '200', norm: function (v) { var m = v.match(/\d+/); return m ? m[0] : ''; } }
+  ];
+
+  var FIX_OPTIONS = [
+    'أحاول أدخل أنا كمان عشان أفهم',
+    'أحظر الـ IP، وأعمل إعادة تعيين لكلمة سر المدير، وأراجع إيه اللي اتفتح في الجلسة دي',
+    'أمسح اللوجات عشان محدش يشوفها'
+  ];
+  var FIX_ANSWER = 1;
+
+  function lineHtml(l) {
+    var bad = l.code === 401 || l.code === 400 || l.code === 500;
+    return '<div class="logline' + (bad ? ' bad' : '') + '" data-code="' + l.code + '" data-ip="' + l.ip + '">' +
+      '<span class="lg-ip">' + l.ip + '</span>' +
+      '<span class="lg-t">' + l.time + '</span>' +
+      '<span class="lg-m">' + l.method + '</span>' +
+      '<span class="lg-p">' + l.path + '</span>' +
+      '<span class="lg-c c' + l.code + '">' + l.code + '</span>' +
+      '<span class="lg-s">' + l.size + '</span></div>';
+  }
+
+  window.PySecLabs.mountLog = function (root, onPass) {
+    if (!root) return function () { };
+    var html = '';
+    html += '<div class="loglab">';
+    html += '<div class="loglab-bar"><span class="dots"><i></i><i></i><i></i></span>' +
+      '<span>access.log — school-web-01</span><span class="spacer"></span>' +
+      '<span class="small dim">' + LOG.length + ' سطر</span></div>';
+    html += '<div class="logfilters">' +
+      '<button class="btn ghost sm on" data-filter="all">كل السطور</button>' +
+      '<button class="btn ghost sm" data-filter="401">401 بس</button>' +
+      '<button class="btn ghost sm" data-filter="45.33.12.9">من 45.33.12.9</button>' +
+      '</div>';
+    html += '<div class="logbody" id="logBody">' + LOG.map(lineHtml).join('') + '</div>';
+    html += '</div>';
+
+    html += '<div class="card" style="margin-top:12px"><div class="prose"><h3>الأسئلة</h3></div>';
+    QUESTIONS.forEach(function (q, i) {
+      html += '<div class="logq"><label for="lq' + i + '">' + (i + 1) + '. ' + q.q + '</label>' +
+        '<input id="lq' + i + '" class="loginput" dir="ltr" placeholder="إجابتك" autocomplete="off"></div>';
+    });
+    html += '<div class="logq"><span class="lbl-inline">4. أول خطوة تعملها بعد ما تفهم اللي حصل؟</span><div class="logfix">';
+    FIX_OPTIONS.forEach(function (o, i) {
+      html += '<button class="opt" data-fix="' + i + '"><span class="dot">' + (i + 1) + '</span><span>' + o + '</span></button>';
+    });
+    html += '</div></div>';
+    html += '<div class="ex-actions"><button class="btn primary sm" id="logCheck">تحقّق من الإجابات</button>' +
+      '<button class="btn ghost sm" id="logHint">تلميح</button></div>';
+    html += '<div class="out" id="logOut" hidden></div>';
+    html += '<div class="hint" id="logHintBox" hidden><b>تلميح:</b> استخدم زر «401 بس» عشان تشوف المحاولات الفاشلة لوحدها، وبص على عمود الـ IP — هتلاقي نفس العنوان متكرر. بعد المحاولات الفاشلة في سطر بكود 200 على نفس المسار.</div>';
+    html += '</div>';
+
+    root.innerHTML = html;
+
+    var fixChoice = null;
+    root.querySelectorAll('[data-filter]').forEach(function (b) {
+      b.addEventListener('click', function () {
+        root.querySelectorAll('[data-filter]').forEach(function (x) { x.classList.remove('on'); });
+        b.classList.add('on');
+        var f = b.getAttribute('data-filter');
+        root.querySelectorAll('.logline').forEach(function (line) {
+          var show = f === 'all' || line.getAttribute('data-code') === f || line.getAttribute('data-ip') === f;
+          line.style.display = show ? '' : 'none';
+        });
+      });
+    });
+    root.querySelectorAll('[data-fix]').forEach(function (b) {
+      b.addEventListener('click', function () {
+        fixChoice = parseInt(b.getAttribute('data-fix'), 10);
+        root.querySelectorAll('[data-fix]').forEach(function (x) { x.classList.remove('right', 'wrong'); });
+        b.classList.add('right');
+      });
+    });
+    root.querySelector('#logHint').addEventListener('click', function () {
+      var h = root.querySelector('#logHintBox'); h.hidden = !h.hidden;
+    });
+
+    var out = root.querySelector('#logOut');
+    function show(kind, label, text) {
+      out.hidden = false;
+      out.className = 'out ' + kind;
+      out.textContent = '';
+      var l = document.createElement('span'); l.className = 'lbl'; l.textContent = label; out.appendChild(l);
+      var d = document.createElement('div'); d.textContent = text; out.appendChild(d);
+    }
+
+    root.querySelector('#logCheck').addEventListener('click', function () {
+      var wrong = [];
+      QUESTIONS.forEach(function (q, i) {
+        var v = root.querySelector('#lq' + i).value;
+        if (q.norm(v) !== q.expect) wrong.push(i + 1);
+      });
+      if (fixChoice === null) wrong.push(4);
+      if (!wrong.length) {
+        show('ok', 'صح ✓', 'التحليل مظبوط: 45.33.12.9 جرّب 6 مرات على /admin/login، وفي الآخر المحاولة رجعت 200 — يعني دخل. وبعدها فتح /admin/users وصدّر البيانات.');
+        onPass();
+      } else {
+        show('err', 'فيه حاجة مش مظبوطة', 'راجع السؤال رقم: ' + wrong.join('، ') + '\nاستخدم أزرار التصفية فوق اللوج.');
+      }
+    });
+
+    return function () { };
+  };
+})();

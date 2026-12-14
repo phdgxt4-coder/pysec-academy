@@ -346,6 +346,7 @@
     SEC.labs.forEach(function (x) { if (x.id === id) lab = x; });
     if (!lab) { renderNotFound(); return; }
     var passed = !!progress.labs[lab.id];
+    var isLog = lab.kind === 'log';
 
     var html = '';
     html += '<a class="back" href="#/security"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 6l6 6-6 6"/></svg> مسار الأمن</a>';
@@ -359,34 +360,40 @@
       '<h3>خطوات المهمة</h3><ul>' +
       lab.steps.map(function (s) { return '<li>' + s + '</li>'; }).join('') +
       '</ul>' +
-      '<h3>كود الخادم (فيه الثغرة)</h3>' + codeBlock(lab.serverCode, { title: 'server.js' }) +
+      (lab.serverCode ? '<h3>كود الخادم (فيه الثغرة)</h3>' + codeBlock(lab.serverCode, { title: 'server.js' }) : '') +
       '</div></div>';
 
-    html += '<div class="section-title"><h2>الهدف</h2><span>محاكاة معزولة</span></div>';
-    html += '<div class="lab-stage"><div class="lab-bar"><span class="dots"><i></i><i></i><i></i></span>' +
-      '<span>simulated-target.local/login</span><span class="spacer"></span>' +
-      '<button class="btn ghost sm" id="labReload" style="min-height:26px;padding:3px 9px;font-size:11px">إعادة تحميل</button></div>' +
-      '<iframe class="lab-frame" id="labFrame" title="هدف المحاكاة" referrerpolicy="no-referrer"></iframe></div>';
-
-    html += '<div class="ex-actions" style="margin-top:12px">' +
-      '<button class="btn ghost sm" id="labHint">تلميح</button>' +
-      '<button class="btn ghost sm" id="labFixBtn" hidden>ليه ده حصل؟</button></div>';
-    html += '<div class="hint" id="labHintBox" hidden>' + lab.hint + '</div>';
-    html += '<div class="card" id="labFix" hidden style="margin-top:12px"><div class="prose">' +
-      '<h3>الإصلاح</h3><p>' + lab.fix + '</p>' + codeBlock(lab.fixCode, { title: 'الإصلاح' }) + '</div></div>';
+    if (isLog) {
+      html += '<div class="section-title"><h2>ملف اللوج</h2><span>بيانات داخل الصفحة</span></div>';
+      html += '<div id="logLab"></div>';
+      html += '<div class="ex-actions" style="margin-top:12px"><button class="btn ghost sm" id="labFixBtn" hidden>إيه اللي كان المفروض يحصل؟</button></div>';
+      html += '<div class="card" id="labFix" hidden style="margin-top:12px"><div class="prose">' +
+        '<h3>الدرس</h3><p>' + lab.fix + '</p>' + codeBlock(lab.fixCode, { title: 'قاعدة' }) + '</div></div>';
+    } else {
+      html += '<div class="section-title"><h2>الهدف</h2><span>محاكاة معزولة</span></div>';
+      html += '<div class="lab-stage"><div class="lab-bar"><span class="dots"><i></i><i></i><i></i></span>' +
+        '<span>simulated-target.local/login</span><span class="spacer"></span>' +
+        '<button class="btn ghost sm" id="labReload" style="min-height:26px;padding:3px 9px;font-size:11px">إعادة تحميل</button></div>' +
+        '<iframe class="lab-frame" id="labFrame" title="هدف المحاكاة" referrerpolicy="no-referrer"></iframe></div>';
+      html += '<div class="ex-actions" style="margin-top:12px">' +
+        '<button class="btn ghost sm" id="labHint">تلميح</button>' +
+        '<button class="btn ghost sm" id="labFixBtn" hidden>ليه ده حصل؟</button></div>';
+      html += '<div class="hint" id="labHintBox" hidden>' + lab.hint + '</div>';
+      html += '<div class="card" id="labFix" hidden style="margin-top:12px"><div class="prose">' +
+        '<h3>الإصلاح</h3><p>' + lab.fix + '</p>' + codeBlock(lab.fixCode, { title: 'الإصلاح' }) + '</div></div>';
+    }
     html += '<div id="labPassBox"></div>';
 
     if (passed) {
       html += '<div class="card" style="margin-top:12px"><div class="row" style="gap:10px">' +
         '<span class="chip ok">مُجتاز ✓</span><span class="small muted">تم تسجيل اجتيازك في تقدمك.</span></div></div>';
     }
-    html += noteBox('الهدف ده صفحة محاكاة بتشتغل جوه إطار معزول في متصفحك. مفيش أي خادم حقيقي ولا أي طلب بيخرج من جهازك.', 'gold');
+    html += noteBox('كل الأهداف هنا صفحات وملفات محاكاة بتشتغل جوه متصفحك. مفيش أي خادم حقيقي ولا أي طلب بيخرج من جهازك.', 'gold');
 
     setView(html);
     setTab('security');
 
-    var frame = $('#labFrame');
-    labCleanup = window.PySecLabs.mount('sqli', frame, function () {
+    function onLabPass() {
       if (!progress.labs[lab.id]) {
         progress.labs[lab.id] = true;
         saveProgress();
@@ -403,18 +410,23 @@
       if (box) {
         box.innerHTML = '<div class="card" style="margin-top:12px;border-color:rgba(61,220,151,.4)">' +
           '<div class="row" style="gap:9px"><span class="chip ok">تم ✓</span>' +
-          '<span class="small" style="font-weight:800">دخلت كـ admin من غير كلمة السر</span></div>' +
-          '<p class="small muted" style="margin-top:8px">الاستعلام اللي بناه الخادم اتغيّر بسبب اللي كتبته، فشرط كلمة السر اتلغى. شوف «ليه ده حصل؟» تحت.</p></div>';
+          '<span class="small" style="font-weight:800">' + esc(lab.passTitle || 'المعمل اتحل') + '</span></div>' +
+          '<p class="small muted" style="margin-top:8px">' + (lab.passNote || '') + '</p></div>';
       }
-    });
+    }
 
-    $('#labReload').addEventListener('click', function () {
-      if (labCleanup) labCleanup();
-      labCleanup = window.PySecLabs.mount('sqli', $('#labFrame'), function () { toast('نجحت! المعمل اتحل ✓', 'ok'); });
-    });
-    $('#labHint').addEventListener('click', function () {
-      var h = $('#labHintBox'); h.hidden = !h.hidden;
-    });
+    if (isLog) {
+      window.PySecLabs.mountLog($('#logLab'), onLabPass);
+    } else {
+      labCleanup = window.PySecLabs.mount('sqli', $('#labFrame'), onLabPass);
+      $('#labReload').addEventListener('click', function () {
+        if (labCleanup) labCleanup();
+        labCleanup = window.PySecLabs.mount('sqli', $('#labFrame'), onLabPass);
+      });
+      $('#labHint').addEventListener('click', function () {
+        var h = $('#labHintBox'); h.hidden = !h.hidden;
+      });
+    }
     $('#labFixBtn').addEventListener('click', function () {
       var f = $('#labFix'); f.hidden = !f.hidden;
     });
