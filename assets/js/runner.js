@@ -25,6 +25,7 @@
     worker.onmessage = function (e) {
       var d = e.data || {};
       if (d.type === 'booting') { emit({ type: 'booting', stage: d.stage }); return; }
+      if (d.type === 'progress') { emit({ type: 'progress', loaded: d.loaded, total: d.total }); return; }
       if (d.type === 'ready') {
         ready = true; booting = false; bootError = null;
         emit({ type: 'ready' });
@@ -82,6 +83,7 @@
     isReady: function () { return ready; },
     onStatus: function (fn) { listeners.push(fn); return function () { listeners = listeners.filter(function (f) { return f !== fn; }); }; },
     warm: function () { ensure().catch(function () { }); },
+    retry: function () { kill(); bootError = null; return ensure(); },
     run: function (code) {
       return ensure().then(function () {
         return new Promise(function (resolve) {
@@ -99,6 +101,12 @@
       });
     }
   };
+
+  if ('serviceWorker' in navigator) {
+    window.addEventListener('load', function () {
+      navigator.serviceWorker.register('sw.js').catch(function () { });
+    });
+  }
 
   window.PyRunner = PyRunner;
 })();

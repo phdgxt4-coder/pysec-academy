@@ -786,7 +786,8 @@
       });
 
       bCheck.addEventListener('click', function () {
-        if (!ta.value.trim()) { showOut(out, 'err', 'تنبيه', 'اكتب كود الأول.'); return; }
+        var codeOnly = ta.value.split('\n').map(function (l) { return l.replace(/#.*$/, '').trim(); }).join('');
+        if (!codeOnly) { showOut(out, 'err', 'المحرر فاضي', 'اكتب كودك الأول في المحرر، وبعدين اضغط «تحقّق».'); return; }
         busy(bCheck, true, 'بيتحقق...');
         if (!window.PyRunner.isReady()) showOut(out, '', 'جاري تحضير بايثون', 'أول تشغيل بيحمّل محرّك بايثون (حجمه ~10 ميجا). بعد كده بيبقى جاهز.');
         window.PyRunner.run(ta.value).then(function (res) {
@@ -837,6 +838,72 @@
   }
 
   /* ---------------- router ---------------- */
+
+  /* ---------------- شريط تحميل محرّك بايثون ---------------- */
+  var bootEl = null;
+  var bootHasProgress = false;
+  function fmtMB(bytes) { return (bytes / 1048576).toFixed(1); }
+  function ensureBootBar() {
+    if (bootEl) return bootEl;
+    bootEl = document.createElement('div');
+    bootEl.className = 'bootbar';
+    bootEl.id = 'bootBar';
+    bootEl.hidden = true;
+    bootEl.innerHTML = '<div class="bb-top"><span class="bb-title">محرّك بايثون</span>' +
+      '<span class="bb-pct" id="bbPct">0%</span></div>' +
+      '<div class="bb-track"><div class="bb-fill" id="bbFill"></div></div>' +
+      '<div class="bb-sub" id="bbSub">بنزّل المحرّك…</div>' +
+      '<div class="bb-actions"><button class="btn ghost sm" id="bbRetry" hidden>إعادة المحاولة</button>' +
+      '<button class="btn ghost sm" id="bbHide" hidden>إخفاء</button></div>';
+    document.body.appendChild(bootEl);
+    bootEl.querySelector('#bbRetry').addEventListener('click', function () {
+      bootEl.querySelector('#bbRetry').hidden = true;
+      bootEl.querySelector('#bbSub').textContent = 'بنعيد المحاولة…';
+      window.PyRunner.retry().catch(function () { });
+    });
+    bootEl.querySelector('#bbHide').addEventListener('click', function () { bootEl.hidden = true; });
+    return bootEl;
+  }
+  function setBootProgress(loaded, total) {
+    var el = ensureBootBar();
+    bootHasProgress = true;
+    el.hidden = false;
+    var pct = total > 0 ? Math.min(100, Math.round((loaded / total) * 100)) : 0;
+    el.querySelector('#bbPct').textContent = pct + '%';
+    el.querySelector('#bbFill').style.width = pct + '%';
+    el.querySelector('#bbSub').textContent = 'بنزّل ' + fmtMB(loaded) + ' من ' + fmtMB(total) + ' ميجا';
+    el.querySelector('#bbRetry').hidden = true;
+    el.querySelector('#bbHide').hidden = true;
+  }
+  function initBootWatch() {
+    if (!window.PyRunner || !window.PyRunner.onStatus) return;
+    window.PyRunner.onStatus(function (evt) {
+      if (evt.type === 'booting') {
+        var el = ensureBootBar();
+        el.hidden = false;
+        if (!bootHasProgress) {
+          el.querySelector('#bbPct').textContent = '0%';
+          el.querySelector('#bbFill').style.width = '0%';
+          el.querySelector('#bbSub').textContent = 'بنبدأ تحميل المحرّك…';
+        }
+      } else if (evt.type === 'progress') {
+        setBootProgress(evt.loaded || 0, evt.total || 0);
+      } else if (evt.type === 'ready') {
+        bootHasProgress = false;
+        ensureBootBar().hidden = true;
+        toast('محرّك بايثون جاهز ✓', 'ok');
+      } else if (evt.type === 'boot-error') {
+        bootHasProgress = false;
+        var el3 = ensureBootBar();
+        el3.hidden = false;
+        el3.querySelector('#bbPct').textContent = 'فشل';
+        el3.querySelector('#bbSub').textContent = 'التحميل ما كملش (' + (evt.message || 'مشكلة شبكة') + '). جرّب تاني.';
+        el3.querySelector('#bbRetry').hidden = false;
+        el3.querySelector('#bbHide').hidden = false;
+      }
+    });
+  }
+
   function route() {
     if (labCleanup) { labCleanup(); labCleanup = null; }
     var hash = location.hash.replace(/^#\/?/, '');
@@ -870,6 +937,7 @@
   document.addEventListener('DOMContentLoaded', function () {
     route();
     // warm Pyodide quietly after the page settles, so the first "تشغيل" is fast
+    initBootWatch();
     setTimeout(function () { if (window.PyRunner) window.PyRunner.warm(); }, 2500);
   });
 })();

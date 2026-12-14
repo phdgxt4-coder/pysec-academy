@@ -503,3 +503,19 @@ h1,h2,h3,h4,p{margin:0}
 .srv-note{margin-top:9px;padding-top:8px;border-top:1px dashed var(--line-2);font-size:12px;line-height:1.9;color:#9fb4c9}
 .srv-card.bad .srv-note{color:#ffc0c0}
 .srv-card.good .srv-note{color:#b8f0d3}
+
+/* ============ شريط تحميل محرّك بايثون ============ */
+.bootbar{
+  position:fixed;right:10px;left:10px;z-index:95;
+  bottom:calc(66px + env(safe-area-inset-bottom));
+  background:#101a26;border:1px solid var(--line-2);border-radius:14px;
+  padding:11px 13px;box-shadow:0 10px 30px rgba(0,0,0,.45);
+}
+.bootbar[hidden]{display:none}
+.bb-top{display:flex;align-items:center;justify-content:space-between;gap:8px}
+.bb-title{font-size:12.5px;font-weight:800;color:var(--txt)}
+.bb-pct{font-size:12.5px;font-weight:800;color:var(--accent)}
+.bb-track{margin-top:8px;height:8px;border-radius:99px;background:#0a1017;border:1px solid var(--line);overflow:hidden}
+.bb-fill{height:100%;width:0;border-radius:99px;background:linear-gradient(90deg,var(--accent),var(--accent-2));transition:width .2s ease}
+.bb-sub{margin-top:7px;font-size:11.5px;color:var(--muted);font-weight:700}
+.bb-actions{display:flex;gap:8px;margin-top:8px}
