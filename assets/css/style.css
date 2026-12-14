@@ -592,3 +592,5 @@ h1,h2,h3,h4,p{margin:0}
 .sim-gateway-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:8px}
 .sim-gateway-grid div{background:var(--card);border:1px solid var(--line);border-radius:var(--r-sm);padding:8px 10px;display:flex;flex-direction:column;gap:2px;font-size:12px}
 .sim-gateway-grid span{font-family:var(--mono);font-size:13px;color:var(--muted)}
+.sim-target-body{display:flex;flex-direction:column;gap:3px}
+.sim-target-body code{font-family:var(--mono);font-size:11.5px;color:var(--accent-2);word-break:break-all}

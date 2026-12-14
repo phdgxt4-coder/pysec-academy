@@ -181,7 +181,7 @@
         ? '<div class="sim-numbers"><b>أرقام وهمية غير قابلة للاتصال</b><div>' +
           Object.keys(REPUTATION).map(function (k) { return '<span class="chip sm">' + k + ' · ' + REPUTATION[k] + '</span>'; }).join('') +
           '</div><small>بوابة رسائل + بوابة مكالمات · مفيش أي إرسال حقيقي</small></div>'
-        : '<div class="sim-target"><span class="sim-dot"></span><div><b>الهدف الوهمي</b><code dir="ltr">sim-target://local/' + esc(id) + '</code></div><span class="dim small">مقيّد جوه الصفحة</span></div>') +
+        : '<div class="sim-target"><span class="sim-dot"></span><div class="sim-target-body"><b>الهدف الوهمي</b><code dir="ltr">sim-target://local/' + esc(id) + '</code><span class="dim small">مقيّد جوه الصفحة</span></div></div>') +
       '<div class="sim-code-grid">' +
       '<label class="sim-code-card"><span>الحملة الثابتة — نفس الكود في الجولتين</span><textarea class="sim-attack" dir="ltr" readonly spellcheck="false"></textarea></label>' +
       '<label class="sim-code-card"><span>دفاعك: دالة guard</span><textarea class="sim-defense" dir="ltr" spellcheck="false"></textarea></label></div>' +
