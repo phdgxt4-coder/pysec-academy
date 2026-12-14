@@ -405,11 +405,161 @@
     chips();
   }
 
+
+  /* ---------- ٤) محاكاة XSS: نفس التعليق في كود ضعيف وكود آمن ---------- */
+  function xss(host, spec) {
+    var payload = spec.payload || '<img src=x onerror="alert(1)">';
+    host.innerHTML = head(spec) +
+      '<p class="dim small">اكتب تعليق فيه كود، وشوف الفرق بين مكان بيعرض النص كـ HTML ومكان بيعرضه كنص عادي. العرض بيحصل جوّه إطار معزول (sandbox) — مفيش وصول لصفحة الموقع ولا لبياناتك.</p>' +
+      '<div class="editor-wrap"><textarea spellcheck="false" dir="ltr" data-x="payload" style="height:90px"></textarea></div>' +
+      '<div class="ex-actions"><button class="btn primary sm" data-x="run">▶ اعرض التعليق في المكانين</button>' +
+      '<button class="btn ghost sm" data-x="sample">حط مثال جاهز</button></div>' +
+      '<div class="sim-row"><div class="sim-panel"><p class="sim-def-title">كود ضعيف: innerHTML</p><div class="sim-frame" data-x="bad"></div></div>' +
+      '<div class="sim-panel"><p class="sim-def-title">كود آمن: textContent</p><div class="sim-frame" data-x="good"></div></div></div>' +
+      '<div class="out" data-x="out" hidden></div>';
+
+    var q = function (sel) { return host.querySelector(sel); };
+    q('[data-x="payload"]').value = payload;
+    q('[data-x="sample"]').onclick = function () { q('[data-x="payload"]').value = '<img src=x onerror="alert(1)">'; };
+
+    var frames = [];
+    window.addEventListener('message', function (ev) {
+      var d = ev.data || {};
+      if (!d.__xss) return;
+      frames.forEach(function (f) { if (f.win === ev.source) f.hit = true; });
+    });
+
+    function frame(container, text, unsafe) {
+      container.innerHTML = '';
+      var body = unsafe
+        ? '<div id="out"></div><script>document.getElementById("out").innerHTML = ' + JSON.stringify(text).replace(/</g, '\\u003c') + ';<\/script>'
+        : '<div id="out"></div><script>document.getElementById("out").textContent = ' + JSON.stringify(text).replace(/</g, '\\u003c') + ';<\/script>';
+      var doc = '<!doctype html><meta charset="utf-8">' +
+        '<style>body{margin:0;padding:8px;background:#0e1621;color:#e9eff8;font:13px/1.6 sans-serif;word-break:break-word}img{max-width:100%}</style>' +
+        '<script>window.alert=function(m){parent.postMessage({__xss:true,kind:"alert",msg:String(m)},"*")};window.onerror=function(m){parent.postMessage({__xss:true,kind:"error",msg:String(m)},"*")};<\/script>' + body;
+      var f = document.createElement('iframe');
+      f.setAttribute('sandbox', 'allow-scripts');
+      f.className = 'sim-iframe';
+      container.appendChild(f);
+      f.srcdoc = doc;
+      var rec = { win: null, hit: false };
+      f.onload = function () { rec.win = f.contentWindow; };
+      frames.push(rec);
+      return rec;
+    }
+
+    q('[data-x="run"]').onclick = function () {
+      var text = q('[data-x="payload"]').value;
+      frames = [];
+      var bad = frame(q('[data-x="bad"]'), text, true);
+      var good = frame(q('[data-x="good"]'), text, false);
+      var out = q('[data-x="out"]');
+      out.hidden = false;
+      out.textContent = 'بنعرض التعليق في المكانين…';
+      setTimeout(function () {
+        out.innerHTML = '<p class="sim-verdict ' + (bad.hit ? 'bad' : 'ok') + '" dir="rtl">' +
+          (bad.hit
+            ? 'في الكود الضعيف الكود اللي كتبته اتنفّذ فعليًا — ده معنى XSS: مدخلات المستخدم بقت كود.'
+            : 'في الكود الضعيف النص اتعرض من غير تنفيذ. جرّب <img src=x onerror="alert(1)"> عشان تشوف التنفيذ.') + '</p>' +
+          '<p class="sim-verdict ok" dir="rtl">' +
+          (good.hit ? 'مشكلة: الكود الآمن نفّذ حاجة كمان — بلّغني.' : 'في الكود الآمن النص اتعرض زي ما هو، ومفيش أي تنفيذ.') + '</p>' +
+          '<p class="dim small" dir="rtl">الحل: <code>textContent</code> بدل <code>innerHTML</code>، وتنقية المدخلات، و<code>CSP</code> كطبقة زيادة.</p>';
+      }, 1200);
+    };
+    q('[data-x="run"]').click();
+  }
+
+
+  /* ---------- ٥) مشغّل كود على هدف وهمي: تمرين تشخيص / تحليل / أدوات ---------- */
+  function codeSim(host, spec) {
+    host.innerHTML = head(spec) +
+      (spec.task ? '<p class="dim small">' + spec.task + '</p>' : '') +
+      '<div class="editor-wrap"><textarea spellcheck="false" dir="ltr" data-c="code" style="height:230px"></textarea></div>' +
+      (spec.argv ? '<div class="sim-row"><label class="sim-field">خيارات سطر الأوامر<input data-c="args" dir="ltr" value="' + esc(spec.argvDefault || '') + '" placeholder="--file access.log --top 5"></label></div>' : '') +
+      '<div class="ex-actions"><button class="btn primary sm" data-c="run">▶ شغّل</button>' +
+      '<button class="btn ghost sm" data-c="reset">استعادة الكود الأصلي</button></div>' +
+      '<div class="out" data-c="out" hidden></div>';
+
+    var q = function (sel) { return host.querySelector(sel); };
+    q('[data-c="code"]').value = spec.starter || '';
+    q('[data-c="reset"]').onclick = function () { q('[data-c="code"]').value = spec.starter || ''; };
+    q('[data-c="run"]').onclick = function () {
+      var out = q('[data-c="out"]');
+      out.hidden = false;
+      out.textContent = 'بشغّل على الهدف الوهمي…';
+      var code = q('[data-c="code"]').value;
+      var args = spec.argv ? (q('[data-c="args"]') ? q('[data-c="args"]').value : '') : '';
+      var pre = args ? 'import sys, shlex\nsys.argv = ["prog"] + shlex.split(' + JSON.stringify(args) + ')\n' : '';
+      window.PyRunner.run(pre + code).then(function (res) {
+        if (!res) { out.textContent = 'محرّك بايثون مش جاهز.'; return; }
+        var txt = '';
+        if (res.out) txt += String(res.out);
+        if (!res.ok && res.err) txt += (txt ? '\n' : '') + String(res.err).split('\n').slice(-4).join('\n');
+        out.textContent = txt.trim() || '(مفيش مخرجات)';
+      });
+    };
+  }
+
+  /* ---------- ٦) محاكاة تسريب مفتاح في مستودع ---------- */
+  function leak(host, spec) {
+    var starter = spec.starter || [
+      'import os',
+      '',
+      '# ⚠️ المفتاح مكتوب جوه الكود — ده اللي بيتسرّب',
+      'API_KEY = "sk_live_123456"',
+      '',
+      'def call_api():',
+      '    return "بستخدم المفتاح: " + API_KEY'
+    ].join('\n');
+    host.innerHTML = head(spec) +
+      '<p class="dim small">ده مستودع وهمي اتسرّب منه مفتاح. صلّح الكود بحيث المفتاح ميتكتبش جوه الملف، وبعدين افحص.</p>' +
+      '<div class="sim-terminal" dir="ltr" data-l="log">$ git log --oneline\n9f2a1c3 (HEAD) تحديث صفحة الدخول\n1b7d4e0 إضافة مفتاح الـ API <-- هنا اتسرّب\n3c8f9a2 أول نسخة</div>' +
+      '<div class="editor-wrap"><textarea spellcheck="false" dir="ltr" data-l="code" style="height:200px"></textarea></div>' +
+      '<div class="ex-actions"><button class="btn primary sm" data-l="scan">افحص المستودع</button>' +
+      '<button class="btn ghost sm" data-l="reset">استعادة</button></div>' +
+      '<div class="out" data-l="out" hidden></div>';
+    var q = function (sel) { return host.querySelector(sel); };
+    q('[data-l="code"]').value = starter;
+    q('[data-l="reset"]').onclick = function () { q('[data-l="code"]').value = starter; };
+    q('[data-l="scan"]').onclick = function () {
+      var out = q('[data-l="out"]');
+      out.hidden = false;
+      out.textContent = 'بفحص الكود…';
+      var code = q('[data-l="code"]').value;
+      var harness = 'import json, re\n' +
+        'code = ' + JSON.stringify(code) + '\n' +
+        'hard = bool(re.search(r\'sk_live_[A-Za-z0-9]+\', code)) or bool(re.search(r\'(password|secret|token)\\s*=\\s*"[^"]+"\', code, re.I))\n' +
+        'env = "os.environ" in code\n' +
+        'print(json.dumps({"hard": hard, "env": env}))\n';
+      window.PyRunner.run(harness).then(function (res) {
+        var data = null;
+        try { data = JSON.parse(String(res.out).trim().split('\n').pop()); } catch (e) { data = null; }
+        if (!data) { out.textContent = 'الفحص محتاج محرّك بايثون جاهز.'; return; }
+        var html = '';
+        if (data.hard) {
+          html += '<p class="sim-verdict bad" dir="rtl">الفحص لقط مفتاح أو كلمة مرور مكتوبة جوه الكود — ده نفس اللي بيحصل في المستودعات المسرّبة.</p>';
+        } else {
+          html += '<p class="sim-verdict ok" dir="rtl">مفيش مفتاح مكتوب جوه الكود.</p>';
+        }
+        if (data.env) {
+          html += '<p class="sim-verdict ok" dir="rtl">الكود بيقرا المفتاح من متغير بيئة — صح.</p>';
+        } else {
+          html += '<p class="sim-verdict bad" dir="rtl">لسه مش بيقرا من <code>os.environ</code>.</p>';
+        }
+        html += '<p class="dim small" dir="rtl">الخطوات الكاملة: شيل المفتاح من الكود → اقراه من متغير بيئة → ضيف <code>.env</code> لـ <code>.gitignore</code> → <b>غيّر المفتاح نفسه</b> (لأنه موجود في تاريخ Git).</p>';
+        out.innerHTML = html;
+      });
+    };
+  }
+
   function mount(host, spec) {
     if (!host || !spec) return null;
     host.className = 'card sim-card';
     if (spec.kind === 'sqli') { sqli(host, spec); return null; }
     if (spec.kind === 'repo') { repo(host, spec); return null; }
+    if (spec.kind === 'xss') { xss(host, spec); return null; }
+    if (spec.kind === 'code') { codeSim(host, spec); return null; }
+    if (spec.kind === 'leak') { leak(host, spec); return null; }
     return flood(host, spec);
   }
 

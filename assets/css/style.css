@@ -560,3 +560,6 @@ h1,h2,h3,h4,p{margin:0}
 .sim-terminal{background:#060a10;border:1px solid var(--line);border-radius:var(--r-sm);padding:8px;font-family:var(--mono);font-size:11.5px;line-height:1.75;height:190px;overflow:auto}
 .sim-chips{display:flex;gap:6px;flex-wrap:wrap;align-items:center}
 .chip.sm{font-size:11px;padding:4px 9px;cursor:pointer}
+.sim-panel{flex:1;min-width:140px;display:flex;flex-direction:column;gap:6px}
+.sim-frame{border:1px solid var(--line-2);border-radius:var(--r-sm);overflow:hidden;min-height:70px;background:#0e1621}
+.sim-iframe{width:100%;height:80px;border:0;display:block;background:#0e1621}

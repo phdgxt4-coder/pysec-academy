@@ -169,7 +169,7 @@
     html += '<a class="track" href="#/sim" style="margin-top:10px">' +
       '<div class="track-top"><span class="track-ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12h4l3 8 4-16 3 8h4"/></svg></span>' +
       '<div><h3>معمل المحاكاة</h3><p>سيرفر وهمي، قاعدة بيانات فيها ثغرة، ومستودع Git — كلهم جوه الصفحة ومن غير إنترنت.</p></div></div>' +
-      '<div class="meta"><span>3 محاكاة · حمل وسقوط · حقن SQL · Git</span><span>مفتوح</span></div></a>';
+      '<div class="meta"><span>5 محاكاة · حمل · حقن SQL · XSS · تسريب مفتاح · Git</span><span>مفتوح</span></div></a>';
 
     html += noteBox('<b>الخصوصية:</b> تقدمك محفوظ في متصفحك بس. مفيش حساب، مفيش سيرفر، ومفيش أي بيانات بتطلع من جهازك.');
     html += noteBox('<b>في مسار الأمن:</b> كل التدريب على أهداف محاكاة جوه الصفحة. مفيش أي موقع حقيقي، والغرض تعليمي بالكامل.', 'gold');
@@ -188,6 +188,10 @@
     html += '<div id="simFlood"></div>';
     html += '<div class="section-title"><h2>قاعدة بيانات فيها ثغرة</h2><span>حقن SQL · هجوم ودفاع</span></div>';
     html += '<div id="simSql"></div>';
+    html += '<div class="section-title"><h2>هدف XSS</h2><span>ضعيف مقابل آمن</span></div>';
+    html += '<div id="simXss"></div>';
+    html += '<div class="section-title"><h2>مستودع اتسرّب منه مفتاح</h2><span>افحص وصلّح</span></div>';
+    html += '<div id="simLeak"></div>';
     html += '<div class="section-title"><h2>مستودع Git وهمي</h2><span>أوامر حقيقية على مستودع محاكاة</span></div>';
     html += '<div id="simRepo"></div>';
     setView(html);
@@ -195,6 +199,8 @@
     if (window.Sim) {
       window.Sim.mount($('#simFlood'), { kind: 'flood', title: 'سيرفر الاختبار الوهمي', subtitle: 'بيستقبل طلبات وهمية ويقيس الحمل' });
       window.Sim.mount($('#simSql'), { kind: 'sqli', title: 'صفحة دخول فيها ثغرة حقن SQL', subtitle: 'قاعدة بيانات وهمية جوّه المتصفح' });
+      window.Sim.mount($('#simXss'), { kind: 'xss', title: 'هدف XSS', subtitle: 'نفس التعليق في كود ضعيف وكود آمن' });
+      window.Sim.mount($('#simLeak'), { kind: 'leak', title: 'مستودع اتسرّب منه مفتاح', subtitle: 'افحص وصلّح بنفسك' });
       window.Sim.mount($('#simRepo'), { kind: 'repo', title: 'مستودع Git وهمي', subtitle: 'اكتب أوامر Git وشوف الحالة' });
     }
   }
@@ -255,7 +261,8 @@
     });
     html += '</div></div>';
 
-    if (l.sim) {
+    var simSpec = l.sim || (window.PYSEC_SIMS || {})[l.id] || null;
+    if (simSpec) {
       html += '<div class="section-title"><h2>محاكاة</h2><span>هدف وهمي</span></div>';
       html += '<div id="simHost"></div>';
     }
@@ -303,7 +310,7 @@
     setView(html);
     setTab(tab);
     bindLesson(l);
-    if (l.sim && window.Sim) window.Sim.mount($('#simHost'), l.sim);
+    if (simSpec && window.Sim) window.Sim.mount($('#simHost'), simSpec);
     if (window.Terms) window.Terms.link($('#view'));
   }
 
@@ -374,7 +381,8 @@
     });
     html += '</div></div>';
 
-    if (l.sim) {
+    var simSpec = l.sim || (window.PYSEC_SIMS || {})[l.id] || null;
+    if (simSpec) {
       html += '<div class="section-title"><h2>محاكاة</h2><span>هدف وهمي</span></div>';
       html += '<div id="simHost"></div>';
     }
@@ -425,7 +433,7 @@
     setView(html);
     setTab('security');
     bindLesson(l);
-    if (l.sim && window.Sim) window.Sim.mount($('#simHost'), l.sim);
+    if (simSpec && window.Sim) window.Sim.mount($('#simHost'), simSpec);
     if (window.Terms) window.Terms.link($('#view'));
   }
 
