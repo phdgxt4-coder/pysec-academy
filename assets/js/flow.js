@@ -215,7 +215,14 @@
           out.textContent = 'بنجرّبه فعليًا…';
           if (!window.PyRunner) return;
           window.PyRunner.run(step.code).then(function (res) {
-            out.innerHTML = '<b>اللي طلع فعلًا:</b><pre class="flow-out" dir="ltr">' + esc(resultLines(res).join('\n') || '(مفيش مخرجات)') + '</pre>';
+            if (res && res.ok) {
+              out.innerHTML = '<b>اللي طلع فعلًا:</b><pre class="flow-out" dir="ltr">' + esc(resultLines(res).join('\n') || '(مفيش مخرجات)') + '</pre>';
+            } else {
+              var e = arError(res && res.err);
+              out.className = 'flow-result err';
+              out.innerHTML = '<b>طلع خطأ زي ما اتوقعت:</b> ' + esc(e.ar) +
+                '<details class="flow-details"><summary>تفاصيل الخطأ الأصلي</summary><pre dir="ltr">' + esc(String((res && res.err) || '').split('\n').slice(-3).join('\n')) + '</pre></details>';
+            }
             done[idx] = true;
             setNext(true);
           });
@@ -266,6 +273,8 @@
             out.className = 'flow-result err';
             out.innerHTML = '<b>' + esc(e.ar) + '</b>' + (e.tip ? '<div class="flow-tip">' + esc(e.tip) + '</div>' : '') +
               '<details class="flow-details"><summary>تفاصيل الخطأ الأصلي</summary><pre dir="ltr">' + esc(String((res && res.err) || '').split('\n').slice(-3).join('\n')) + '</pre></details>';
+            done[idx] = true;
+            setNext(true);
           }
         });
       };
