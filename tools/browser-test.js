@@ -324,6 +324,25 @@ async function tapSel(page, sel) {
   }, { timeout: 30000 }).then(() => check('attack exercise is graded automatically', true))
     .catch(() => check('attack exercise is graded automatically', false));
 
+  await page.goto(BASE + '#/projects/p-03', { waitUntil: 'networkidle2' });
+  await page.waitForSelector('#runExample');
+  await page.evaluate(() => document.querySelector('#runExample').click());
+  await page.waitForFunction(() => {
+    const o = document.querySelector('#exampleOut');
+    return o && !o.hidden && o.textContent.indexOf('عدد السكربتات') > -1;
+  }, { timeout: 30000 });
+  const xss = await page.$eval('#exampleOut', e => e.textContent);
+  check('the XSS payload executes in the simulated browser', /عدد السكربتات اللي المتصفح نفّذها: 1/.test(xss), xss.replace(/\s+/g, ' ').slice(-60));
+  await page.goto(BASE + '#/projects/p-04', { waitUntil: 'networkidle2' });
+  await page.waitForSelector('#runExample');
+  await page.evaluate(() => document.querySelector('#runExample').click());
+  await page.waitForFunction(() => {
+    const o = document.querySelector('#exampleOut');
+    return o && !o.hidden && o.textContent.indexOf('بعد التحصين') > -1;
+  }, { timeout: 30000 });
+  const hard = await page.$eval('#exampleOut', e => e.textContent);
+  check('the same payload is blocked after hardening', /قبل التحصين: 2/.test(hard) && /بعد التحصين: 0/.test(hard), hard.replace(/\s+/g, ' ').slice(-70));
+
   await page.goto(BASE + '#/progress', { waitUntil: 'networkidle2' });
   await page.waitForSelector('.pg-big');
   await sleep(600);
