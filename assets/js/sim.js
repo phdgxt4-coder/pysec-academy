@@ -431,9 +431,10 @@
 
     function frame(container, text, unsafe) {
       container.innerHTML = '';
+      var label = '<div style="opacity:.6;margin-bottom:6px">تعليق المستخدم:</div>';
       var body = unsafe
-        ? '<div id="out"></div><script>document.getElementById("out").innerHTML = ' + JSON.stringify(text).replace(/</g, '\\u003c') + ';<\/script>'
-        : '<div id="out"></div><script>document.getElementById("out").textContent = ' + JSON.stringify(text).replace(/</g, '\\u003c') + ';<\/script>';
+        ? label + '<div id="out"></div><script>document.getElementById("out").innerHTML = ' + JSON.stringify(text).replace(/</g, '\\u003c') + ';<\/script>'
+        : label + '<div id="out"></div><script>document.getElementById("out").textContent = ' + JSON.stringify(text).replace(/</g, '\\u003c') + ';<\/script>';
       var doc = '<!doctype html><meta charset="utf-8">' +
         '<style>body{margin:0;padding:8px;background:#0e1621;color:#e9eff8;font:13px/1.6 sans-serif;word-break:break-word}img{max-width:100%}</style>' +
         '<script>window.alert=function(m){parent.postMessage({__xss:true,kind:"alert",msg:String(m)},"*")};window.onerror=function(m){parent.postMessage({__xss:true,kind:"error",msg:String(m)},"*")};<\/script>' + body;
