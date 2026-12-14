@@ -1,5 +1,6 @@
 /* Pyodide worker: boots CPython (WebAssembly) once, then executes learner code
-   with stdout captured, returning { ok, out, err } to the page. */
+   with stdout captured, returning { ok, out, err } to the page.
+   The runner is async so top-level `await` and asyncio code work as well. */
 'use strict';
 
 var PYODIDE_VERSION = '0.28.2';
@@ -8,7 +9,7 @@ var pyodide = null;
 var bootStarted = false;
 
 var HELPER = [
-  'import sys, io, traceback, builtins, os',
+  'import sys, io, traceback, builtins, ast, os',
   '_LIB = "/tmp/userlibs"',
   'os.makedirs(_LIB, exist_ok=True)',
   'if _LIB not in sys.path:',
@@ -18,7 +19,7 @@ var HELPER = [
   '        _f = getattr(sys.modules.get(_name), "__file__", None)',
   '        if _f and str(_f).startswith(_LIB):',
   '            del sys.modules[_name]',
-  'def __run_user_code(__code):',
+  'async def __run_user_code_async(__code):',
   '    _purge_user_modules()',
   '    __buf = io.StringIO()',
   '    __old_out, __old_err = sys.stdout, sys.stderr',
@@ -27,7 +28,10 @@ var HELPER = [
   '    __ok = True',
   '    __err = ""',
   '    try:',
-  '        exec(compile(__code, "<code>", "exec"), {"__name__": "__main__", "__builtins__": builtins})',
+  '        __co = compile(__code, "<code>", "exec", flags=ast.PyCF_ALLOW_TOP_LEVEL_AWAIT)',
+  '        __res = eval(__co, {"__name__": "__main__", "__builtins__": builtins})',
+  '        if __res is not None and hasattr(__res, "__await__"):',
+  '            await __res',
   '    except SystemExit:',
   '        pass',
   '    except BaseException:',
@@ -58,23 +62,28 @@ function boot() {
   });
 }
 
-self.onmessage = function (e) {
-  var d = e.data || {};
-  if (d.type === 'init') { boot(); return; }
-  if (d.type !== 'run') return;
+async function runCode(id, code) {
   if (!pyodide) {
-    self.postMessage({ id: d.id, ok: false, out: '', err: 'محرّك بايثون لم يجهز بعد.', notReady: true });
+    self.postMessage({ id: id, ok: false, out: '', err: 'محرّك بايثون لم يجهز بعد.', notReady: true });
     return;
   }
   var proxy = null;
   try {
-    var fn = pyodide.globals.get('__run_user_code');
-    proxy = fn(d.code);
+    pyodide.globals.set('__USER_CODE__', code);
+    proxy = await pyodide.runPythonAsync('await __run_user_code_async(__USER_CODE__)');
     var arr = proxy.toJs();
-    self.postMessage({ id: d.id, ok: !!arr[0], out: arr[1] || '', err: arr[2] || '' });
+    self.postMessage({ id: id, ok: !!arr[0], out: arr[1] || '', err: arr[2] || '' });
   } catch (err) {
-    self.postMessage({ id: d.id, ok: false, out: '', err: 'مشكلة داخل المشغّل: ' + (err && err.message ? err.message : err) });
+    self.postMessage({ id: id, ok: false, out: '', err: 'مشكلة داخل المشغّل: ' + (err && err.message ? err.message : err) });
   } finally {
     if (proxy && proxy.destroy) { try { proxy.destroy(); } catch (e2) { /* ignore */ } }
+    try { pyodide.globals.delete('__USER_CODE__'); } catch (e3) { /* ignore */ }
   }
+}
+
+self.onmessage = function (e) {
+  var d = e.data || {};
+  if (d.type === 'init') { boot(); return; }
+  if (d.type !== 'run') return;
+  runCode(d.id, d.code);
 };

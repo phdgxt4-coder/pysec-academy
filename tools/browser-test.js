@@ -43,7 +43,7 @@ async function tapSel(page, sel) {
   await page.waitForSelector('.lesson-item');
   await sleep(500);
   const lessonCount = await page.$$eval('.lesson-item', els => els.length);
-  check('python track lists 14 lessons', lessonCount === 14, 'found ' + lessonCount);
+  check('python track lists 16 lessons', lessonCount === 16, 'found ' + lessonCount);
   await page.screenshot({ path: OUT + '/02-python-track.png' });
 
   await tapSel(page, 'a.lesson-item[href="#/python/py-01"]');
@@ -119,6 +119,14 @@ async function tapSel(page, sel) {
   await page.evaluate(() => document.querySelector('.exercise[data-ex="py-01-ex3"] [data-act="check"]').click());
   await page.waitForFunction(() => document.querySelector('.exercise[data-ex="py-01-ex3"]').classList.contains('solved'), { timeout: 60000 });
   check('engine recovers after a killed worker', true);
+
+  // asyncio runs inside the browser engine
+  await page.goto(BASE + '#/python/py-15', { waitUntil: 'networkidle2' });
+  await page.waitForSelector('.exercise[data-ex="py-15-ex1"]');
+  await setCode('py-15-ex1', 'import asyncio\n\nasync def get_value():\n    return 42\n\nprint(asyncio.run(get_value()))\n');
+  await page.evaluate(() => document.querySelector('.exercise[data-ex="py-15-ex1"] [data-act="check"]').click());
+  await page.waitForFunction(() => document.querySelector('.exercise[data-ex="py-15-ex1"]').classList.contains('solved'), { timeout: 30000 });
+  check('asyncio code runs and is graded in the browser', true);
 
   // security track
   await page.goto(BASE + '#/security', { waitUntil: 'networkidle2' });

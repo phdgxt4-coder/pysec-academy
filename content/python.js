@@ -1029,6 +1029,157 @@ window.PYSEC_PYTHON = {
     }
   ]
 }
+,
+
+/* ---------------------------------------------------------------- 15 */
+{
+  id: 'py-15',
+  title: 'البرمجة غير المتزامنة (async)',
+  level: 'احترافي',
+  minutes: 16,
+  goal: 'تشغّل أكتر من شغل «مستني» في نفس الوقت بدل ما تستنى واحد ورا التاني.',
+  sections: [
+    {
+      h: 'المشكلة: الانتظار',
+      p: 'لو الكود بيستنى الشبكة أو ملف، الوقت بيضيع. في بايثون العادي كل سطر بيستنى اللي قبله. مع <code>async</code> تقدر تبدأ شغل تاني وانت مستني.',
+      code: '# متزامن: التاني بيستنى الأول\n# غير متزامن: الاتنين بيبدأوا مع بعض وبيستنوا في نفس الوقت'
+    },
+    {
+      h: 'async def و await',
+      p: 'الدالة اللي فيها <code>async def</code> بترجّع كوروتين، مش نتيجة. لازم تشغّلها بـ <code>await</code> جوه دالة async تانية، أو بـ <code>asyncio.run()</code> من برّه. و<code>await</code> معناها: استنى النتيجة هنا من غير ما تقفل الدالة اللي بعدها.',
+      code: 'import asyncio\n\nasync def get_name():\n    await asyncio.sleep(0.01)\n    return "وصلة"\n\nasync def main():\n    name = await get_name()\n    print(name)\n\nasyncio.run(main())'
+    },
+    {
+      h: 'التوازي بـ gather',
+      p: '<code>asyncio.gather</code> بتشغّل أكتر من كوروتين مع بعض وترجّع نتايجهم بترتيبهم. لو شغّلتهم واحد ورا التاني، الوقت بيجمع؛ مع gather الوقت بيبقى أطول واحد فيهم.',
+      code: 'import asyncio\n\nasync def task(n):\n    await asyncio.sleep(0.01)\n    return n * 10\n\nasync def main():\n    results = await asyncio.gather(task(1), task(2))\n    print(results)\n\nasyncio.run(main())'
+    },
+    {
+      h: 'قواعد سريعة',
+      p: '<code>await</code> بره دالة async مش مسموح (في السكربتات العادية). و<code>async def</code> من غير await جواها مش بتضيف حاجة. والاستثناءات بتتناولت بـ <code>try/except</code> عادي جوه الدالة.'
+    }
+  ],
+  example: {
+    title: 'مثال: طلبان في نفس الوقت',
+    code: 'import asyncio\n\nasync def fetch(item, delay):\n    await asyncio.sleep(delay)\n    return f"{item} جاهز"\n\nasync def main():\n    a, b = await asyncio.gather(fetch("مستخدم", 0.02), fetch("إعدادات", 0.01))\n    print(a)\n    print(b)\n\nasyncio.run(main())',
+    note: 'الشغلانة اللي وقتها 0.02 بتحدد الوقت الكلي، مش مجموعهما.'
+  },
+  exercises: [
+    {
+      id: 'py-15-ex1',
+      prompt: 'اكتب دالة async اسمها <code>get_value</code> ترجّع 42، وشغّلها بـ <code>asyncio.run</code> واطبع الناتج.',
+      starter: 'import asyncio\n\nasync def get_value():\n    pass\n\n# شغّلها واطبع\n',
+      expected: '42',
+      hint: '<code>async def get_value(): return 42</code> وبعدين <code>print(asyncio.run(get_value()))</code>.',
+      solution: 'import asyncio\n\nasync def get_value():\n    return 42\n\nprint(asyncio.run(get_value()))'
+    },
+    {
+      id: 'py-15-ex2',
+      prompt: 'اكتب <code>async def add(a, b)</code> بتستنى <code>await asyncio.sleep(0)</code> وبعدها ترجّع الجمع، واطبع ناتج <code>add(2, 3)</code>.',
+      starter: 'import asyncio\n\nasync def add(a, b):\n    pass\n\n# اطبع الناتج\n',
+      expected: '5',
+      hint: 'متنساش <code>await asyncio.sleep(0)</code> جوه الدالة، وبعدها <code>return a + b</code>.',
+      solution: 'import asyncio\n\nasync def add(a, b):\n    await asyncio.sleep(0)\n    return a + b\n\nprint(asyncio.run(add(2, 3)))'
+    },
+    {
+      id: 'py-15-ex3',
+      prompt: 'اعمل كوروتين <code>one()</code> بيرجّع 1 و<code>two()</code> بيرجّع 2، وشغّلهم مع بعض بـ <code>asyncio.gather</code> واطبع القائمة الناتجة.',
+      starter: 'import asyncio\n\nasync def one():\n    return 1\n\nasync def two():\n    return 2\n\nasync def main():\n    pass\n\nasyncio.run(main())\n',
+      expected: '[1, 2]',
+      hint: 'جوه main: <code>print(await asyncio.gather(one(), two()))</code>.',
+      solution: 'import asyncio\n\nasync def one():\n    return 1\n\nasync def two():\n    return 2\n\nasync def main():\n    print(await asyncio.gather(one(), two()))\n\nasyncio.run(main())'
+    }
+  ],
+  quiz: [
+    {
+      q: 'إيه اللي بترجّعه الدالة اللي معرّفة بـ <code>async def</code> لما تناديها من غير await؟',
+      options: ['النتيجة على طول', 'كوروتين لازم يتنفّذ', 'None دايمًا', 'خطأ فوري'],
+      answer: 1,
+      explain: 'بترجّع <b>coroutine object</b>، وده مش نتيجة. لازم <code>await</code> أو <code>asyncio.run</code>.'
+    },
+    {
+      q: 'إيه فايدة <code>asyncio.gather</code>؟',
+      options: ['بتشغّل المهام بالترتيب', 'بتشغّل مهام متعددة مع بعض وتجمع نتايجها', 'بتلغي المهام', 'بتخلي الكود أسرع حسابيًا'],
+      answer: 1,
+      explain: 'بيبدأهم مع بعض ويرجّع نتايجهم بنفس الترتيب، فالوقت الكلي بيقرب من أطول مهمة.'
+    }
+  ]
+},
+
+/* ---------------------------------------------------------------- 16 */
+{
+  id: 'py-16',
+  title: 'التعامل مع الـ APIs',
+  level: 'احترافي',
+  minutes: 15,
+  goal: 'تقرأ رد JSON من خدمة، تاخد منه اللي محتاجه، وتتعامل مع الحالات الغلط.',
+  sections: [
+    {
+      h: 'الطلب والرد',
+      p: 'الـ API بقت زي دالة على الإنترنت: تبعت طلب (غالبًا GET أو POST) لمسار، بيرجعلك رد فيه كود حالة ومحتوى. <code>200</code> نجاح، <code>401</code> مش مسموح، <code>404</code> مش موجود، <code>429</code> كتير أوي، <code>500</code> مشكلة عندهم.',
+      code: '# الشكل العام (بيتشغّل في التيرمنال مش هنا):\n# import requests\n# r = requests.get("https://api.example.com/v1/items", timeout=10)\n# r.raise_for_status()\n# data = r.json()'
+    },
+    {
+      h: 'الرد JSON',
+      p: 'معظم الـ APIs بترجّع JSON: قاموس أو قائمة. بعد ما تحوّله بـ <code>json.loads</code> أو <code>r.json()</code> بتتعامل معاه كبيانات بايثون عادية.',
+      code: 'import json\n\nbody = \'{"name": "وصلة", "users": 12}\'\ndata = json.loads(body)\nprint(data["name"])\nprint(len(data))'
+    },
+    {
+      h: 'المفاتيح الناقصة والأخطاء',
+      p: 'استخدم <code>.get("key", default)</code> بدل <code>data["key"]</code> لما المفتاح ممكن يكون مش موجود، عشان ما توقعش البرنامج بـ <code>KeyError</code>. ودايمًا حدد <code>timeout</code> لأي طلب شبكة، وعالج الأخطاء بـ try/except.',
+      code: 'data = {"name": "وصلة"}\nprint(data.get("bio", "مفيش بايو"))'
+    },
+    {
+      h: 'الأسرار',
+      p: 'مفتاح الـ API عمره ما يتكتب في الكود أو يترفع على GitHub. خزّنه في متغير بيئة (<code>os.environ["API_KEY"]</code>) أو ملف إعدادات مش مرفوع.'
+    }
+  ],
+  example: {
+    title: 'مثال: رد API فيه قائمة مستخدمين',
+    code: 'import json\n\nraw = \'{"items": [{"name": "منى", "active": true}, {"name": "علي", "active": false}]}\'\ndata = json.loads(raw)\nactive = [u["name"] for u in data["items"] if u["active"]]\nprint(active)',
+    note: 'الرد ممكن يبقى كبير، فخد اللي تحتاجه بس.'
+  },
+  exercises: [
+    {
+      id: 'py-16-ex1',
+      prompt: 'حوّل النص <code>{"name": "Wasla", "stars": 5}</code> لقاموس واطبع قيمة <code>name</code>.',
+      starter: 'import json\n\nraw = \'{"name": "Wasla", "stars": 5}\'\n# اطبع name\n',
+      expected: 'Wasla',
+      hint: '<code>json.loads(raw)["name"]</code>.',
+      solution: 'import json\n\nraw = \'{"name": "Wasla", "stars": 5}\'\nprint(json.loads(raw)["name"])'
+    },
+    {
+      id: 'py-16-ex2',
+      prompt: 'من نفس النص، اطبع عدد المفاتيح في الرد.',
+      starter: 'import json\n\nraw = \'{"name": "Wasla", "stars": 5}\'\n# اطبع عدد المفاتيح\n',
+      expected: '2',
+      hint: '<code>len(data)</code> على القاموس بترجّع عدد المفاتيح.',
+      solution: 'import json\n\nraw = \'{"name": "Wasla", "stars": 5}\'\nprint(len(json.loads(raw)))'
+    },
+    {
+      id: 'py-16-ex3',
+      prompt: 'اطبع قيمة المفتاح <code>bio</code> من الرد، ولو مش موجود اطبع <code>مفيش بايو</code> (من غير ما البرنامج يقع).',
+      starter: 'import json\n\nraw = \'{"name": "Wasla", "stars": 5}\'\ndata = json.loads(raw)\n# استخدم get\n',
+      expected: 'مفيش بايو',
+      hint: '<code>data.get("bio", "مفيش بايو")</code> — من غير <code>data["bio"]</code> عشان ما يرفعش KeyError.',
+      solution: 'import json\n\nraw = \'{"name": "Wasla", "stars": 5}\'\ndata = json.loads(raw)\nprint(data.get("bio", "مفيش بايو"))'
+    }
+  ],
+  quiz: [
+    {
+      q: 'إيه اللي بيعنيه كود الحالة <code>404</code>؟',
+      options: ['نجاح', 'المسار أو المورد مش موجود', 'مشكلة في السيرفر', 'كلمة سر غلط'],
+      answer: 1,
+      explain: '<b>404</b> يعني المورد مش موجود. <b>500</b> مشكلة عند السيرفر، و<b>401</b> صلاحيات.'
+    },
+    {
+      q: 'ليه نستخدم <code>data.get("key", default)</code>؟',
+      options: ['أسرع', 'عشان ما نرفعش KeyError لو المفتاح مش موجود', 'بيحول النوع', 'بيشيل المفتاح'],
+      answer: 1,
+      explain: '<b>get</b> بترجّع قيمة افتراضية بدل ما ترفع خطأ، فالكود بيكمل بأمان.'
+    }
+  ]
+}
 
   ]
 };
