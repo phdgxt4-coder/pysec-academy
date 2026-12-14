@@ -102,7 +102,8 @@ window.PYSEC_SECURITY = {
         code: '# الطريقة الغلط: لزق نص المستخدم جوه الاستعلام\nname = "أحمد\' OR \'1\'=\'1"\nbad = "SELECT * FROM users WHERE name = \'" + name + "\'"\nprint(bad)\nprint("النتيجة: بيرجّع كل المستخدمين")\n\n# الطريقة الصح: القيمة تفضل بيانات، والاستعلام ثابت\nprint("SELECT * FROM users WHERE name = ?  <- القيمة تتمرر لوحدها")',
         note: 'الاستعلام المُعامَل (parameterized query) بيخلي أي نص يبعته المستخدم يفضل «قيمة» ومستحيل يتحوّل لـ «كود».'
       },
-      quiz: [
+      exercises: [{"id": "sec-01-ex1", "prompt": "مهمة تنفيذ: عندك سجل خطوات هجوم في قائمة. اطبع عدد الخطوات، وتحته اسم أول خطوة.", "starter": "steps = [\"استطلاع\", \"محاولة دخول\", \"تنفيذ\"]\n# اطبع العدد وأول خطوة\n", "expected": "3\nاستطلاع", "hint": "عدد العناصر بـ len، وأول عنصر برقم 0.", "solution": "steps = [\"استطلاع\", \"محاولة دخول\", \"تنفيذ\"]\nprint(len(steps))\nprint(steps[0])"}],
+  quiz: [
         {
           q: 'إيه أول خطوة بيعملها المهاجم عادةً؟',
           options: ['يكسر كلمة السر', 'يجمع معلومات عن الهدف', 'يرفع فيروس', 'يبعت إيميل تصيّد'],
@@ -166,6 +167,7 @@ window.PYSEC_SECURITY = {
     code: 'import re\n\ndef clean_name(raw: str) -> str:\n    raw = raw.strip()\n    if not re.fullmatch(r"[\\u0600-\\u06FFa-zA-Z ]{2,30}", raw):\n        raise ValueError("اسم غير صالح")\n    return raw\n\nprint(clean_name("  منى  "))\ntry:\n    clean_name("<script>x</script>")\nexcept ValueError as e:\n    print("مرفوض:", e)',
     note: 'التحقق بيرفض الشكل الغريب قبل ما يوصل لأي مكان تاني.'
   },
+  exercises: [{"id": "sec-02-ex1", "prompt": "مهمة تنفيذ: اعمل دالة <code>clean(text)</code> بترفض أي مدخل فيه قوس زاوية (ترجّع <code>مرفوض</code>) وتقبل غيره (ترجّع <code>مقبول</code>)، واطبع نتيجة الفحص على <code>&lt;script&gt;</code>.", "starter": "def clean(text):\n    # نفّذ الفحص\n    pass\n\nprint(clean(\"<script>\"))\n", "expected": "مرفوض", "hint": "اختبر إن النص فيه قوس زاوية وارجع «مرفوض».", "solution": "def clean(text):\n    if \"<\" in text or \">\" in text:\n        return \"مرفوض\"\n    return \"مقبول\"\n\nprint(clean(\"<script>\"))"}],
   quiz: [
     {
       q: 'إيه أقوى طريقة تمنع SQL Injection؟',
@@ -224,6 +226,7 @@ window.PYSEC_SECURITY = {
     code: 'import hashlib, hmac\n\nstored = hashlib.sha256(b"secret123").hexdigest()\ngiven = hashlib.sha256(b"secret123").hexdigest()\n\nprint(hmac.compare_digest(stored, given))\nprint(hmac.compare_digest(stored, hashlib.sha256(b"wrong").hexdigest()))',
     note: '<code>compare_digest</code> بتقارن في وقت ثابت عشان ما تسرّبش معلومات من فرق التوقيت. (وفي الحقيقي استخدم bcrypt/argon2 مش SHA-256 لوحده.)'
   },
+  exercises: [{"id": "sec-03-ex1", "prompt": "مهمة تنفيذ: خزّن كلمة السر كـ هاش SHA-256 بـ hashlib، واطبع طول الهاش (عدد الحروف).", "starter": "import hashlib\n\npw = \"123456\"\n# احسب الهاش واطبع طوله\n", "expected": "64", "hint": "استخدم sha256 على النص المشفّر بايتات، وخد hexdigest، وبعدين len.", "solution": "import hashlib\n\npw = \"123456\"\nh = hashlib.sha256(pw.encode()).hexdigest()\nprint(len(h))"}],
   quiz: [
     {
       q: 'إزاي تخزّن كلمات مرور المستخدمين؟',
@@ -296,6 +299,7 @@ window.PYSEC_SECURITY = {
     code: 'import json, datetime\n\nevent = {\n    "ts": datetime.datetime(2026, 12, 14, 3, 12, 5).isoformat(),\n    "event": "login_failed",\n    "user": "admin",\n    "ip": "45.33.12.9",\n    "result": "denied",\n}\nprint(json.dumps(event, ensure_ascii=False))',
     note: 'من غير كلمة السر ولا التوكن. والمعلومة كافية إنك تفلتر وتنبّه عليها.'
   },
+  exercises: [{"id": "sec-04-ex1", "prompt": "مهمة تنفيذ: اعمل دالة <code>can_delete(role)</code> بترجّع True للمدير بس، واطبع نتيجتها لدور <code>معلمة</code>.", "starter": "def can_delete(role):\n    # المدير بس\n    pass\n\nprint(can_delete(\"معلمة\"))\n", "expected": "False", "hint": "أقل صلاحية: الافتراضي رفض، والمدير هو الاستثناء الوحيد.", "solution": "def can_delete(role):\n    return role == \"مدير\"\n\nprint(can_delete(\"معلمة\"))"}],
   quiz: [
     {
       q: 'إيه فايدة «أقل صلاحية»؟',

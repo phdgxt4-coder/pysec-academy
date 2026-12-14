@@ -351,6 +351,27 @@
         (l.example.note ? '<p class="dim small" style="margin-top:10px">' + esc(l.example.note) + '</p>' : '') + '</div>';
     }
 
+    if (l.exercises && l.exercises.length) {
+      html += '<div class="section-title"><h2>التمارين</h2><span>تصحيح تلقائي</span></div>';
+      l.exercises.forEach(function (ex, i) {
+        var solved = !!progress.ex[ex.id];
+        html += '<div class="exercise' + (solved ? ' solved' : '') + '" data-ex="' + esc(ex.id) + '">' +
+          '<div class="ex-head"><span class="ex-badge">' + (solved ? '✓' : (i + 1)) + '</span>' +
+          '<p>' + ex.prompt + '</p></div>' +
+          '<div class="expect"><span>المخرجات المطلوبة:</span><code>' + esc(ex.expected) + '</code></div>' +
+          '<div class="editor-wrap"><textarea spellcheck="false" autocapitalize="off" autocorrect="off" aria-label="محرر الكود"></textarea></div>' +
+          '<div class="ex-actions">' +
+          '<button class="btn primary sm" data-act="check">تحقّق</button>' +
+          '<button class="btn sm" data-act="run">▶ تشغيل</button>' +
+          '<button class="btn ghost sm" data-act="hint">تلميح</button>' +
+          '<button class="btn ghost sm" data-act="reset">استعادة</button>' +
+          '</div>' +
+          '<div class="hint" hidden></div>' +
+          '<div class="out" hidden></div>' +
+          '</div>';
+      });
+    }
+
     if (l.quiz && l.quiz.length) {
       html += '<div class="section-title"><h2>اختبر فهمك</h2><span>' + l.quiz.length + ' سؤال</span></div>';
       l.quiz.forEach(function (q, i) { html += quizHtml(q, i); });
@@ -366,8 +387,7 @@
 
     setView(html);
     setTab('security');
-    bindExample();
-    bindQuiz(l);
+    bindLesson(l);
     if (window.Terms) window.Terms.link($('#view'));
   }
 
@@ -692,7 +712,7 @@
     $$('.exercise').forEach(function (card) {
       var exId = card.getAttribute('data-ex');
       var ex = null;
-      lesson.exercises.forEach(function (e) { if (e.id === exId) ex = e; });
+      (lesson.exercises || []).forEach(function (e) { if (e.id === exId) ex = e; });
       if (!ex) return;
 
       var ta = card.querySelector('textarea');
