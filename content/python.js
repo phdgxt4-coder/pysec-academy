@@ -75,7 +75,8 @@ window.PYSEC_PYTHON = {
       expected: '30',
       hint: 'النص مش رقم، فلو ضربته في 2 هيطلعلك <code>"1515"</code>. لازم <code>int(text)</code> الأول.',
       solution: 'text = "15"\nprint(int(text) * 2)'
-    }
+    },
+    {"id": "py-01-ex4", "prompt": "مهمة تنفيذ: اعمل متغير <code>price</code> قيمته 250 و<code>qty</code> قيمته 3، واطبع الإجمالي بالشكل: <code>الإجمالي: 750</code>", "starter": "price = 250\nqty = 3\n# اطبع الإجمالي\n", "expected": "الإجمالي: 750", "hint": "استخدم f-string: <code>print(f\"الإجمالي: {price * qty}\")</code>.", "solution": "price = 250\nqty = 3\nprint(f\"الإجمالي: {price * qty}\")"}
   ],
   quiz: [
     {
@@ -155,7 +156,8 @@ window.PYSEC_PYTHON = {
       expected: '45',
       hint: 'تقدر تقارن بـ <code>if a >= b and a >= c</code>، أو تستخدم <code>max(a, b, c)</code>.',
       solution: 'a = 12\nb = 45\nc = 30\nif a >= b and a >= c:\n    print(a)\nelif b >= c:\n    print(b)\nelse:\n    print(c)'
-    }
+    },
+    {"id": "py-02-ex4", "prompt": "مهمة تنفيذ: متغير <code>score</code> قيمته 68. اطبع <code>ناجح</code> لو 50 أو أكتر، و<code>راسب</code> غير كده.", "starter": "score = 68\n# شرط واحد\n", "expected": "ناجح", "hint": "<code>if score >= 50:</code> ثم اطبع، ومعاها <code>else</code>.", "solution": "score = 68\nif score >= 50:\n    print(\"ناجح\")\nelse:\n    print(\"راسب\")"}
   ],
   quiz: [
     {
@@ -236,7 +238,8 @@ window.PYSEC_PYTHON = {
       expected: '3 * 1 = 3\n3 * 2 = 6\n3 * 3 = 9\n3 * 4 = 12\n3 * 5 = 15',
       hint: '<code>print(f"3 * {i} = {3 * i}")</code>',
       solution: 'for i in range(1, 6):\n    print(f"3 * {i} = {3 * i}")'
-    }
+    },
+    {"id": "py-03-ex4", "prompt": "مهمة تنفيذ: اطبع مجموع الأرقام من 1 لـ 5 بحلقة (بدون دالة sum).", "starter": "total = 0\nfor i in range(1, 6):\n    # اجمع\n    pass\nprint(total)\n", "expected": "15", "hint": "جوه الحلقة: <code>total = total + i</code>.", "solution": "total = 0\nfor i in range(1, 6):\n    total = total + i\nprint(total)"}
   ],
   quiz: [
     {
@@ -311,7 +314,8 @@ window.PYSEC_PYTHON = {
       expected: '20.0',
       hint: 'المتوسط = <code>sum(numbers) / len(numbers)</code>. القسمة في بايثون بترجّع float فالناتج 20.0.',
       solution: 'def average(numbers):\n    return sum(numbers) / len(numbers)\n\nprint(average([10, 20, 30]))'
-    }
+    },
+    {"id": "py-04-ex4", "prompt": "مهمة تنفيذ: اكتب دالة <code>area(w, h)</code> بترجّع المساحة، واطبع مساحة 4×5.", "starter": "def area(w, h):\n    # ارجع المساحة\n    pass\n\nprint(area(4, 5))\n", "expected": "20", "hint": "جوه الدالة: <code>return w * h</code>.", "solution": "def area(w, h):\n    return w * h\n\nprint(area(4, 5))"}
   ],
   quiz: [
     {
@@ -386,7 +390,8 @@ window.PYSEC_PYTHON = {
       expected: 'منى 21',
       hint: '<code>print(f"{student[\'name\']} {student[\'age\']}")</code> — أو خزّن القيمتين في متغيرين الأول.',
       solution: 'student = {"name": "منى", "age": 21}\nprint(f"{student[\'name\']} {student[\'age\']}")'
-    }
+    },
+    {"id": "py-05-ex4", "prompt": "مهمة تنفيذ: قائمة <code>scores = [70, 90, 55]</code>. اطبع أعلى درجة وأقل درجة في سطرين.", "starter": "scores = [70, 90, 55]\n# اطبع الأعلى والأقل\n", "expected": "90\n55", "hint": "استخدم <code>max(scores)</code> و<code>min(scores)</code>.", "solution": "scores = [70, 90, 55]\nprint(max(scores))\nprint(min(scores))"}
   ],
   quiz: [
     {
@@ -465,7 +470,8 @@ window.PYSEC_PYTHON = {
       expected: 'عمر غير صحيح',
       hint: 'جوه الدالة: <code>if age < 0: raise ValueError("...")</code>',
       solution: 'def check_age(age):\n    if age < 0:\n        raise ValueError("العمر سالب")\n    return age\n\ntry:\n    check_age(-5)\nexcept ValueError:\n    print("عمر غير صحيح")'
-    }
+    },
+    {"id": "py-06-ex4", "prompt": "مهمة تنفيذ: حوّل النص <code>\"abc\"</code> لرقم بـ <code>int()</code> جوه try/except ValueError، واطبع <code>قيمة غير صالحة</code> لو حصل خطأ.", "starter": "try:\n    print(int(\"abc\"))\nexcept ValueError:\n    # اطبع الرسالة\n    pass\n", "expected": "قيمة غير صالحة", "hint": "جوه except اطبع الرسالة بالظبط.", "solution": "try:\n    print(int(\"abc\"))\nexcept ValueError:\n    print(\"قيمة غير صالحة\")"}
   ],
   quiz: [
     {
@@ -546,7 +552,8 @@ window.PYSEC_PYTHON = {
       expected: '60',
       hint: 'كل سطر بييجي كنص، فحوّله بـ <code>int(line.strip())</code> قبل ما تجمعه.',
       solution: 'with open("nums.txt", "w", encoding="utf-8") as f:\n    f.write("10\\n20\\n30\\n")\n\ntotal = 0\nwith open("nums.txt", encoding="utf-8") as f:\n    for line in f:\n        total += int(line.strip())\nprint(total)'
-    }
+    },
+    {"id": "py-07-ex4", "prompt": "مهمة تنفيذ: اكتب ملف <code>note.txt</code> فيه سطرين، واقراه واطبع السطر الأول بس.", "starter": "with open(\"note.txt\", \"w\", encoding=\"utf-8\") as f:\n    f.write(\"سطر أول\\n\")\n    f.write(\"سطر تاني\\n\")\n\nwith open(\"note.txt\", encoding=\"utf-8\") as f:\n    # اطبع السطر الأول\n    pass\n", "expected": "سطر أول", "hint": "استخدم <code>f.readline().strip()</code>.", "solution": "with open(\"note.txt\", \"w\", encoding=\"utf-8\") as f:\n    f.write(\"سطر أول\\n\")\n    f.write(\"سطر تاني\\n\")\n\nwith open(\"note.txt\", encoding=\"utf-8\") as f:\n    print(f.readline().strip())"}
   ],
   quiz: [
     {
@@ -627,7 +634,8 @@ window.PYSEC_PYTHON = {
       expected: 'منى 21',
       hint: 'الدالة لازم ترجّع نص: <code>return f"{self.name} {self.age}"</code>.',
       solution: 'class Student:\n    def __init__(self, name, age):\n        self.name = name\n        self.age = age\n\n    def __str__(self):\n        return f"{self.name} {self.age}"\n\nprint(Student("منى", 21))'
-    }
+    },
+    {"id": "py-08-ex4", "prompt": "مهمة تنفيذ: اعمل كلاس <code>Book</code> فيه عنوان وصفحات، ودالة بترجّع <code>العنوان (الصفحات صفحة)</code>، واطبع كتاب عنوانه <code>بايثون</code> و300 صفحة.", "starter": "class Book:\n    def __init__(self, title, pages):\n        # خزّن القيم\n        pass\n\n    def info(self):\n        # ارجع النص\n        pass\n\nprint(Book(\"بايثون\", 300).info())\n", "expected": "بايثون (300 صفحة)", "hint": "خزّن <code>self.title</code> و<code>self.pages</code>، وارجع f-string بالشكل المطلوب.", "solution": "class Book:\n    def __init__(self, title, pages):\n        self.title = title\n        self.pages = pages\n\n    def info(self):\n        return f\"{self.title} ({self.pages} صفحة)\"\n\nprint(Book(\"بايثون\", 300).info())"}
   ],
   quiz: [
     {
