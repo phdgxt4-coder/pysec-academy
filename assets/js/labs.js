@@ -272,3 +272,106 @@
     return function () { };
   };
 })();
+
+/* ---------- المعمل الثالث: تخزين كلمات المرور (هاش + salt) ---------- */
+(function () {
+  'use strict';
+
+  var PY = [
+    'import hashlib, json',
+    'pw = "__PW__"',
+    'salt = "__SALT__"',
+    'raw = hashlib.sha256(pw.encode()).hexdigest()',
+    'salted = hashlib.sha256((salt + pw).encode()).hexdigest()',
+    'common = ["123456", "password", "admin", "qwerty", "111111"]',
+    'table = {hashlib.sha256(p.encode()).hexdigest(): p for p in common}',
+    'print(json.dumps({"raw": raw, "salted": salted, "hit": table.get(raw), "hitSalted": table.get(salted)}))'
+  ];
+
+  function buildPy(pw, salt) {
+    return PY.join('\n')
+      .split('__PW__').join(String(pw).replace(/\\/g, '\\\\').replace(/"/g, '\\"'))
+      .split('__SALT__').join(String(salt).replace(/\\/g, '\\\\').replace(/"/g, '\\"'));
+  }
+
+  window.PySecLabs.mountHash = function (root, onPass) {
+    if (!root) return function () { };
+    root.innerHTML =
+      '<div class="card">' +
+      '<div class="prose"><h3>١. من غير salt</h3>' +
+      '<p>اكتب كلمة سر شائعة (زي <code>123456</code>) واضغط «هات الهاش». هتشوف الهاش، وهتشوف الجدول الجاهز بيكسره في لحظة.</p></div>' +
+      '<div class="logq"><label for="hpw">كلمة السر</label><input id="hpw" class="loginput" dir="ltr" value="123456" autocomplete="off"></div>' +
+      '<div class="ex-actions"><button class="btn primary sm" id="hashRaw">هات الهاش</button></div>' +
+      '<div class="out" id="hashRawOut" hidden></div>' +
+      '</div>' +
+      '<div class="card"><div class="prose"><h3>٢. مع salt</h3>' +
+      '<p>نفس كلمة السر، بس بنضيف قيمة عشوائية لكل مستخدم قبل الهاش. الجدول الجاهز بيبقى بلا قيمة، ونفس كلمة السر بتطلع هاش مختلف كل مرة.</p></div>' +
+      '<div class="logq"><label for="hsalt">الـ salt (غيّره وجرّب)</label><input id="hsalt" class="loginput" dir="ltr" value="a7f3c1" autocomplete="off"></div>' +
+      '<div class="ex-actions"><button class="btn primary sm" id="hashSalted">هات الهاش مع salt</button></div>' +
+      '<div class="out" id="hashSaltOut" hidden></div>' +
+      '<div class="out" id="hashSecond" hidden></div>' +
+      '</div>';
+
+    var rawOut = root.querySelector('#hashRawOut');
+    var saltOut = root.querySelector('#hashSaltOut');
+    var secondOut = root.querySelector('#hashSecond');
+    var cracked = false;
+    var saltedSafe = false;
+
+    function show(el, kind, label, text) {
+      el.hidden = false; el.className = 'out ' + kind; el.textContent = '';
+      var l = document.createElement('span'); l.className = 'lbl'; l.textContent = label; el.appendChild(l);
+      var d = document.createElement('div'); d.textContent = text; el.appendChild(d);
+    }
+    function maybePass() { if (cracked && saltedSafe) onPass(); }
+
+    root.querySelector('#hashRaw').addEventListener('click', function () {
+      var btn = this;
+      btn.disabled = true; btn.textContent = '...';
+      var pw = root.querySelector('#hpw').value;
+      window.PyRunner.run(buildPy(pw, '')).then(function (res) {
+        btn.disabled = false; btn.textContent = 'هات الهاش';
+        if (!res.ok) { show(rawOut, 'err', 'خطأ', String(res.err || '').split('\n').pop()); return; }
+        var d = JSON.parse(res.out.trim());
+        if (d.hit) {
+          cracked = true;
+          show(rawOut, 'err', 'اتكسرت فورًا', 'الهاش: ' + d.raw + '\n\nالجدول الجاهز لقى إن ده هاش كلمة السر: ' + d.hit + '\nيعني أي حد عنده جدول زي ده بيدخل الحساب في لحظة.');
+        } else {
+          show(rawOut, '', 'الهاش', 'الهاش: ' + d.raw + '\n\nمش موجود في الجدول ده، بس جرّب كلمة سر شائعة زي 123456 أو password.');
+        }
+        maybePass();
+      });
+    });
+
+    root.querySelector('#hashSalted').addEventListener('click', function () {
+      var btn = this;
+      btn.disabled = true; btn.textContent = '...';
+      var pw = root.querySelector('#hpw').value;
+      var salt = root.querySelector('#hsalt').value;
+      if (!salt.trim()) {
+        btn.disabled = false; btn.textContent = 'هات الهاش مع salt';
+        show(saltOut, 'err', 'ناقص', 'اكتب salt الأول.');
+        return;
+      }
+      window.PyRunner.run(buildPy(pw, salt)).then(function (res) {
+        btn.disabled = false; btn.textContent = 'هات الهاش مع salt';
+        if (!res.ok) { show(saltOut, 'err', 'خطأ', String(res.err || '').split('\n').pop()); return; }
+        var d = JSON.parse(res.out.trim());
+        saltedSafe = !d.hitSalted;
+        show(saltOut, saltedSafe ? 'ok' : 'err', saltedSafe ? 'الجدول الجاهز فشل' : 'لسه مكشوف',
+          'الهاش: ' + d.salted + '\n\n' + (saltedSafe
+            ? 'نفس كلمة السر (' + pw + ') طلعت هاش مختلف تمامًا، والجدول الجاهز مش عارف يوصلها.'
+            : 'الـ salt مش بيغير النتيجة كفاية، جرّب salt أطول.'));
+        window.PyRunner.run(buildPy(pw, salt + 'x')).then(function (r2) {
+          if (!r2.ok) return;
+          var d2 = JSON.parse(r2.out.trim());
+          show(secondOut, '', 'إثبات: نفس كلمة السر بـ salt تاني',
+            'الهاش التاني: ' + d2.salted + '\n\nمختلف عن الأول؟ ' + (d2.salted !== d.salted ? 'أيوه ✓' : 'لأ'));
+        });
+        maybePass();
+      });
+    });
+
+    return function () { };
+  };
+})();
