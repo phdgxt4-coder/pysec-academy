@@ -52,13 +52,13 @@ const puppeteer = require('puppeteer-core');
   });
   out.numberOk = await p.evaluate(async () => {
     const h = document.querySelector('#simMobile');
-    h.querySelector('[data-camp="number"]').value = '01013285470';
+    h.querySelector('[data-camp="number"]').value = '01500000000';
     h.querySelector('[data-camp="base"]').click();
     await new Promise(r => setTimeout(r, 6000));
     const dash = h.querySelector('[data-camp="dash"]').textContent;
     const logEl = h.querySelector('[data-camp="dash"] .sim-log');
     const log = logEl ? logEl.textContent : '';
-    return { inDash: dash.indexOf('01013285470') > -1, inLog: log.indexOf('01013285470') > -1, note: dash.indexOf('مفيش أي مكالمة أو رسالة حقيقية') > -1, logSample: log.slice(0, 70) };
+    return { inDash: dash.indexOf('01500000000') > -1, inLog: log.indexOf('01500000000') > -1, note: dash.indexOf('مفيش أي مكالمة أو رسالة حقيقية') > -1, logSample: log.slice(0, 70) };
   });
   out.numberBad = await p.evaluate(async () => {
     const h = document.querySelector('#simMobile');

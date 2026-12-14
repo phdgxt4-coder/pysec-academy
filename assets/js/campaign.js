@@ -193,7 +193,7 @@
           Object.keys(REPUTATION).map(function (k) { return '<span class="chip sm">' + k + ' · ' + REPUTATION[k] + '</span>'; }).join('') +
           '</div><small>بوابة رسائل + بوابة مكالمات · مفيش أي إرسال حقيقي</small>' +
           '<label class="sim-field sim-num-field">الرقم الهدف (وهمي)' +
-          '<input data-camp="number" dir="ltr" inputmode="numeric" autocomplete="off" value="' + esc(s.number || '01013285470') + '" placeholder="01000000000"></label>' +
+          '<input data-camp="number" dir="ltr" inputmode="numeric" autocomplete="off" value="' + esc(s.number || '') + '" placeholder="01xxxxxxxxx"></label>' +
           '<p class="sim-num-note">رقم وهمي — مفيش أي مكالمة أو رسالة حقيقية بتتبعت.</p></div>'
         : '<div class="sim-target"><span class="sim-dot"></span><div class="sim-target-body"><b>الهدف الوهمي</b><code dir="ltr">sim-target://local/' + esc(id) + '</code><span class="dim small">مقيّد جوه الصفحة</span></div></div>') +
       '<div class="sim-code-grid">' +
@@ -218,8 +218,9 @@
       if (!box) return { ok: true, value: '' };
       var raw = String(box.value || '').trim();
       var digits = raw.replace(/[\s+\-()]/g, '');
+      if (!digits) return { ok: true, value: '' };
       if (!/^[0-9]{6,15}$/.test(digits)) {
-        return { ok: false, message: 'الرقم لازم يكون أرقام بس (من 6 لـ 15 رقم). مثال: 01013285470' };
+        return { ok: false, message: 'الرقم لازم يكون أرقام بس (من 6 لـ 15 رقم). مثال على الشكل: 01xxxxxxxxx' };
       }
       return { ok: true, value: digits };
     }
