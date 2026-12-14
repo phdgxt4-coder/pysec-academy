@@ -1,2 +1,5 @@
 node_modules/
 .DS_Store
+hello.txt
+lines.txt
+nums.txt
