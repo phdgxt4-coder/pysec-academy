@@ -449,9 +449,7 @@ window.PYSEC_GLOSSARY = [
   { id: 'sql-union', en: 'UNION', ar: 'دمج نتايج', cat: 'security',
     short: 'كلمة في SQL بتدمج نتايج استعلامين، وبيتستغلها المهاجم في حقن SQL يقرأ جداول تانية.',
     example: "SELECT name FROM users UNION SELECT password FROM admins" },
-  { id: 'string', en: 'string', ar: 'نص', cat: 'python', gloss: true,
-    short: 'قيمة نصية بين علامتي تنصيص. حتى لو جواها أرقام، بتتعامل كنص.',
-    example: 'name = "منى"\nprint("5" + "5")  # 55 مش 10' },
+  
   { id: 'number', en: 'number', ar: 'رقم', cat: 'python',
     short: 'قيمة رقمية من غير تنصيص، بتتحسب حساب رياضي.',
     example: 'print(5 + 5)  # 10' },

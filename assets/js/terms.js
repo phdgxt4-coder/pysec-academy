@@ -132,6 +132,8 @@
       '<div class="sheet-head"><div><b class="sheet-en"></b><span class="sheet-ar"></span></div>' +
       '<button class="sheet-x" aria-label="إغلاق">✕</button></div>' +
       '<p class="sheet-short"></p>' +
+      '<p class="sheet-how" hidden></p>' +
+      '<p class="sheet-block" hidden></p>' +
       '<pre class="sheet-ex"></pre>' +
       '<a class="btn ghost sm sheet-more" href="#/terms">كل المصطلحات</a>' +
       '</div>';
@@ -150,6 +152,10 @@
     s.querySelector('.sheet-en').textContent = t.en || t.ar;
     s.querySelector('.sheet-ar').textContent = t.ar;
     s.querySelector('.sheet-short').textContent = t.short;
+    var how = s.querySelector('.sheet-how');
+    if (t.how) { how.hidden = false; how.textContent = 'الفكرة: ' + t.how; } else { how.hidden = true; }
+    var blk = s.querySelector('.sheet-block');
+    if (t.block) { blk.hidden = false; blk.textContent = 'الحماية: ' + t.block; } else { blk.hidden = true; }
     var ex = s.querySelector('.sheet-ex');
     if (t.example) { ex.textContent = t.example; ex.hidden = false; } else { ex.hidden = true; }
     s.hidden = false;

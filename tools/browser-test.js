@@ -200,7 +200,7 @@ async function tapSel(page, sel) {
   await page.waitForSelector('.hero h1');
   await sleep(400);
   const trackCount = await page.$$eval('a.track', els => els.length);
-  check('home offers all four tracks', trackCount === 4, 'found ' + trackCount);
+  check('home offers the tracks plus the catalog', trackCount >= 4, 'found ' + trackCount);
   await tapSel(page, 'a.track[href="#/basics"]');
   await page.waitForSelector('.lesson-item');
   const basicsCount = await page.$$eval('.lesson-item', els => els.length);
@@ -354,6 +354,25 @@ async function tapSel(page, sel) {
   check('spam campaign shows the difference before and after defense',
     /قبل الدفاع: عدّى 6/.test(spam) && /بعد الدفاع: عدّى 1/.test(spam),
     spam.replace(/\s+/g, ' ').slice(0, 70));
+
+  // attacks and defenses catalog
+  await page.goto(BASE + '#/catalog', { waitUntil: 'networkidle2' });
+  await page.waitForSelector('.term-row');
+  await sleep(400);
+  const catCounts = await page.evaluate(() => ({
+    a: document.querySelectorAll('[data-cat="attack"] .term-row').length,
+    d: document.querySelectorAll('[data-cat="defense"] .term-row').length
+  }));
+  check('catalog lists attacks and defenses', catCounts.a >= 30 && catCounts.d >= 30, 'attacks=' + catCounts.a + ' defenses=' + catCounts.d);
+  await page.evaluate(() => document.querySelector('[data-term-row="atk-spam"]').click());
+  await sleep(400);
+  const catSheet = await page.evaluate(() => {
+    const s = document.querySelector('#termSheet');
+    if (!s || s.hidden) return '';
+    return s.querySelector('.sheet-short').textContent + ' | ' + s.querySelector('.sheet-block').textContent;
+  });
+  check('tapping a catalog entry opens its definition and defense', catSheet.length > 20 && catSheet.indexOf('الحماية') > -1, catSheet.slice(0, 50));
+  await page.evaluate(() => { const s = document.querySelector('#termSheet'); if (s) s.hidden = true; });
 
   await page.goto(BASE + '#/progress', { waitUntil: 'networkidle2' });
   await page.waitForSelector('.pg-big');

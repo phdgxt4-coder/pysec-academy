@@ -159,6 +159,11 @@
       '<div><h3>ورشة عملية: مشاريع كاملة</h3><p>' + esc(PRO.desc) + '</p></div></div>' +
       bar(pct(trackSolved(PRO), Math.max(trackTotal(PRO), 1))) +
       '<div class="meta"><span>' + PRO.lessons.length + ' مشروع · ' + trackTotal(PRO) + ' مهمة تنفيذ</span><span>' + pct(trackSolved(PRO), Math.max(trackTotal(PRO), 1)) + '%</span></div></a>';
+    var catAll = window.PYSEC_CATALOG || [];
+    html += '<a class="track" href="#/catalog">' +
+      '<div class="track-top"><span class="track-ico gold"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 6h16"/><path d="M4 12h16"/><path d="M4 18h10"/></svg></span>' +
+      '<div><h3>موسوعة الهجمات والدفاعات</h3><p>كل هجوم باسمه وتعريفه وفكرته وإزاي بيتصد، وكل دفاع بنفس الشكل.</p></div></div>' +
+      '<div class="meta"><span>' + catAll.filter(function (t) { return t.kind === 'attack'; }).length + ' هجوم · ' + catAll.filter(function (t) { return t.kind === 'defense'; }).length + ' دفاع</span><span>مفتوح</span></div></a>';
     html += '</div>';
 
     html += noteBox('<b>الخصوصية:</b> تقدمك محفوظ في متصفحك بس. مفيش حساب، مفيش سيرفر، ومفيش أي بيانات بتطلع من جهازك.');
@@ -462,6 +467,51 @@
     $('#labFixBtn').addEventListener('click', function () {
       var f = $('#labFix'); f.hidden = !f.hidden;
     });
+  }
+
+
+  function renderCatalog() {
+    var cat = window.PYSEC_CATALOG || [];
+    function rank(t) { return (t.id.indexOf('atk-') === 0 || t.id.indexOf('def-') === 0) ? 0 : 1; }
+    var attacks = cat.filter(function (t) { return t.kind === 'attack'; }).sort(function (a, b) { return rank(a) - rank(b); });
+    var defenses = cat.filter(function (t) { return t.kind === 'defense'; }).sort(function (a, b) { return rank(a) - rank(b); });
+    var html = '<a class="back" href="#/security"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 6l6 6-6 6"/></svg> مسار الأمن</a>';
+    html += '<div class="lesson-head"><h1>الهجمات والدفاعات</h1>' +
+      '<p class="muted small" style="margin-top:6px">' + attacks.length + ' هجوم و' + defenses.length + ' دفاع. كل اسم بتدوس عليه بيطلعلك تعريفه وفكرته وإزاي بيتصد.</p></div>';
+    html += '<div class="logq" style="margin-top:12px"><input id="catSearch" class="loginput" placeholder="ابحث باسم الهجوم أو الدفاع…" autocomplete="off"></div>';
+    function row(t) {
+      var hay = (t.en + ' ' + t.ar + ' ' + t.short).toLowerCase();
+      var out = '<button class="term-row" data-term-row="' + t.id + '" data-search="' + esc(hay) + '">' +
+        '<span class="tr-top"><b>' + esc(t.en) + '</b><span class="tr-ar">' + esc(t.ar) + '</span></span>' +
+        '<span class="tr-short">' + esc(t.short) + '</span>';
+      if (t.how) out += '<span class="tr-short" style="opacity:.78">الفكرة: ' + esc(t.how) + '</span>';
+      if (t.block) out += '<span class="tr-short" style="color:var(--accent)">' + esc(t.block) + '</span>';
+      return out + '</button>';
+    }
+    html += '<div class="section-title"><h2>الهجمات</h2><span>' + attacks.length + '</span></div>';
+    html += '<div class="term-list" data-cat="attack">' + attacks.map(row).join('') + '</div>';
+    html += '<div class="section-title"><h2>الدفاعات</h2><span>' + defenses.length + '</span></div>';
+    html += '<div class="term-list" data-cat="defense">' + defenses.map(row).join('') + '</div>';
+    html += noteBox('كل الهجمات هنا بتتشرح وتتدرب على أهداف محاكاة جوه الصفحة بس. مفيش أي هدف حقيقي ولا أي طلب بيطلع من جهازك.', 'gold');
+    setView(html);
+    setTab('security');
+    var input = $('#catSearch');
+    if (input) {
+      input.addEventListener('input', function () {
+        var q = input.value.trim().toLowerCase();
+        $$('.term-row').forEach(function (r) {
+          var hay = r.getAttribute('data-search') || '';
+          r.style.display = (!q || hay.indexOf(q) > -1) ? '' : 'none';
+        });
+        $$('.term-list').forEach(function (list) {
+          var any = Array.prototype.some.call(list.querySelectorAll('.term-row'), function (r) { return r.style.display !== 'none'; });
+          var title = list.previousElementSibling;
+          list.style.display = any ? '' : 'none';
+          if (title && title.classList.contains('section-title')) title.style.display = any ? '' : 'none';
+        });
+      });
+    }
+    if (window.Terms) window.Terms.link($('#view'));
   }
 
   function renderProgress() {
@@ -790,6 +840,7 @@
       return;
     }
     if (parts[0] === 'terms') { renderTerms(); return; }
+    if (parts[0] === 'catalog') { renderCatalog(); return; }
     if (parts[0] === 'lab') { renderLab(parts[1]); return; }
     if (parts[0] === 'progress') { renderProgress(); return; }
     renderNotFound();
