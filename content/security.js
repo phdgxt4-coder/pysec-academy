@@ -349,13 +349,13 @@ window.PYSEC_SECURITY = {
         "type": "predict",
         "title": "اختيار الخوارزمية الصح",
         "lead": "تخزين كلمات المرور محتاج خوارزمية بطيئة مخصصة مع salt لكل مستخدم. الاختيار الصح هو اللي بيبطّأ التخمين.",
-        "code": "choices = [\n    \"SHA-256 سريع بدون salt\",\n    \"Argon2id مع salt لكل مستخدم\",\n    \"تشفير AES بمفتاح في الكود\",\n    \"MD5 مع salt\",\n]\n\nfor i, c in enumerate(choices, 1):\n    print(i, c)",
+        "code": "choices = [\"sha256-fast\", \"argon2id+salt\", \"aes-key-in-code\", \"md5+salt\"]\n\nfor i, c in enumerate(choices, 1):\n    print(i, c)",
         "question": "أي اختيار يصلح لتخزين كلمات المرور؟",
         "options": [
-            "التاني: Argon2id مع salt لكل مستخدم",
-            "الأول: SHA-256 سريع",
-            "التالت: تشفير بمفتاح في الكود",
-            "الرابع: MD5 مع salt"
+            "argon2id+salt — الاختيار التاني",
+            "sha256-fast — الاختيار الأول",
+            "aes-key-in-code — الاختيار التالت",
+            "md5+salt — الاختيار الرابع"
         ],
         "answer": 0,
         "wrongHint": "الهاش السريع والتشفير بمفتاح في الكود والـ MD5 كلهم مش صالحين لكلمات المرور. المطلوب خوارزمية بطيئة مخصصة زي Argon2id مع salt."
