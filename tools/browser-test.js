@@ -1,0 +1,213 @@
+/* اختبار حقيقي في Chrome بعرض 390px: تشغيل الكود، تصحيح التمرين، تنفيذ حقن SQL
+   جوه المعمل، والتأكد إن التقدم بيفضل بعد إعادة التحميل. */
+const puppeteer = require('puppeteer-core');
+const fs = require('fs');
+
+const BASE = 'http://127.0.0.1:8123/';
+const OUT = '/downloads';
+const results = [];
+function check(name, ok, extra) {
+  results.push({ name, ok, extra: extra || '' });
+  console.log((ok ? 'PASS  ' : 'FAIL  ') + name + (extra ? '  — ' + extra : ''));
+}
+const sleep = (ms) => new Promise(r => setTimeout(r, ms));
+
+async function tapSel(page, sel) {
+  await page.evaluate((s) => { const el = document.querySelector(s); if (el) el.scrollIntoView({ block: 'center' }); }, sel);
+  await sleep(280);
+  const box = await page.$eval(sel, (el) => { const r = el.getBoundingClientRect(); return { y: r.y, h: r.height, vh: innerHeight }; });
+  if (box.y < 0 || box.y + box.h > box.vh) throw new Error('element off-screen for tap: ' + sel + ' ' + JSON.stringify(box));
+  await page.tap(sel);
+}
+
+(async () => {
+  const browser = await puppeteer.launch({
+    executablePath: '/usr/bin/google-chrome',
+    headless: 'new',
+    args: ['--no-sandbox', '--disable-dev-shm-usage', '--font-render-hinting=none', '--lang=ar-EG']
+  });
+  const page = await browser.newPage();
+  await page.setViewport({ width: 390, height: 844, deviceScaleFactor: 2, isMobile: true, hasTouch: true });
+  const errors = [];
+  page.on('pageerror', e => errors.push('pageerror: ' + e.message));
+  page.on('console', m => { if (m.type() === 'error') errors.push('console: ' + m.text()); });
+
+  await page.goto(BASE, { waitUntil: 'networkidle2' });
+  await page.waitForSelector('.hero h1');
+  await sleep(900);
+  await page.screenshot({ path: OUT + '/01-home.png' });
+  await page.screenshot({ path: OUT + '/01b-home-full.png', fullPage: true });
+  check('home renders in Arabic RTL', await page.evaluate(() => document.documentElement.dir === 'rtl' && document.querySelector('.hero h1').textContent.length > 5));
+
+  await tapSel(page, 'a.track[href="#/python"]');
+  await page.waitForSelector('.lesson-item');
+  await sleep(500);
+  const lessonCount = await page.$$eval('.lesson-item', els => els.length);
+  check('python track lists 6 lessons', lessonCount === 6, 'found ' + lessonCount);
+  await page.screenshot({ path: OUT + '/02-python-track.png' });
+
+  await tapSel(page, 'a.lesson-item[href="#/python/py-01"]');
+  await page.waitForSelector('.exercise[data-ex="py-01-ex1"]');
+  await sleep(600);
+  await page.screenshot({ path: OUT + '/03-lesson-top.png' });
+
+  const t0 = Date.now();
+  await page.waitForFunction('window.PyRunner && window.PyRunner.isReady()', { timeout: 120000 });
+  check('pyodide engine ready', true, ((Date.now() - t0) / 1000).toFixed(1) + 's');
+
+  await tapSel(page, '#runExample');
+  await page.waitForFunction(() => {
+    const o = document.querySelector('#exampleOut');
+    return o && !o.hidden && o.textContent.indexOf('المساحة') > -1;
+  }, { timeout: 30000 });
+  const exOut = await page.$eval('#exampleOut', e => e.textContent);
+  check('example runs and prints Arabic output', /المساحة = 28/.test(exOut), exOut.replace(/\s+/g, ' ').slice(0, 70));
+  await page.evaluate(() => document.querySelector('#exampleOut').scrollIntoView({ block: 'center' }));
+  await sleep(400);
+  await page.screenshot({ path: OUT + '/04-example-run.png' });
+
+  const setCode = (id, code) => page.evaluate((id, code) => {
+    const card = document.querySelector('.exercise[data-ex="' + id + '"]');
+    const ta = card.querySelector('textarea');
+    ta.value = code;
+    ta.dispatchEvent(new Event('input', { bubbles: true }));
+  }, id, code);
+
+  // wrong answer -> mismatch + automatic hint (real tap on the button)
+  await setCode('py-01-ex1', 'print(7 - 5)\n');
+  await tapSel(page, '.exercise[data-ex="py-01-ex1"] [data-act="check"]');
+  await page.waitForFunction(() => {
+    const c = document.querySelector('.exercise[data-ex="py-01-ex1"]');
+    const o = c.querySelector('.out');
+    const h = c.querySelector('.hint');
+    return !o.hidden && o.textContent.indexOf('مش مطابقة') > -1 && !h.hidden;
+  }, { timeout: 30000 });
+  check('wrong answer shows mismatch + auto hint', true);
+  await page.evaluate(() => document.querySelector('.exercise[data-ex="py-01-ex1"]').scrollIntoView({ block: 'center' }));
+  await sleep(400);
+  await page.screenshot({ path: OUT + '/05-wrong-answer.png' });
+
+  // right answer -> solved
+  await setCode('py-01-ex1', 'print(7 + 5)\n');
+  await tapSel(page, '.exercise[data-ex="py-01-ex1"] [data-act="check"]');
+  await page.waitForFunction(() => document.querySelector('.exercise[data-ex="py-01-ex1"]').classList.contains('solved'), { timeout: 30000 });
+  check('correct answer marks exercise solved', true);
+  await page.evaluate(() => document.querySelector('.exercise[data-ex="py-01-ex1"]').scrollIntoView({ block: 'center' }));
+  await sleep(300);
+  await page.screenshot({ path: OUT + '/06-exercise-solved.png' });
+
+  // syntax error
+  await setCode('py-01-ex2', 'print("اسمي\n');
+  await page.evaluate(() => document.querySelector('.exercise[data-ex="py-01-ex2"] [data-act="check"]').click());
+  await page.waitForFunction(() => {
+    const o = document.querySelector('.exercise[data-ex="py-01-ex2"] .out');
+    return !o.hidden && /SyntaxError|خطأ/.test(o.textContent);
+  }, { timeout: 30000 });
+  check('syntax error shown, page stays alive', true);
+
+  // infinite loop guard
+  await setCode('py-01-ex3', 'while True:\n    pass\n');
+  const tLoop = Date.now();
+  await page.evaluate(() => document.querySelector('.exercise[data-ex="py-01-ex3"] [data-act="check"]').click());
+  await page.waitForFunction(() => {
+    const o = document.querySelector('.exercise[data-ex="py-01-ex3"] .out');
+    return !o.hidden && o.textContent.indexOf('انتهت المهلة') > -1;
+  }, { timeout: 40000 });
+  check('infinite loop killed by timeout', true, ((Date.now() - tLoop) / 1000).toFixed(1) + 's');
+  // and the engine recovers afterwards
+  await setCode('py-01-ex3', 'text = "15"\nprint(int(text) * 2)\n');
+  await page.evaluate(() => document.querySelector('.exercise[data-ex="py-01-ex3"] [data-act="check"]').click());
+  await page.waitForFunction(() => document.querySelector('.exercise[data-ex="py-01-ex3"]').classList.contains('solved'), { timeout: 60000 });
+  check('engine recovers after a killed worker', true);
+
+  // security track
+  await page.goto(BASE + '#/security', { waitUntil: 'networkidle2' });
+  await page.waitForSelector('.lesson-item');
+  await sleep(500);
+  await page.screenshot({ path: OUT + '/07-security.png' });
+
+  await page.goto(BASE + '#/security/sec-01', { waitUntil: 'networkidle2' });
+  await page.waitForSelector('.quiz');
+  await sleep(500);
+  await page.screenshot({ path: OUT + '/08-security-lesson.png' });
+  await tapSel(page, '.quiz[data-quiz="0"] .opt[data-opt="1"]');
+  const quizOk = await page.evaluate(() => {
+    const b = document.querySelector('.quiz[data-quiz="0"]');
+    return !!b.querySelector('.opt.right') && !b.querySelector('.quiz-exp').hidden;
+  });
+  check('quiz gives instant feedback', quizOk);
+  await page.evaluate(() => document.querySelector('.quiz').scrollIntoView({ block: 'center' }));
+  await sleep(300);
+  await page.screenshot({ path: OUT + '/09-quiz.png' });
+
+  // lab
+  await page.goto(BASE + '#/lab/lab-sqli', { waitUntil: 'networkidle2' });
+  await page.waitForSelector('#labFrame');
+  await sleep(1500);
+  await page.evaluate(() => document.querySelector('.lab-stage').scrollIntoView({ block: 'center' }));
+  await sleep(400);
+  await page.screenshot({ path: OUT + '/10-lab-before.png' });
+
+  const fr = page.frames().find(f => f.url() === 'about:srcdoc');
+  if (!fr) { check('lab iframe found', false); }
+  else {
+    await fr.waitForSelector('#u');
+    await fr.type('#u', 'mona');
+    await fr.type('#p', 'wrongpass');
+    await fr.click('#go');
+    await sleep(400);
+    const bad = await fr.$eval('#msg', e => e.textContent);
+    check('lab rejects a wrong password', /غير صحيحة/.test(bad), bad);
+    const q1 = await fr.$eval('#q', e => e.textContent);
+    check('lab shows the concatenated SQL', /SELECT \* FROM users WHERE username = 'mona'/.test(q1), q1.slice(0, 60));
+
+    await fr.evaluate(() => { document.querySelector('#u').value = ''; document.querySelector('#p').value = ''; });
+    await fr.type('#u', "admin' --");
+    await fr.type('#p', 'anything');
+    await fr.click('#go');
+    await sleep(800);
+    const panel = await fr.$eval('#panel', e => e.style.display);
+    check('SQL injection logs in as admin', panel === 'block', 'panel=' + panel);
+    const q2 = await fr.$eval('#q', e => e.textContent);
+    check('injected query visible in server log', q2.indexOf("admin' --") > -1, q2.slice(0, 80));
+    await page.waitForFunction(() => {
+      const c = document.querySelector('#labChip');
+      return c && c.textContent.indexOf('مُجتاز') > -1;
+    }, { timeout: 10000 }).then(() => check('lab pass recorded in the page', true))
+      .catch(() => check('lab pass recorded in the page', false));
+    await sleep(500);
+    await page.evaluate(() => document.querySelector('.lab-stage').scrollIntoView({ block: 'center' }));
+    await sleep(400);
+    await page.screenshot({ path: OUT + '/11-lab-after.png' });
+  }
+
+  await page.goto(BASE + '#/progress', { waitUntil: 'networkidle2' });
+  await page.waitForSelector('.pg-big');
+  await sleep(600);
+  const pg = await page.$eval('.pg-big', e => e.textContent.trim());
+  check('progress page shows non-zero total', !/^0%/.test(pg), pg);
+  await page.screenshot({ path: OUT + '/12-progress.png' });
+  await page.screenshot({ path: OUT + '/12b-progress-full.png', fullPage: true });
+
+  const stored = await page.evaluate(() => localStorage.getItem('pysec.progress.v1'));
+  await page.reload({ waitUntil: 'networkidle2' });
+  await page.waitForSelector('#ringTxt');
+  const ringAfter = await page.$eval('#ringTxt', e => e.textContent);
+  check('progress survives reload', ringAfter !== '0%', 'ring=' + ringAfter + ' stored=' + String(stored).slice(0, 70));
+
+  await page.setViewport({ width: 360, height: 780, deviceScaleFactor: 2, isMobile: true, hasTouch: true });
+  await page.goto(BASE + '#/python/py-03', { waitUntil: 'networkidle2' });
+  await page.waitForSelector('.exercise');
+  const overflow = await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth);
+  check('no horizontal overflow at 360px', overflow <= 0, 'overflow=' + overflow + 'px');
+  await page.screenshot({ path: OUT + '/13-narrow-360.png' });
+
+  check('no page errors', errors.length === 0, errors.slice(0, 4).join(' | '));
+
+  const failed = results.filter(r => !r.ok);
+  console.log('\n' + (results.length - failed.length) + '/' + results.length + ' checks passed');
+  if (failed.length) console.log('failed: ' + failed.map(f => f.name).join(', '));
+  fs.writeFileSync('/tmp/browser-test-results.json', JSON.stringify(results, null, 2));
+  await browser.close();
+  process.exit(failed.length ? 1 : 0);
+})().catch(e => { console.error('TEST CRASH', e); process.exit(2); });
