@@ -52,8 +52,8 @@ window.PYSEC_SECURITY = {
       items: [
         { title: 'تجاوز تسجيل الدخول بـ SQL Injection', state: 'ready', route: '#/lab/lab-sqli' },
         { title: 'تحليل ملف لوج مشبوه', state: 'ready', route: '#/lab/lab-log' },
-        { title: 'تحصين إعدادات سيرفر', state: 'ready', route: '#/lab/lab-server' },
-        { title: 'تخزين كلمات المرور صح', state: 'ready', route: '#/lab/lab-hash' }
+        { title: 'تخزين كلمات المرور صح', state: 'ready', route: '#/lab/lab-hash' },
+        { title: 'تحصين إعدادات سيرفر', state: 'ready', route: '#/lab/lab-server' }
       ]
     }
   ],
