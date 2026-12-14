@@ -1001,9 +1001,9 @@ window.PYSEC_SECURITY = {
         "code": "from urllib.parse import urlparse\n\nu = \"https://login.example.verify-login.example/session\"\nprint(urlparse(u).hostname)",
         "question": "إيه اللي هيطبعه السطر؟",
         "options": [
-            "الـ hostname كله: login.example.verify-login.example",
-            "login.example بس",
-            "verify-login.example بس",
+            "اسم المضيف كامل: كل الأجزاء اللي قبل المسار",
+            "أول جزء بس: login",
+            "الجزء الأخير بس: example",
             "خطأ لأن النطاق مش صالح"
         ],
         "answer": 0,
