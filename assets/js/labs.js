@@ -40,8 +40,8 @@
       '<header><div class="lg">ن</div><div><b>بوابة المعلمين</b><small>مدرسة النور الإعدادية</small></div></header>',
       '<main>',
       '<form id="f" autocomplete="off">',
-      '<label for="u">اسم المستخدم</label><input id="u" name="u" placeholder="username">',
-      '<label for="p">كلمة المرور</label><input id="p" name="p" type="password" placeholder="password">',
+      '<label for="u">اسم المستخدم</label><input id="u" name="u" dir="ltr" placeholder="username">',
+      '<label for="p">كلمة المرور</label><input id="p" name="p" type="password" dir="ltr" placeholder="password">',
       '<button type="button" id="go">دخول</button>',
       '</form>',
       '<div class="msg" id="msg"></div>',
@@ -97,9 +97,13 @@
       '}else{',
       'msg.className="msg bad";msg.textContent="بيانات غير صحيحة";panel.style.display="none";',
       '}',
+      'reportHeight();',
       '}',
       'f.addEventListener("submit",function(e){e.preventDefault();doLogin();});',
       'document.getElementById("go").addEventListener("click",doLogin);',
+      'function reportHeight(){try{parent.postMessage({__pysecLab:"sqli",h:document.documentElement.scrollHeight},"*");}catch(e){}}',
+      'window.addEventListener("load",reportHeight);',
+      'setTimeout(reportHeight,60);',
       '["u","p"].forEach(function(id){document.getElementById(id).addEventListener("keydown",function(e){if(e.key==="Enter"){e.preventDefault();doLogin();}});});',
       '<\/script></body></html>'
     ].join('\n');
@@ -117,6 +121,11 @@
         if (e.source !== iframeEl.contentWindow) return;
         var d = e.data || {};
         if (!d || d.__pysecLab !== key) return;
+        if (d.h) {
+          var h = Math.max(380, Math.min(1000, Math.round(d.h) + 2));
+          iframeEl.style.height = h + 'px';
+          return;
+        }
         if (d.pass) onPass(d);
       }
       window.addEventListener('message', handler);
