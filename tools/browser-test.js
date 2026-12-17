@@ -314,65 +314,24 @@ async function tapSel(page, sel) {
   await sleep(300);
   await page.screenshot({ path: OUT + '/63-lab4-after.png' });
 
-  // projects workshop
+  // projects workshop (دروس دفاعية موجّهة)
   await page.goto(BASE + '#/projects', { waitUntil: 'domcontentloaded' });
   await page.waitForSelector('.lesson-item');
   await sleep(400);
   const proCount = await page.$$eval('.lesson-item', els => els.length);
   check('projects track lists its lessons', proCount >= 2, 'found ' + proCount);
+
   await page.goto(BASE + '#/projects/p-02', { waitUntil: 'domcontentloaded' });
-  await page.waitForSelector('#runExample');
-  await page.evaluate(() => document.querySelector('#runExample').click());
-  await page.waitForFunction(() => {
-    const o = document.querySelector('#exampleOut');
-    return o && !o.hidden && o.textContent.indexOf('عدد الصفوف') > -1;
-  }, { timeout: 30000 });
-  const atk = await page.$eval('#exampleOut', e => e.textContent);
-  check('the SQL injection attack really runs and dumps rows', /عدد الصفوف: 2/.test(atk) && /admin/.test(atk), atk.replace(/\s+/g, ' ').slice(0, 60));
-  await page.evaluate(() => {
-    const card = document.querySelector('.exercise[data-ex="p-02-ex1"]');
-    const ta = card.querySelector('textarea');
-    ta.value = window.PYSEC_PROJECTS.lessons[1].exercises[0].solution;
-    ta.dispatchEvent(new Event('input', { bubbles: true }));
-    card.querySelector('[data-act="check"]').click();
-  });
-  await page.waitForFunction(() => {
-    const c = document.querySelector('.exercise[data-ex="p-02-ex1"]');
-    const ok = c.querySelector('.ex-ok');
-    return ok && ok.textContent.indexOf('مطابقة') > -1;
-  }, { timeout: 30000 }).then(() => check('attack exercise is graded automatically', true))
-    .catch(() => check('attack exercise is graded automatically', false));
-
-  await page.goto(BASE + '#/projects/p-03', { waitUntil: 'domcontentloaded' });
-  await page.waitForSelector('#runExample');
-  await page.evaluate(() => document.querySelector('#runExample').click());
-  await page.waitForFunction(() => {
-    const o = document.querySelector('#exampleOut');
-    return o && !o.hidden && o.textContent.indexOf('عدد السكربتات') > -1;
-  }, { timeout: 30000 });
-  const xss = await page.$eval('#exampleOut', e => e.textContent);
-  check('the XSS payload executes in the simulated browser', /عدد السكربتات اللي المتصفح نفّذها: 1/.test(xss), xss.replace(/\s+/g, ' ').slice(-60));
-  await page.goto(BASE + '#/projects/p-04', { waitUntil: 'domcontentloaded' });
-  await page.waitForSelector('#runExample');
-  await page.evaluate(() => document.querySelector('#runExample').click());
-  await page.waitForFunction(() => {
-    const o = document.querySelector('#exampleOut');
-    return o && !o.hidden && o.textContent.indexOf('بعد التحصين') > -1;
-  }, { timeout: 30000 });
-  const hard = await page.$eval('#exampleOut', e => e.textContent);
-  check('the same payload is blocked after hardening', /قبل التحصين: 2/.test(hard) && /بعد التحصين: 0/.test(hard), hard.replace(/\s+/g, ' ').slice(-70));
-
-  await page.goto(BASE + '#/projects/p-05', { waitUntil: 'domcontentloaded' });
-  await page.waitForSelector('#runExample');
-  await page.evaluate(() => document.querySelector('#runExample').click());
-  await page.waitForFunction(() => {
-    const o = document.querySelector('#exampleOut');
-    return o && !o.hidden && o.textContent.indexOf('بعد الدفاع') > -1;
-  }, { timeout: 30000 });
-  const spam = await page.$eval('#exampleOut', e => e.textContent);
-  check('spam campaign shows the difference before and after defense',
-    /قبل الدفاع: عدّى 6/.test(spam) && /بعد الدفاع: عدّى 1/.test(spam),
-    spam.replace(/\s+/g, ' ').slice(0, 70));
+  await page.waitForSelector('#flowHost .flow-body');
+  await sleep(500);
+  const proStep1 = await page.evaluate(() => ({
+    opts: document.querySelectorAll('.flow-opt').length,
+    code: !!document.querySelector('.flow-code'),
+    nextDisabled: (() => { const b = document.querySelector('[data-f="next"]'); return b ? b.disabled : null; })(),
+    title: (document.querySelector('h1') || {}).textContent || ''
+  }));
+  check('defensive project page opens as a guided flow', proStep1.code && proStep1.opts >= 2 && proStep1.nextDisabled === true, proStep1.title.slice(0, 40));
+  await page.screenshot({ path: OUT + '/64-projects-guided.png' });
 
   // attacks and defenses catalog
   await page.goto(BASE + '#/catalog', { waitUntil: 'domcontentloaded' });

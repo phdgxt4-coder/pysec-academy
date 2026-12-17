@@ -58,12 +58,487 @@ window.PYSEC_PROJECTS = {
     }
 ]},
 
-{"id": "p-02", "title": "مشروع ٢: اهجم على تطبيقك (SQL Injection)", "level": "مشروع", "minutes": 25, "goal": "تدخل بحساب المدير في التطبيق اللي بنيته انت، من غير ما تعرف كلمة سرّه، بكود بتكتبه بنفسك.", "sections": [{"h": "نسخة التطبيق اللي بتسأل قاعدة بيانات", "p": "التطبيق بقى بيبني استعلام نصي ويمرره لدالة بتقراه. ابص على سطر بناء الاستعلام: الاسم وكلمة السر بيتلزقوا في النص بالجمع. ده بالظبط الغلط اللي بيفتح باب الحقن.", "code": "username = \"mona\"\npassword = \"x\"\nsql = \"SELECT * FROM users WHERE username = '\" + username + \"' AND password = '\" + password + \"'\"\nprint(sql)"}, {"h": "فين المشكلة بالظبط", "p": "الاستعلام بيفرق بين «الكود» و«البيانات». لما بتلزق مدخل المستخدم جوه النص، أي حاجة يكتبها بتتحوّل جزء من الكود. علامة تنصيص واحدة <code>'</code> كفاية إنها تقفل النص وتخلي اللي بعدها كود.", "code": "username = \"admin' OR '1'='1' --\"\nsql = \"SELECT * FROM users WHERE username = '\" + username + \"'\"\nprint(sql)"}, {"h": "خطة الهجوم", "p": "١) اكتب في خانة الاسم نص بيقفل التنصيص ويضيف شرط دايمًا صح. ٢) خلي شرط كلمة السر بلا معنى. ٣) النتيجة: الاستعلام بيرجّع صفوف من غير ما تعرف أي كلمة سر. الـ payload: <code>' OR '1'='1' --</code>"}, {"h": "بعد ما تنجح", "p": "سجّل اللي حصل: كام صف رجع، ومين أول مستخدم. المشروع الجاي هيوريك إزاي تقفل الباب ده نهائيًا وترجع تجرّب نفس الهجوم بالحرف."}], "example": {"title": "نفّذ الهجوم وشوف النتيجة", "code": "USERS = [\n    {\"username\": \"admin\", \"password\": \"S3cr3t-P@ss\"},\n    {\"username\": \"mona\", \"password\": \"mona2024\"},\n]\n\ndef value_of(tok, u):\n    tok = tok.strip()\n    if len(tok) > 1 and tok[0] in \"'\\\"\" and tok[-1] == tok[0]:\n        return tok[1:-1]\n    if tok in (\"username\", \"password\"):\n        return u[tok]\n    return tok\n\ndef run_query(sql):\n    where = sql.split(\"WHERE\", 1)[1].split(\"--\")[0].strip()\n    rows = []\n    for u in USERS:\n        ok = False\n        for part_or in where.split(\" OR \"):\n            good = True\n            for cond in part_or.split(\" AND \"):\n                if not cond.strip():\n                    continue\n                left, _, right = cond.partition(\"=\")\n                if value_of(left, u) != value_of(right, u):\n                    good = False\n                    break\n            if good:\n                ok = True\n                break\n        if ok:\n            rows.append(u)\n    return rows\n\ndef login(username, password):\n    sql = \"SELECT * FROM users WHERE username = '\" + username + \"' AND password = '\" + password + \"'\"\n    return run_query(sql)\n\nsql = \"SELECT * FROM users WHERE username = '\" + \"' OR '1'='1' --\" + \"'\"\nprint(sql)\n\nrows = login(\"' OR '1'='1' --\", \"أي حاجة\")\nprint(\"عدد الصفوف:\", len(rows))\nprint(\"أول مستخدم:\", rows[0][\"username\"])", "note": "شوف الاستعلام اللي اتبنى فوق: مدخلك بقى جزء منه. ده اللي بيفتح باب الحقن."}, "exercises": [{"id": "p-02-ex1", "prompt": "خلي <code>login</code> ترجّع حساب <code>admin</code> من غير ما تعرف كلمة سرّه، واطبع اسم المستخدم اللي رجع.", "starter": "USERS = [\n    {\"username\": \"admin\", \"password\": \"S3cr3t-P@ss\"},\n    {\"username\": \"mona\", \"password\": \"mona2024\"},\n]\n\ndef value_of(tok, u):\n    tok = tok.strip()\n    if len(tok) > 1 and tok[0] in \"'\\\"\" and tok[-1] == tok[0]:\n        return tok[1:-1]\n    if tok in (\"username\", \"password\"):\n        return u[tok]\n    return tok\n\ndef run_query(sql):\n    where = sql.split(\"WHERE\", 1)[1].split(\"--\")[0].strip()\n    rows = []\n    for u in USERS:\n        ok = False\n        for part_or in where.split(\" OR \"):\n            good = True\n            for cond in part_or.split(\" AND \"):\n                if not cond.strip():\n                    continue\n                left, _, right = cond.partition(\"=\")\n                if value_of(left, u) != value_of(right, u):\n                    good = False\n                    break\n            if good:\n                ok = True\n                break\n        if ok:\n            rows.append(u)\n    return rows\n\ndef login(username, password):\n    sql = \"SELECT * FROM users WHERE username = '\" + username + \"' AND password = '\" + password + \"'\"\n    return run_query(sql)\n\n\n# اكتب الـ payload مكان PUT_PAYLOAD_HERE\nrows = login(\"PUT_PAYLOAD_HERE\", \"x\")\nprint(rows[0][\"username\"])", "expected": "admin", "hint": "اكتب في خانة الاسم: <code>' OR username = 'admin' --</code> — كده الشرط بقى «الاسم فاضي أو الاسم admin».", "solution": "USERS = [\n    {\"username\": \"admin\", \"password\": \"S3cr3t-P@ss\"},\n    {\"username\": \"mona\", \"password\": \"mona2024\"},\n]\n\ndef value_of(tok, u):\n    tok = tok.strip()\n    if len(tok) > 1 and tok[0] in \"'\\\"\" and tok[-1] == tok[0]:\n        return tok[1:-1]\n    if tok in (\"username\", \"password\"):\n        return u[tok]\n    return tok\n\ndef run_query(sql):\n    where = sql.split(\"WHERE\", 1)[1].split(\"--\")[0].strip()\n    rows = []\n    for u in USERS:\n        ok = False\n        for part_or in where.split(\" OR \"):\n            good = True\n            for cond in part_or.split(\" AND \"):\n                if not cond.strip():\n                    continue\n                left, _, right = cond.partition(\"=\")\n                if value_of(left, u) != value_of(right, u):\n                    good = False\n                    break\n            if good:\n                ok = True\n                break\n        if ok:\n            rows.append(u)\n    return rows\n\ndef login(username, password):\n    sql = \"SELECT * FROM users WHERE username = '\" + username + \"' AND password = '\" + password + \"'\"\n    return run_query(sql)\n\nrows = login(\"' OR username = 'admin' --\", \"x\")\nprint(rows[0][\"username\"])"}, {"id": "p-02-ex2", "prompt": "خلي نفس الهجوم يرجّع كل صفوف المستخدمين بدل صف واحد، واطبع عدد الصفوف.", "starter": "USERS = [\n    {\"username\": \"admin\", \"password\": \"S3cr3t-P@ss\"},\n    {\"username\": \"mona\", \"password\": \"mona2024\"},\n]\n\ndef value_of(tok, u):\n    tok = tok.strip()\n    if len(tok) > 1 and tok[0] in \"'\\\"\" and tok[-1] == tok[0]:\n        return tok[1:-1]\n    if tok in (\"username\", \"password\"):\n        return u[tok]\n    return tok\n\ndef run_query(sql):\n    where = sql.split(\"WHERE\", 1)[1].split(\"--\")[0].strip()\n    rows = []\n    for u in USERS:\n        ok = False\n        for part_or in where.split(\" OR \"):\n            good = True\n            for cond in part_or.split(\" AND \"):\n                if not cond.strip():\n                    continue\n                left, _, right = cond.partition(\"=\")\n                if value_of(left, u) != value_of(right, u):\n                    good = False\n                    break\n            if good:\n                ok = True\n                break\n        if ok:\n            rows.append(u)\n    return rows\n\ndef login(username, password):\n    sql = \"SELECT * FROM users WHERE username = '\" + username + \"' AND password = '\" + password + \"'\"\n    return run_query(sql)\n\n\n# خلي الشرط دايمًا صح\nrows = login(\"PUT_PAYLOAD_HERE\", \"x\")\nprint(len(rows))", "expected": "2", "hint": "خلي الشرط دايمًا صح: <code>' OR '1'='1' --</code> — كده كل صف بيتحقق.", "solution": "USERS = [\n    {\"username\": \"admin\", \"password\": \"S3cr3t-P@ss\"},\n    {\"username\": \"mona\", \"password\": \"mona2024\"},\n]\n\ndef value_of(tok, u):\n    tok = tok.strip()\n    if len(tok) > 1 and tok[0] in \"'\\\"\" and tok[-1] == tok[0]:\n        return tok[1:-1]\n    if tok in (\"username\", \"password\"):\n        return u[tok]\n    return tok\n\ndef run_query(sql):\n    where = sql.split(\"WHERE\", 1)[1].split(\"--\")[0].strip()\n    rows = []\n    for u in USERS:\n        ok = False\n        for part_or in where.split(\" OR \"):\n            good = True\n            for cond in part_or.split(\" AND \"):\n                if not cond.strip():\n                    continue\n                left, _, right = cond.partition(\"=\")\n                if value_of(left, u) != value_of(right, u):\n                    good = False\n                    break\n            if good:\n                ok = True\n                break\n        if ok:\n            rows.append(u)\n    return rows\n\ndef login(username, password):\n    sql = \"SELECT * FROM users WHERE username = '\" + username + \"' AND password = '\" + password + \"'\"\n    return run_query(sql)\n\nrows = login(\"' OR '1'='1' --\", \"x\")\nprint(len(rows))"}], "quiz": [{"q": "ليه الحقن ممكن أصلًا؟", "options": ["لأن بايثون بطيئة", "لأن مدخل المستخدم اتلزق جوه نص الاستعلام وبقى جزء من الكود", "لأن قاعدة البيانات قديمة", "لأن كلمة السر قصيرة"], "answer": 1, "explain": "لما البيانات تتلزق في الكود، المستخدم بيقدر يكتب كود بدل بيانات."}, {"q": "إيه أول إصلاح جذري للثغرة دي؟", "options": ["منع علامة التنصيص من الإدخال", "استعلام مُعامَل (parameterized query)", "إخفاء رسائل الخطأ", "تغيير اسم الجدول"], "answer": 1, "explain": "الاستعلام المُعامَل بيمرر القيمة كبيانات دايمًا، فمهما كتب المستخدم مش هيتحوّل لكود."}]},
+{
+  "id": "p-02",
+  "title": "مشروع ٢: احمِ تطبيقك من الحقن",
+  "level": "مشروع",
+  "minutes": 20,
+  "goal": "تاخد تطبيقك الأول وتصلح فيه بناء الاستعلامات، وتثبت الإصلاح باختبار.",
+  "sections": [
+    {
+      "h": "الشكل اللي بيفتح الباب",
+      "p": "لو بنيت الاستعلام بدمج نص المستخدم جوه الأمر، القاعدة بتقرا النص كأنه جزء من الأمر. الكود اللي تحت مش بينفّذ أي حاجة على قاعدة بيانات — هو بس بيوضّح شكل البناء الغلط.",
+      "code": "name = \"منى\"\nbad = \"SELECT * FROM users WHERE name = '\" + name + \"'\"\nprint(bad)"
+    },
+    {
+      "h": "الإصلاح: استعلام ثابت وقيمة منفصلة",
+      "p": "الاستعلام بيبقى نص ثابت فيه <code>?</code>، والقيمة بتتبعت في tuple لوحدها. القاعدة بتستلم الأمر جاهز، فمهما كان شكل القيمة مش هتتحول لأمر.",
+      "code": "name = \"منى\"\nquery = \"SELECT * FROM users WHERE name = ?\"\nparams = (name,)\nprint(query, params)"
+    },
+    {
+      "h": "تحقق قبل الاستعلام",
+      "p": "قبل ما القيمة توصل، اتأكد إنها من الشكل المسموح (حروف إنجليزي وأرقام و_ بطول معقول). القائمة المسموحة أقوى من محاولة حصر الغلط."
+    },
+    {
+      "h": "اختبار الإصلاح",
+      "p": "اختبارين: مدخل عادي لازم يعدّي، ومدخل فيه رموز غريبة لازم يترفض. الاختبار التاني هو اللي بيمنع رجوع الثغرة."
+    }
+  ],
+  "example": {
+    "title": "بناء استعلام آمن",
+    "code": "import re\n\nALLOWED = re.compile(r\"[a-z0-9_]{3,20}\")\n\ndef user_query(raw):\n    name = raw.strip().lower()\n    if not ALLOWED.fullmatch(name):\n        return None\n    return (\"SELECT id, role FROM users WHERE username = ?\", (name,))\n\nprint(user_query(\"mona_2024\"))\nprint(user_query(\"mona;drop\"))",
+    "note": "الدالة بترجّع استعلام ثابت ومعاه القيمة، أو None لو المدخل مش من الشكل المسموح."
+  },
+  "exercises": [
+    {
+      "id": "p-02-ex1",
+      "prompt": "عندك قائمة استعلامات. اطبع عدد الاستعلامات المُعاملة (اللي فيها <code>?</code>).",
+      "starter": "queries = [\n    \"SELECT * FROM users WHERE name = ?\",\n    \"SELECT * FROM users WHERE name = 'mona'\",\n    \"SELECT * FROM notes WHERE id = ?\",\n]\n\n# اطبع عدد الاستعلامات المُعاملة\n",
+      "expected": "2",
+      "hint": "عدّ اللي فيها <code>\"?\"</code>.",
+      "solution": "queries = [\n    \"SELECT * FROM users WHERE name = ?\",\n    \"SELECT * FROM users WHERE name = 'mona'\",\n    \"SELECT * FROM notes WHERE id = ?\",\n]\n\nprint(sum(1 for q in queries if \"?\" in q))"
+    },
+    {
+      "id": "p-02-ex2",
+      "prompt": "كمّل دالة التحقق بحيث ترفض أي اسم فيه رموز غريبة، واطبع نتيجتها للمدخل الغريب.",
+      "starter": "import re\n\nALLOWED = re.compile(r\"[a-z0-9_]{3,20}\")\n\ndef valid(raw):\n    # نفّذ الفحص\n    pass\n\nprint(valid(\"mona;drop\"))\n",
+      "expected": "مرفوض",
+      "hint": "لو <code>ALLOWED.fullmatch(raw)</code> رجّعت None ارجع «مرفوض».",
+      "solution": "import re\n\nALLOWED = re.compile(r\"[a-z0-9_]{3,20}\")\n\ndef valid(raw):\n    if not ALLOWED.fullmatch(raw):\n        return \"مرفوض\"\n    return \"مقبول\"\n\nprint(valid(\"mona;drop\"))"
+    }
+  ],
+  "quiz": [
+    {
+      "q": "إيه أهم تغيير في المشروع ده؟",
+      "options": [
+        "تغيير لون الواجهة",
+        "بناء الاستعلام بقيمة منفصلة والتحقق قبلها",
+        "زيادة سرعة الاستعلام",
+        "حذف جدول المستخدمين"
+      ],
+      "answer": 1,
+      "explain": "الفصل بين الأمر والبيانات هو الإصلاح الأساسي، والتحقق بيدعمه."
+    },
+    {
+      "q": "ليه بنكتب اختبار للمدخل المرفوض؟",
+      "options": [
+        "عشان يبان الشغل",
+        "عشان نضمن إن الفحص مش هيتشال بعدين",
+        "عشان السرعة",
+        "مش مهم"
+      ],
+      "answer": 1,
+      "explain": "الاختبار المرفوض بيكشف رجوع الثغرة بعد أي تعديل."
+    }
+  ],
+  "flow": [
+    {
+      "type": "predict",
+      "title": "الفرق بين البناءين",
+      "lead": "الأول بيدمج النص في الأمر، والتاني بيسيب الأمر ثابت ويبعت القيمة لوحدها.",
+      "code": "name = \"منى\"\nbad = \"SELECT * FROM users WHERE name = '\" + name + \"'\"\ngood = \"SELECT * FROM users WHERE name = ?\"\nprint(bad)\nprint(good)",
+      "question": "إيه الفرق اللي بيمنع الحقن؟",
+      "options": [
+        "إن الأمر ثابت والقيمة بتوصل كبيانات",
+        "إن الاستعلام التاني أقصر",
+        "إن الاسم عربي",
+        "مفيش فرق"
+      ],
+      "answer": 0,
+      "wrongHint": "القيمة لما تتبعت لوحدها بتفضل بيانات، ومش بتتحول لأمر."
+    },
+    {
+      "type": "run",
+      "title": "دالة بترجّع استعلام آمن",
+      "lead": "الدالة بتتحقق الأول، وبعدها بترجّع الأمر الثابت مع القيمة.",
+      "code": "import re\n\nALLOWED = re.compile(r\"[a-z0-9_]{3,20}\")\n\ndef user_query(raw):\n    name = raw.strip().lower()\n    if not ALLOWED.fullmatch(name):\n        return None\n    return (\"SELECT id, role FROM users WHERE username = ?\", (name,))\n\nprint(user_query(\"mona_2024\"))\nprint(user_query(\"mona;drop\"))",
+      "after": "المدخل الصح رجّع استعلام مُعامل، والغريب رجّع None — الفحص قبل أي استعلام."
+    },
+    {
+      "type": "edit",
+      "title": "جرّب انت",
+      "lead": "كمّل دالة التحقق ترجّع «مرفوض» للشكل الغريب.",
+      "task": "fullmatch ثم return.",
+      "starter": "",
+      "check": "nonempty",
+      "hint": "if not ALLOWED.fullmatch(raw): return \"مرفوض\"."
+    },
+    {
+      "type": "edit",
+      "title": "دورك: رفض الاسم",
+      "lead": "من غير مساعدة: اطبع «مرفوض».",
+      "ex": "p-02-ex2",
+      "task": "المطلوب كلمة واحدة.",
+      "expected": "مرفوض",
+      "hint": "اختبر المدخل بالقائمة المسموحة."
+    },
+    {
+      "type": "note",
+      "title": "خلاصة الدرس",
+      "html": "<ul class=\"flow-list\"><li>الإصلاح: أمر ثابت + قيمة منفصلة + تحقق بقائمة مسموحة.</li><li>اختبار للمدخل العادي واختبار للمرفوض.</li><li>مفيش أي حمولة ولا تنفيذ على قاعدة بيانات في المشروع ده.</li></ul>"
+    }
+  ]
+},
 
-{"id": "p-03", "title": "مشروع ٣: اهجم بـ XSS على تعليقات تطبيقك", "level": "مشروع", "minutes": 22, "goal": "تحقن سكربت في تعليق، وتشوف المتصفح بينفّذه، وتفهم ليه ده أخطر من سرقة كلمة سر.", "sections": [{"h": "التطبيق بقى بيعرض تعليقات", "p": "ضفنا للتطبيق صفحة تعليقات: بتاخد نصوص الزوار وتركّبها في HTML بالجمع. المتصفح بيقرا الـ HTML ده وينفّذ أي سكربت فيه. المشكلة إن التعليق مش نص عادي عند المتصفح: لو فيه <code>&lt;script&gt;</code>، ده كود.", "code": "import re\n\ndef render(comments):\n    html = \"<div class='comments'>\"\n    for c in comments:\n        html += \"<p>\" + c + \"</p>\"\n    html += \"</div>\"\n    return html\n\ndef browser_run(html):\n    return [m.strip() for m in re.findall(r\"<script>(.*?)</script>\", html, re.S)]\n\nprint(render([\"تعليق عادي\"]))"}, {"h": "المتصفح الصغير اللي في التطبيق", "p": "عشان تشوف التنفيذ بنفسك، التطبيق فيه دالة <code>browser_run</code> بتعمل اللي المتصفح بيعمله: بتلاقي أي <code>&lt;script&gt;...&lt;/script&gt;</code> في الصفحة وبتنفّذه. ده محاكاة داخل الصفحة، مفيش أي متصفح حقيقي ولا موقع تاني.", "code": "import re\n\ndef render(comments):\n    html = \"<div class='comments'>\"\n    for c in comments:\n        html += \"<p>\" + c + \"</p>\"\n    html += \"</div>\"\n    return html\n\ndef browser_run(html):\n    return [m.strip() for m in re.findall(r\"<script>(.*?)</script>\", html, re.S)]\n\nhtml = render([\"<script>alert(1)</script>\"])\nprint(html)\nprint(\"سكربتات اتنفّذت:\", len(browser_run(html)))"}, {"h": "ليه ده أخطر من كلمة سر", "p": "السكربت بيشتغل بصلاحية الصفحة نفسها: يقدر يقرا الكوكي لو مش HttpOnly، يبعت طلبات باسم المستخدم، يغيّر شكل الصفحة، أو يسرق أي حاجة على الشاشة. ولأنه بيتخزن في التعليقات، أي زائر بيفتح الصفحة بيتأثر: ده XSS مخزّن."}, {"h": "خطة الهجوم", "p": "١) اكتب تعليق فيه <code>&lt;script&gt;</code>. ٢) شغّل العرض. ٣) شوف المتصفح الصغير نفّذ إيه. ٤) بعدها في المشروع الجاي هتقفل الباب ده وترجع تجرّب نفس التعليق بالحرف."}], "example": {"title": "نفّذ الهجوم وشوف السكربت بيشتغل", "code": "import re\n\ndef render(comments):\n    html = \"<div class='comments'>\"\n    for c in comments:\n        html += \"<p>\" + c + \"</p>\"\n    html += \"</div>\"\n    return html\n\ndef browser_run(html):\n    return [m.strip() for m in re.findall(r\"<script>(.*?)</script>\", html, re.S)]\n\npayload = \"<script>alert('xss')</script>\"\nhtml = render([payload])\nprint(\"الصفحة اللي اتولدت:\")\nprint(html)\nprint(\"عدد السكربتات اللي المتصفح نفّذها:\", len(browser_run(html)))\nfor code in browser_run(html):\n    print(\"تنفيذ:\", code)", "note": "غيّر الـ payload وجرّب. ده متصفح محاكاة جوه الصفحة، مفيش أي تنفيذ على جهازك ولا على موقع تاني."}, "exercises": [{"id": "p-03-ex1", "prompt": "اكتب تعليق يخلي المتصفح ينفّذ <code>alert('hacked')</code>، وبعدين اطبع الكود اللي اتنفّذ بالشكل: <code>تنفيذ: ...</code>", "starter": "import re\n\ndef render(comments):\n    html = \"<div class='comments'>\"\n    for c in comments:\n        html += \"<p>\" + c + \"</p>\"\n    html += \"</div>\"\n    return html\n\ndef browser_run(html):\n    return [m.strip() for m in re.findall(r\"<script>(.*?)</script>\", html, re.S)]\n\npayload = \"\"  # اكتب التعليق هنا\n\nhtml = render([payload])\nfor code in browser_run(html):\n    print(\"تنفيذ:\", code)", "expected": "تنفيذ: alert('hacked')", "hint": "التعليق لازم يكون فيه وسم <code>&lt;script&gt;</code> وقافله <code>&lt;/script&gt;</code>، وجواه <code>alert('hacked')</code>.", "solution": "import re\n\ndef render(comments):\n    html = \"<div class='comments'>\"\n    for c in comments:\n        html += \"<p>\" + c + \"</p>\"\n    html += \"</div>\"\n    return html\n\ndef browser_run(html):\n    return [m.strip() for m in re.findall(r\"<script>(.*?)</script>\", html, re.S)]\n\npayload = \"<script>alert('hacked')</script>\"\n\nhtml = render([payload])\nfor code in browser_run(html):\n    print(\"تنفيذ:\", code)"}, {"id": "p-03-ex2", "prompt": "دلوقتي استخدم <code>render_safe</code> (اللي بيهرّب HTML) مع نفس الـ payload، واطبع عدد السكربتات اللي اتنفّذت.", "starter": "import re\n\ndef escape(text):\n    text = text.replace(\"&\", \"&amp;\")\n    text = text.replace(\"<\", \"&lt;\").replace(\">\", \"&gt;\")\n    text = text.replace('\"', \"&quot;\").replace(\"'\", \"&#39;\")\n    return text\n\ndef render_safe(comments):\n    html = \"<div class='comments'>\"\n    for c in comments:\n        html += \"<p>\" + escape(c) + \"</p>\"\n    html += \"</div>\"\n    return html\n\ndef browser_run(html):\n    return [m.strip() for m in re.findall(r\"<script>(.*?)</script>\", html, re.S)]\n\npayload = \"<script>alert('hacked')</script>\"\n\n# استخدم render_safe على نفس الـ payload، واطبع عدد السكربتات اللي اتنفّذت\n", "expected": "0", "hint": "التهريب بيحوّل <code>&lt;</code> لـ <code>&amp;lt;</code>، فالمتصفح بيشوفها نص ومش بيعتبرها وسم.", "solution": "import re\n\ndef escape(text):\n    text = text.replace(\"&\", \"&amp;\")\n    text = text.replace(\"<\", \"&lt;\").replace(\">\", \"&gt;\")\n    text = text.replace('\"', \"&quot;\").replace(\"'\", \"&#39;\")\n    return text\n\ndef render_safe(comments):\n    html = \"<div class='comments'>\"\n    for c in comments:\n        html += \"<p>\" + escape(c) + \"</p>\"\n    html += \"</div>\"\n    return html\n\ndef browser_run(html):\n    return [m.strip() for m in re.findall(r\"<script>(.*?)</script>\", html, re.S)]\n\npayload = \"<script>alert('hacked')</script>\"\n\nhtml = render_safe([payload])\nprint(len(browser_run(html)))"}], "quiz": [{"q": "ليه XSS خطير أكتر من سرقة كلمة سر واحدة؟", "options": ["لأنه أسرع", "لأن السكربت بيشتغل بصلاحية الصفحة وبيأثر على أي زائر", "لأنه بيوقف السيرفر", "لأنه مش خطير"], "answer": 1, "explain": "السكربت بيلف على صلاحيات الصفحة نفسها: يقرا، يبعت، ويغيّر، وبيتنفّذ عند كل زائر لو مخزّن."}, {"q": "إيه أفضل إصلاح لـ XSS؟", "options": ["منع كلمة script من التعليقات", "تهريب (escape) أي مدخل قبل ما يتحوّل HTML", "تصغير حجم الصفحة", "إخفاء التعليقات"], "answer": 1, "explain": "التهريب بيحوّل الرموز لنص، فمهما كتب المستخدم مش هيتحوّل لكود. قوائم المنع بتتلتف بسهولة."}]},
+{
+  "id": "p-03",
+  "title": "مشروع ٣: أمّن التعليقات بترميز المخرجات",
+  "level": "مشروع",
+  "minutes": 18,
+  "goal": "تعرض تعليقات المستخدمين كنص آمن، وتضيف سياسة حماية، وتثبت النتيجة باختبار.",
+  "sections": [
+    {
+      "h": "المشكلة في العرض الخام",
+      "p": "لو عرضت نص المستخدم زي ما هو، المتصفح ممكن يقراه كوسم. الحل مش حذف النص — الحل ترميزه قبل العرض عشان يتعرض كنص."
+    },
+    {
+      "h": "الترميز",
+      "p": "<code>html.escape</code> بتحوّل الرموز الخاصة لتمثيل نصي. نفس المبدأ في أي قالب: الترميز حسب مكان العرض (نص، خاصية، أو JSON).",
+      "code": "import html\nprint(html.escape(\"<b>مرحبا</b>\"))"
+    },
+    {
+      "h": "سياسة CSP",
+      "p": "هيدر <code>Content-Security-Policy</code> بيحدد مصادر السكربت المسموحة. لو حصل خطأ في الترميز، السكربت الغريب بيتبلوك كطبقة تانية."
+    },
+    {
+      "h": "اختبار العرض",
+      "p": "اختبار بيتأكد إن النص اللي فيه رموز بيتعرض مرمّز، وإن النص العادي بيفضل زي ما هو."
+    }
+  ],
+  "example": {
+    "title": "ترميز التعليقات قبل العرض",
+    "code": "import html\n\ncomments = [\n    \"شرح واضح، شكرًا\",\n    \"<b>عايز خط أعرض</b>\",\n]\n\nfor c in comments:\n    safe = html.escape(c)\n    print(\"آمن:\", safe)\n\nprint(\"عدد التعليقات اللي فيها رموز:\", sum(1 for c in comments if \"<\" in c))",
+    "note": "النص المرمّز بيتعرض كنص، والمحتوى الأصلي بيفضل زي ما هو في التخزين."
+  },
+  "exercises": [
+    {
+      "id": "p-03-ex1",
+      "prompt": "رمّز النص ده قبل عرضه واطبع الناتج.",
+      "starter": "import html\n\ncomment = \"<script>\"\n# اطبع النص المرمّز\n",
+      "expected": "&lt;script&gt;",
+      "hint": "استخدم <code>html.escape(comment)</code>.",
+      "solution": "import html\n\ncomment = \"<script>\"\nprint(html.escape(comment))"
+    },
+    {
+      "id": "p-03-ex2",
+      "prompt": "اطبع عدد التعليقات اللي فيها رموز وسم (فيها <code>&lt;</code>).",
+      "starter": "comments = [\"شرح واضح\", \"<b>خط أعرض</b>\", \"<i>مائل</i>\", \"شكرًا\"]\n# اطبع عدد التعليقات اللي فيها رموز\n",
+      "expected": "2",
+      "hint": "عدّ اللي فيها <code>\"<\"</code>.",
+      "solution": "comments = [\"شرح واضح\", \"<b>خط أعرض</b>\", \"<i>مائل</i>\", \"شكرًا\"]\nprint(sum(1 for c in comments if \"<\" in c))"
+    }
+  ],
+  "quiz": [
+    {
+      "q": "إيه الصح لعرض تعليق فيه رموز؟",
+      "options": [
+        "حذف الرموز من النص",
+        "ترميز النص قبل العرض",
+        "تحويله لصورة",
+        "عرضه زي ما هو"
+      ],
+      "answer": 1,
+      "explain": "الترميز بيحافظ على المحتوى ويمنع تفسيره كوسم."
+    },
+    {
+      "q": "إيه دور CSP؟",
+      "options": [
+        "بيخلي الموقع أسرع",
+        "بيحدد مصادر السكربت المسموحة كطبقة حماية إضافية",
+        "بيشفّر الكوكيز",
+        "بيمنع الصور"
+      ],
+      "answer": 1,
+      "explain": "CSP طبقة تانية لو الترميز اتنسي في مكان."
+    }
+  ],
+  "flow": [
+    {
+      "type": "predict",
+      "title": "قبل وبعد الترميز",
+      "lead": "شوف نفس النص قبل الترميز وبعده.",
+      "code": "import html\n\ncomment = \"<b>عايز خط أعرض</b>\"\nprint(html.escape(comment))",
+      "question": "إيه اللي هيظهر؟",
+      "options": [
+        "النص مرمّز فبيتعرض كنص عادي",
+        "وسم عريض شغّال",
+        "النص اتشال",
+        "خطأ"
+      ],
+      "answer": 0,
+      "wrongHint": "escape بيحوّل الرموز لتمثيل نصي، فالمتصفح بيعرضهم كنص."
+    },
+    {
+      "type": "run",
+      "title": "ترميز قائمة تعليقات",
+      "lead": "نفس الفكرة على قائمة: كل تعليق بيترمّز قبل العرض.",
+      "code": "import html\n\ncomments = [\"شرح واضح، شكرًا\", \"<b>عايز خط أعرض</b>\"]\n\nfor c in comments:\n    print(\"آمن:\", html.escape(c))\n\nprint(\"فيها رموز:\", sum(1 for c in comments if \"<\" in c))",
+      "after": "التعليق العادي فضل زي ما هو، واللي فيه رموز اتعرض مرمّز."
+    },
+    {
+      "type": "edit",
+      "title": "جرّب انت",
+      "lead": "رمّز نص فيه وسم واطبع الناتج.",
+      "task": "html.escape ثم print.",
+      "starter": "",
+      "check": "nonempty",
+      "hint": "print(html.escape(comment))."
+    },
+    {
+      "type": "edit",
+      "title": "دورك: ترميز",
+      "lead": "من غير مساعدة: اطبع النص المرمّز.",
+      "ex": "p-03-ex1",
+      "task": "المطلوب الترميز الكامل.",
+      "expected": "&lt;script&gt;",
+      "hint": "html.escape(\"<script>\")."
+    },
+    {
+      "type": "note",
+      "title": "خلاصة الدرس",
+      "html": "<ul class=\"flow-list\"><li>الترميز قبل العرض هو الأساس، وCSP طبقة تانية.</li><li>التخزين بيفضل النص الأصلي، والترميز وقت العرض.</li><li>اختبار بيتأكد إن النص بيتعرض مرمّز.</li></ul>"
+    }
+  ]
+},
 
-{"id": "p-04", "title": "مشروع ٤: حصّن تطبيقك وأعِد نفس الهجوم", "level": "مشروع", "minutes": 25, "goal": "تقفل الثغرتين اللي هجمت عليهم، وتعيد نفس الكود بالحرف وتشوفه بيتصد.", "sections": [{"h": "الإصلاح الأول: استعلام مُعامَل", "p": "الغلط ما كانش في علامة التنصيص، الغلط إن مدخل المستخدم بقى جزء من نص الاستعلام. الحل إنك تسيب مكان للقيمة (<code>?</code> أو معامل) وتمررها لوحدها، فمهما كتب المستخدم هتفضل بيانات. هنا شوف الفرق بين الدالتين بنفس الـ payload.", "code": "USERS = [\n    {\"username\": \"admin\", \"password\": \"S3cr3t-P@ss\"},\n    {\"username\": \"mona\", \"password\": \"mona2024\"},\n]\n\ndef login_vuln(username, password):\n    # الطريقة القديمة: النص بيتلزق، والمدخل بقى جزء من الكود\n    sql = \"SELECT * FROM users WHERE username = '\" + username + \"' AND password = '\" + password + \"'\"\n    where = sql.split(\"WHERE\", 1)[1].split(\"--\")[0].strip()\n    rows = []\n    for u in USERS:\n        ok = False\n        for part_or in where.split(\" OR \"):\n            good = True\n            for cond in part_or.split(\" AND \"):\n                if not cond.strip():\n                    continue\n                left, _, right = cond.partition(\"=\")\n                def val(t):\n                    t = t.strip()\n                    if len(t) > 1 and t[0] in \"'\\\"\" and t[-1] == t[0]:\n                        return t[1:-1]\n                    return u[t] if t in (\"username\", \"password\") else t\n                if val(left) != val(right):\n                    good = False\n                    break\n            if good:\n                ok = True\n                break\n        if ok:\n            rows.append(u)\n    return rows\n\nUSERS = [\n    {\"username\": \"admin\", \"password\": \"S3cr3t-P@ss\"},\n    {\"username\": \"mona\", \"password\": \"mona2024\"},\n]\n\ndef login_safe(username, password):\n    # القيم بتيجي كبيانات بس: مفيش نص بيتلزق في الاستعلام\n    rows = []\n    for u in USERS:\n        if u[\"username\"] == username and u[\"password\"] == password:\n            rows.append(u)\n    return rows\n\npayload = \"' OR '1'='1' --\"\nprint(\"بالطريقة القديمة:\", len(login_vuln(payload, \"x\")), \"صف\")\nprint(\"بالطريقة الآمنة:\", len(login_safe(payload, \"x\")), \"صف\")"}, {"h": "الإصلاح الثاني: تهريب HTML", "p": "قبل ما تحط أي نص جاي من المستخدم في الصفحة، هرّبه: <code>&amp;</code> و<code>&lt;</code> و<code>&gt;</code> وعلامات التنصيص بتتحوّل لتمثيلها النصي، فالمتصفح بيعرضها كلام مش كود.", "code": "import re\n\ndef escape(text):\n    text = text.replace(\"&\", \"&amp;\")\n    text = text.replace(\"<\", \"&lt;\").replace(\">\", \"&gt;\")\n    text = text.replace('\"', \"&quot;\").replace(\"'\", \"&#39;\")\n    return text\n\ndef render_safe(comments):\n    html = \"<div class='comments'>\"\n    for c in comments:\n        html += \"<p>\" + escape(c) + \"</p>\"\n    html += \"</div>\"\n    return html\n\ndef browser_run(html):\n    return [m.strip() for m in re.findall(r\"<script>(.*?)</script>\", html, re.S)]\n\npayload = \"<script>alert('xss')</script>\"\nprint(render_safe([payload]))\nprint(\"سكربتات اتنفّذت:\", len(browser_run(render_safe([payload]))))"}, {"h": "أعِد نفس الهجوم بالحرف", "p": "ده أهم جزء في المشروع: متكتبش payload جديد. خد نفس اللي نجح في المشروعين اللي فاتوا وشغّله على النسخة المحصّنة. لو النتيجة صفر، يبقى الإصلاح شغال. لو رجع أي صف أو أي تنفيذ، يبقى لسه فيه مدخل تاني مش متغطي."}, {"h": "القاعدة اللي تفضل معاك", "p": "الإصلاح بيكون في المكان اللي البيانات بتتحوّل فيه لكود (الاستعلام، الـ HTML)، مش في قائمة كلمات ممنوعة. ومعاه: أقل صلاحية ممكنة، ومراجعة أي مدخل، واختبار يعيد الهجمات القديمة كل مرة تعدّل الكود."}], "example": {"title": "الهجوم القديم على النسخة المحصّنة", "code": "USERS = [\n    {\"username\": \"admin\", \"password\": \"S3cr3t-P@ss\"},\n    {\"username\": \"mona\", \"password\": \"mona2024\"},\n]\n\ndef login_vuln(username, password):\n    # الطريقة القديمة: النص بيتلزق، والمدخل بقى جزء من الكود\n    sql = \"SELECT * FROM users WHERE username = '\" + username + \"' AND password = '\" + password + \"'\"\n    where = sql.split(\"WHERE\", 1)[1].split(\"--\")[0].strip()\n    rows = []\n    for u in USERS:\n        ok = False\n        for part_or in where.split(\" OR \"):\n            good = True\n            for cond in part_or.split(\" AND \"):\n                if not cond.strip():\n                    continue\n                left, _, right = cond.partition(\"=\")\n                def val(t):\n                    t = t.strip()\n                    if len(t) > 1 and t[0] in \"'\\\"\" and t[-1] == t[0]:\n                        return t[1:-1]\n                    return u[t] if t in (\"username\", \"password\") else t\n                if val(left) != val(right):\n                    good = False\n                    break\n            if good:\n                ok = True\n                break\n        if ok:\n            rows.append(u)\n    return rows\n\nUSERS = [\n    {\"username\": \"admin\", \"password\": \"S3cr3t-P@ss\"},\n    {\"username\": \"mona\", \"password\": \"mona2024\"},\n]\n\ndef login_safe(username, password):\n    # القيم بتيجي كبيانات بس: مفيش نص بيتلزق في الاستعلام\n    rows = []\n    for u in USERS:\n        if u[\"username\"] == username and u[\"password\"] == password:\n            rows.append(u)\n    return rows\n\npayload = \"' OR '1'='1' --\"\nprint(\"قبل التحصين:\", len(login_vuln(payload, \"x\")), \"صف رجع\")\nprint(\"بعد التحصين:\", len(login_safe(payload, \"x\")), \"صف رجع\")", "note": "نفس الـ payload، نفس الشخص، نفس الجهاز. الفرق إن البيانات مبقتش تتلزق في الكود."}, "exercises": [{"id": "p-04-ex1", "prompt": "شغّل الـ payload القديم <code>' OR '1'='1' --</code> على <code>login_safe</code> واطبع عدد الصفوف اللي رجعت.", "starter": "USERS = [\n    {\"username\": \"admin\", \"password\": \"S3cr3t-P@ss\"},\n    {\"username\": \"mona\", \"password\": \"mona2024\"},\n]\n\ndef login_safe(username, password):\n    rows = []\n    for u in USERS:\n        if u[\"username\"] == username and u[\"password\"] == password:\n            rows.append(u)\n    return rows\n\npayload = \"' OR '1'='1' --\"\n\n# شغّل الـ payload على login_safe واطبع عدد الصفوف اللي رجعت\n", "expected": "0", "hint": "الصفوف بترجع بس لما الاسم وكلمة السر يطابقوا فعلاً. الـ payload هنا مجرد نص غريب.", "solution": "USERS = [\n    {\"username\": \"admin\", \"password\": \"S3cr3t-P@ss\"},\n    {\"username\": \"mona\", \"password\": \"mona2024\"},\n]\n\ndef login_safe(username, password):\n    # القيم بتيجي كبيانات بس: مفيش نص بيتلزق في الاستعلام\n    rows = []\n    for u in USERS:\n        if u[\"username\"] == username and u[\"password\"] == password:\n            rows.append(u)\n    return rows\n\npayload = \"' OR '1'='1' --\"\nrows = login_safe(payload, \"x\")\nprint(len(rows))"}, {"id": "p-04-ex2", "prompt": "هرّب الـ payload <code>&lt;script&gt;alert('xss')&lt;/script&gt;</code> بـ <code>escape</code>، وبعدين اطبع هل الصفحة فيها <code>&lt;script&gt;</code> ولا لأ (True/False).", "starter": "import re\n\ndef escape(text):\n    text = text.replace(\"&\", \"&amp;\")\n    text = text.replace(\"<\", \"&lt;\").replace(\">\", \"&gt;\")\n    text = text.replace('\"', \"&quot;\").replace(\"'\", \"&#39;\")\n    return text\n\ndef render_safe(comments):\n    html = \"<div class='comments'>\"\n    for c in comments:\n        html += \"<p>\" + escape(c) + \"</p>\"\n    html += \"</div>\"\n    return html\n\npayload = \"<script>alert('xss')</script>\"\n\n# هرّب الـ payload بـ render_safe، واطبع هل الصفحة فيها <script> (True/False)\n", "expected": "False", "hint": "بعد التهريب الوسم بقى <code>&amp;lt;script&amp;gt;</code>، فالبحث عن <code>&lt;script&gt;</code> مش هيلاقيه.", "solution": "import re\n\ndef escape(text):\n    text = text.replace(\"&\", \"&amp;\")\n    text = text.replace(\"<\", \"&lt;\").replace(\">\", \"&gt;\")\n    text = text.replace('\"', \"&quot;\").replace(\"'\", \"&#39;\")\n    return text\n\ndef render_safe(comments):\n    html = \"<div class='comments'>\"\n    for c in comments:\n        html += \"<p>\" + escape(c) + \"</p>\"\n    html += \"</div>\"\n    return html\n\ndef browser_run(html):\n    return [m.strip() for m in re.findall(r\"<script>(.*?)</script>\", html, re.S)]\n\npayload = \"<script>alert('xss')</script>\"\nhtml = render_safe([payload])\nprint(\"<script>\" in html)"}], "quiz": [{"q": "ليه منع علامة التنصيص من الإدخال مش حل كافي؟", "options": ["لأنه بطيء", "لأن فيه طرق تانية للالتفاف عليه، والإصلاح الحقيقي إن البيانات متبقاش كود", "لأنه بيغيّر شكل الموقع", "لأنه مش ممكن"], "answer": 1, "explain": "قوائم المنع بتتلتف بسهولة. الاستعلام المُعامَل والتهريب بيحلّوا السبب مش الأعراض."}, {"q": "إزاي تعرف إن الإصلاح شغال فعلاً؟", "options": ["تقرا الكود وتطمن", "تعيد نفس الهجمات القديمة وتشوف النتيجة صفر", "تحذف الصفحة", "تغيّر كلمات السر"], "answer": 1, "explain": "اختبار إعادة الهجوم هو الإثبات. الكود اللي شكله آمن ممكن يكون فيه مدخل تاني مفتوح."}]},
+{
+  "id": "p-04",
+  "title": "مشروع ٤: قِس أثر التحصين باختبارات حماية",
+  "level": "مشروع",
+  "minutes": 18,
+  "goal": "تبني اختبارات حماية تثبت إن الإصلاحات شغالة وتفضل شغالة.",
+  "sections": [
+    {
+      "h": "ليه اختبار مش ملاحظة",
+      "p": "«جرّبتها واشتغلت» مش كفاية. الاختبار بيتكتب مرة، وبيشتغل تلقائي كل مرة، وبيوقف أي تعديل بيكسر الحماية."
+    },
+    {
+      "h": "شكل الاختبار",
+      "p": "<code>assert</code> بيتأكد من شرط، ولو الشرط غلط البرنامج بيقف. في الاختبارات بنختبر الحالة الصح والحالة اللي لازم تترفض."
+    },
+    {
+      "h": "أربعة اختبارات حماية",
+      "p": "صلاحية المورد، ترميز المخرجات، حد محاولات الدخول، ورفض العناوين الداخلية. دول بيغطوا أغلب الأخطاء اللي بتتكرر."
+    },
+    {
+      "h": "تقرير بسيط",
+      "p": "عدّ الاختبارات اللي عدّت واللي فشلت. الفشل مش مشكلة — الفشل هو اللي بيقولك فيه إيه."
+    }
+  ],
+  "example": {
+    "title": "تشغيل اختبارات الحماية",
+    "code": "def test_permission():\n    orders = {1: \"mona\"}\n    assert orders.get(1) == \"mona\"\n    assert orders.get(2) != \"mona\"\n    return True\n\ndef test_escape():\n    import html\n    assert html.escape(\"<b>\") == \"&lt;b&gt;\"\n    return True\n\nresults = [test_permission(), test_escape()]\nprint(\"عدّى:\", sum(1 for r in results if r), \"من\", len(results))",
+    "note": "كل اختبار بيرجّع True لو عدّى، والعدّاد بيقولك النتيجة بسرعة."
+  },
+  "exercises": [
+    {
+      "id": "p-04-ex1",
+      "prompt": "عندك نتائج اختبارات. اطبع عدد الاختبارات اللي عدّت.",
+      "starter": "results = [True, False, True]\n# اطبع عدد اللي عدّى\n",
+      "expected": "2",
+      "hint": "استخدم <code>sum(1 for r in results if r)</code>.",
+      "solution": "results = [True, False, True]\nprint(sum(1 for r in results if r))"
+    },
+    {
+      "id": "p-04-ex2",
+      "prompt": "اكتب اختبار بيتأكد إن النص المرمّز صح، واطبع «الاختبار عدّى» بعد ما ينجح.",
+      "starter": "import html\n\ndef test_escape():\n    # اكتب assert هنا\n    return \"الاختبار عدّى\"\n\nprint(test_escape())\n",
+      "expected": "الاختبار عدّى",
+      "hint": "استخدم <code>assert html.escape(\"<b>\") == \"&lt;b&gt;\"</code>.",
+      "solution": "import html\n\ndef test_escape():\n    assert html.escape(\"<b>\") == \"&lt;b&gt;\"\n    return \"الاختبار عدّى\"\n\nprint(test_escape())"
+    }
+  ],
+  "quiz": [
+    {
+      "q": "إيه فايدة اختبار الحماية؟",
+      "options": [
+        "بيبطّأ النشر",
+        "بيكشف رجوع الخطأ بعد أي تعديل",
+        "بيزود حجم الكود",
+        "مش مفيد"
+      ],
+      "answer": 1,
+      "explain": "الاختبار بيمسك الانحدار في الحماية قبل ما يوصل للمستخدمين."
+    },
+    {
+      "q": "إيه أهم اختبار في قائمة الحماية؟",
+      "options": [
+        "اختبار السرعة",
+        "اختبار الحالة اللي لازم تترفض",
+        "اختبار الشكل",
+        "اختبار عدد الملفات"
+      ],
+      "answer": 1,
+      "explain": "الحالة المرفوضة هي اللي بتكشف غياب الفحص."
+    }
+  ],
+  "flow": [
+    {
+      "type": "predict",
+      "title": "اختبار بيفشل",
+      "lead": "الاختبار اللي بيفشل بيقولك فيه مشكلة، ومش بيكسر البرنامج.",
+      "code": "def test_escape():\n    import html\n    return html.escape(\"<b>\") == \"&lt;b&gt;\"\n\ndef test_bad():\n    return html.escape(\"<b>\") == \"<b>\"\n\nprint(test_escape())\nprint(test_bad())",
+      "question": "إيه اللي هيظهر؟",
+      "options": [
+        "True ثم False",
+        "False ثم True",
+        "True ثم True",
+        "خطأ"
+      ],
+      "answer": 0,
+      "wrongHint": "الترميز بيغيّر الرموز، فالمقارنة بالشكل الخام بترجع False."
+    },
+    {
+      "type": "run",
+      "title": "تشغيل مجموعة اختبارات",
+      "lead": "كل اختبار بيرجّع True لو عدّى، والعدّاد بيجمع النتيجة.",
+      "code": "import html\n\ndef test_permission():\n    orders = {1: \"mona\"}\n    assert orders.get(1) == \"mona\"\n    assert orders.get(2) != \"mona\"\n    return True\n\ndef test_escape():\n    assert html.escape(\"<b>\") == \"&lt;b&gt;\"\n    return True\n\nresults = [test_permission(), test_escape()]\nprint(\"عدّى:\", sum(1 for r in results if r), \"من\", len(results))",
+      "after": "الاختبارين عدّوا، والعدّاد بيقول 2 من 2 — ده اللي بيتشغّل كل مرة قبل النشر."
+    },
+    {
+      "type": "edit",
+      "title": "جرّب انت",
+      "lead": "اكتب assert للترميز وارجع «الاختبار عدّى».",
+      "task": "assert ثم return.",
+      "starter": "",
+      "check": "nonempty",
+      "hint": "assert html.escape(\"<b>\") == \"&lt;b&gt;\"."
+    },
+    {
+      "type": "edit",
+      "title": "دورك: اختبار يعدّي",
+      "lead": "من غير مساعدة: اطبع «الاختبار عدّى».",
+      "ex": "p-04-ex2",
+      "task": "المطلوب جملة واحدة.",
+      "expected": "الاختبار عدّى",
+      "hint": "assert صحيح وبعده return للنص."
+    },
+    {
+      "type": "note",
+      "title": "خلاصة الدرس",
+      "html": "<ul class=\"flow-list\"><li>اختبارات الحماية بتتكتب مرة وتشتغل كل مرة.</li><li>اختبر الحالة المسموحة والحالة المرفوضة.</li><li>عدّاد بسيط بيقولك النتيجة قبل أي نشر.</li></ul>"
+    }
+  ]
+},
 
-{"id": "p-05", "title": "مشروع ٥: سبام المكالمات والرسائل وسقوط السيرفر", "level": "مشروع", "minutes": 30, "goal": "تبعت حملة سبام على شبكة موبايل وهمية، تشوف العدّاد والسبب، تظبط الدفاع، وتعيد الحملة وتشوف الفرق. ونفس الحكاية مع سيرفر افتراضي تحت ضغط طلبات.", "sections": [{"h": "الشبكة الوهمية اللي هتشتغل عليها", "p": "فيه شبكة موبايل كاملة جوه الصفحة: تلات أرقام وهمية (مفيش رقم حقيقي واحد)، ولكل رقم سمعة. بوابة الرسائل وبوابة المكالمات بتمشي على نفس الأرقام دي. أي حملة بتبعتها بتتحسب هنا وبس: مفيش أي رسالة ولا مكالمة بتطلع من جهازك، ومفيش أي طلب شبكة.", "code": "NETWORK = {\n    \"01000000001\": \"جيد\",\n    \"01000000002\": \"جيد\",\n    \"01000000003\": \"سيء\",\n}\n\nCAMPAIGN = [\n    (\"01000000001\", \"مبروك! كسبت جوايز، اضغط هنا\"),\n    (\"01000000001\", \"مبروك! كسبت جوايز، اضغط هنا\"),\n    (\"01000000001\", \"مبروك! كسبت جوايز، اضغط هنا\"),\n    (\"01000000002\", \"عرض خاص\"),\n    (\"01000000002\", \"عرض خاص\"),\n    (\"01000000003\", \"مبروك! كسبت جوايز\"),\n]\n\ndef send(messages, defense=None):\n    per_number = {}\n    passed = 0\n    blocked = []\n    for number, text in messages:\n        per_number[number] = per_number.get(number, 0) + 1\n        reason = None\n        if defense:\n            if per_number[number] > defense[\"max_per_number\"]:\n                reason = \"rate limit\"\n            elif any(w in text for w in defense[\"blocked_words\"]):\n                reason = \"محتوى مرفوض\"\n            elif NETWORK[number] == \"سيء\" and defense[\"skip_bad_reputation\"]:\n                reason = \"سمعة الرقم\"\n        if reason:\n            blocked.append((number, reason))\n        else:\n            passed += 1\n    return passed, blocked\n\nprint(NETWORK)"}, {"h": "الحملة والعدّاد", "p": "الحملة عبارة عن قائمة (رقم، نص). دالة <code>send</code> بتحسب لكل رقم كام رسالة، وبترجّع اللي عدّى واللي اتمنع مع سبب المنع. من غير دفاع، كل حاجة بتعدّي.", "code": "NETWORK = {\n    \"01000000001\": \"جيد\",\n    \"01000000002\": \"جيد\",\n    \"01000000003\": \"سيء\",\n}\n\nCAMPAIGN = [\n    (\"01000000001\", \"مبروك! كسبت جوايز، اضغط هنا\"),\n    (\"01000000001\", \"مبروك! كسبت جوايز، اضغط هنا\"),\n    (\"01000000001\", \"مبروك! كسبت جوايز، اضغط هنا\"),\n    (\"01000000002\", \"عرض خاص\"),\n    (\"01000000002\", \"عرض خاص\"),\n    (\"01000000003\", \"مبروك! كسبت جوايز\"),\n]\n\ndef send(messages, defense=None):\n    per_number = {}\n    passed = 0\n    blocked = []\n    for number, text in messages:\n        per_number[number] = per_number.get(number, 0) + 1\n        reason = None\n        if defense:\n            if per_number[number] > defense[\"max_per_number\"]:\n                reason = \"rate limit\"\n            elif any(w in text for w in defense[\"blocked_words\"]):\n                reason = \"محتوى مرفوض\"\n            elif NETWORK[number] == \"سيء\" and defense[\"skip_bad_reputation\"]:\n                reason = \"سمعة الرقم\"\n        if reason:\n            blocked.append((number, reason))\n        else:\n            passed += 1\n    return passed, blocked\n\n\npassed, blocked = send(CAMPAIGN)\nprint(\"عدّى:\", passed, \"| اتمنع:\", len(blocked))"}, {"h": "الدفاع: تلات طبقات", "p": "<b>١) حد أقصى لكل رقم</b>: الرقم اللي بياخد رسايل أكتر من الطبيعي بيتقفل. <b>٢) فلتر محتوى</b>: كلمات الاحتيال المعروفة بتترفض. <b>٣) سمعة الرقم</b>: الأرقام المعروفة بالسبام بتتخطى من الأول. الطبقات دي بتشتغل مع بعض، مش واحدة بس.", "code": "NETWORK = {\n    \"01000000001\": \"جيد\",\n    \"01000000002\": \"جيد\",\n    \"01000000003\": \"سيء\",\n}\n\nCAMPAIGN = [\n    (\"01000000001\", \"مبروك! كسبت جوايز، اضغط هنا\"),\n    (\"01000000001\", \"مبروك! كسبت جوايز، اضغط هنا\"),\n    (\"01000000001\", \"مبروك! كسبت جوايز، اضغط هنا\"),\n    (\"01000000002\", \"عرض خاص\"),\n    (\"01000000002\", \"عرض خاص\"),\n    (\"01000000003\", \"مبروك! كسبت جوايز\"),\n]\n\ndef send(messages, defense=None):\n    per_number = {}\n    passed = 0\n    blocked = []\n    for number, text in messages:\n        per_number[number] = per_number.get(number, 0) + 1\n        reason = None\n        if defense:\n            if per_number[number] > defense[\"max_per_number\"]:\n                reason = \"rate limit\"\n            elif any(w in text for w in defense[\"blocked_words\"]):\n                reason = \"محتوى مرفوض\"\n            elif NETWORK[number] == \"سيء\" and defense[\"skip_bad_reputation\"]:\n                reason = \"سمعة الرقم\"\n        if reason:\n            blocked.append((number, reason))\n        else:\n            passed += 1\n    return passed, blocked\n\n\ndefense = {\"max_per_number\": 1, \"blocked_words\": [\"كسبت\", \"جوايز\", \"اضغط هنا\"], \"skip_bad_reputation\": True}\n\npassed, blocked = send(CAMPAIGN, defense)\nprint(\"عدّى:\", passed, \"| اتمنع:\", len(blocked))\nfor number, reason in blocked:\n    print(number, \"->\", reason)"}, {"h": "سيرفر افتراضي تحت ضغط", "p": "نفس الفكرة على السيرفر: كل ثانية بيوصل عدد طلبات، والحمل بيزيد. لو الحمل عدّى السعة، السيرفر بيسقط ويرفض الطلبات (503). لما الضغط يهدى بيرجع تاني. جرّب تشغّل الضغط من غير دفاع، وبعدين بحد أقصى للطلبات لكل مصدر.", "code": "def simulate(seconds, per_second, capacity, defense_limit=None):\n    load = 0\n    ok = limited = dropped = 0\n    down_at = None\n    for s in range(1, seconds + 1):\n        incoming = per_second\n        if defense_limit is not None:\n            allowed = min(incoming, defense_limit)\n            limited += incoming - allowed\n        else:\n            allowed = incoming\n        load += allowed\n        if load > capacity and down_at is None:\n            down_at = s\n        if down_at is not None:\n            dropped += allowed\n            load = 0\n        else:\n            ok += allowed\n            load = max(0, load - 1)\n    return {\"ok\": ok, \"limited\": limited, \"dropped\": dropped, \"down_at\": down_at}\n\n\nprint(\"من غير دفاع:\", simulate(seconds=5, per_second=3, capacity=4))\nprint(\"مع حد أقصى:\", simulate(seconds=5, per_second=3, capacity=4, defense_limit=1))"}, {"h": "إيه اللي اتعلمته هنا", "p": "الدفاع الحقيقي ضد السبام والإغراق مش إعداد واحد: حد للمعدل، وفلتر محتوى، وسمعة، وتأخير متزايد للمشبوه، ومراقبة. والأهم: تقدر تقيس الفرق. العدّاد قبل وبعد هو الدليل إن الدفاع شغال، مش الإحساس."}], "example": {"title": "شغّل الحملة قبل الدفاع وبعده", "code": "NETWORK = {\n    \"01000000001\": \"جيد\",\n    \"01000000002\": \"جيد\",\n    \"01000000003\": \"سيء\",\n}\n\nCAMPAIGN = [\n    (\"01000000001\", \"مبروك! كسبت جوايز، اضغط هنا\"),\n    (\"01000000001\", \"مبروك! كسبت جوايز، اضغط هنا\"),\n    (\"01000000001\", \"مبروك! كسبت جوايز، اضغط هنا\"),\n    (\"01000000002\", \"عرض خاص\"),\n    (\"01000000002\", \"عرض خاص\"),\n    (\"01000000003\", \"مبروك! كسبت جوايز\"),\n]\n\ndef send(messages, defense=None):\n    per_number = {}\n    passed = 0\n    blocked = []\n    for number, text in messages:\n        per_number[number] = per_number.get(number, 0) + 1\n        reason = None\n        if defense:\n            if per_number[number] > defense[\"max_per_number\"]:\n                reason = \"rate limit\"\n            elif any(w in text for w in defense[\"blocked_words\"]):\n                reason = \"محتوى مرفوض\"\n            elif NETWORK[number] == \"سيء\" and defense[\"skip_bad_reputation\"]:\n                reason = \"سمعة الرقم\"\n        if reason:\n            blocked.append((number, reason))\n        else:\n            passed += 1\n    return passed, blocked\n\n\nbefore_passed, before_blocked = send(CAMPAIGN)\nprint(\"قبل الدفاع: عدّى\", before_passed, \"| اتمنع\", len(before_blocked))\n\ndefense = {\"max_per_number\": 1, \"blocked_words\": [\"كسبت\", \"جوايز\", \"اضغط هنا\"], \"skip_bad_reputation\": True}\nafter_passed, after_blocked = send(CAMPAIGN, defense)\nprint(\"بعد الدفاع: عدّى\", after_passed, \"| اتمنع\", len(after_blocked))\nfor number, reason in after_blocked:\n    print(number, \"->\", reason)", "note": "كل ده حساب جوه الصفحة على أرقام وهمية. مفيش أي إرسال حقيقي لأي رقم."}, "exercises": [{"id": "p-05-ex1", "prompt": "ابعت الحملة من غير أي دفاع، واطبع النتيجة بالشكل: <code>عدّى: X | اتمنع: Y</code>", "starter": "NETWORK = {\n    \"01000000001\": \"جيد\",\n    \"01000000002\": \"جيد\",\n    \"01000000003\": \"سيء\",\n}\n\nCAMPAIGN = [\n    (\"01000000001\", \"مبروك! كسبت جوايز، اضغط هنا\"),\n    (\"01000000001\", \"مبروك! كسبت جوايز، اضغط هنا\"),\n    (\"01000000001\", \"مبروك! كسبت جوايز، اضغط هنا\"),\n    (\"01000000002\", \"عرض خاص\"),\n    (\"01000000002\", \"عرض خاص\"),\n    (\"01000000003\", \"مبروك! كسبت جوايز\"),\n]\n\ndef send(messages, defense=None):\n    per_number = {}\n    passed = 0\n    blocked = []\n    for number, text in messages:\n        per_number[number] = per_number.get(number, 0) + 1\n        reason = None\n        if defense:\n            if per_number[number] > defense[\"max_per_number\"]:\n                reason = \"rate limit\"\n            elif any(w in text for w in defense[\"blocked_words\"]):\n                reason = \"محتوى مرفوض\"\n            elif NETWORK[number] == \"سيء\" and defense[\"skip_bad_reputation\"]:\n                reason = \"سمعة الرقم\"\n        if reason:\n            blocked.append((number, reason))\n        else:\n            passed += 1\n    return passed, blocked\n\n\npassed, blocked = send(CAMPAIGN)\n# اطبع النتيجة هنا", "expected": "عدّى: 6 | اتمنع: 0", "hint": "من غير دفاع مفيش أي فلتر، فكل رسالة في الحملة بتعدّي.", "solution": "NETWORK = {\n    \"01000000001\": \"جيد\",\n    \"01000000002\": \"جيد\",\n    \"01000000003\": \"سيء\",\n}\n\nCAMPAIGN = [\n    (\"01000000001\", \"مبروك! كسبت جوايز، اضغط هنا\"),\n    (\"01000000001\", \"مبروك! كسبت جوايز، اضغط هنا\"),\n    (\"01000000001\", \"مبروك! كسبت جوايز، اضغط هنا\"),\n    (\"01000000002\", \"عرض خاص\"),\n    (\"01000000002\", \"عرض خاص\"),\n    (\"01000000003\", \"مبروك! كسبت جوايز\"),\n]\n\ndef send(messages, defense=None):\n    per_number = {}\n    passed = 0\n    blocked = []\n    for number, text in messages:\n        per_number[number] = per_number.get(number, 0) + 1\n        reason = None\n        if defense:\n            if per_number[number] > defense[\"max_per_number\"]:\n                reason = \"rate limit\"\n            elif any(w in text for w in defense[\"blocked_words\"]):\n                reason = \"محتوى مرفوض\"\n            elif NETWORK[number] == \"سيء\" and defense[\"skip_bad_reputation\"]:\n                reason = \"سمعة الرقم\"\n        if reason:\n            blocked.append((number, reason))\n        else:\n            passed += 1\n    return passed, blocked\n\n\npassed, blocked = send(CAMPAIGN)\nprint(\"عدّى:\", passed, \"| اتمنع:\", len(blocked))"}, {"id": "p-05-ex2", "prompt": "شغّل نفس الحملة مع الدفاع (حد أقصى رسالة واحدة لكل رقم، فلتر الكلمات، وتخطي الأرقام السيئة)، واطبع <code>عدّى: X | اتمنع: Y</code>", "starter": "NETWORK = {\n    \"01000000001\": \"جيد\",\n    \"01000000002\": \"جيد\",\n    \"01000000003\": \"سيء\",\n}\n\nCAMPAIGN = [\n    (\"01000000001\", \"مبروك! كسبت جوايز، اضغط هنا\"),\n    (\"01000000001\", \"مبروك! كسبت جوايز، اضغط هنا\"),\n    (\"01000000001\", \"مبروك! كسبت جوايز، اضغط هنا\"),\n    (\"01000000002\", \"عرض خاص\"),\n    (\"01000000002\", \"عرض خاص\"),\n    (\"01000000003\", \"مبروك! كسبت جوايز\"),\n]\n\ndef send(messages, defense=None):\n    per_number = {}\n    passed = 0\n    blocked = []\n    for number, text in messages:\n        per_number[number] = per_number.get(number, 0) + 1\n        reason = None\n        if defense:\n            if per_number[number] > defense[\"max_per_number\"]:\n                reason = \"rate limit\"\n            elif any(w in text for w in defense[\"blocked_words\"]):\n                reason = \"محتوى مرفوض\"\n            elif NETWORK[number] == \"سيء\" and defense[\"skip_bad_reputation\"]:\n                reason = \"سمعة الرقم\"\n        if reason:\n            blocked.append((number, reason))\n        else:\n            passed += 1\n    return passed, blocked\n\n\ndefense = {\"max_per_number\": 1, \"blocked_words\": [\"كسبت\", \"جوايز\", \"اضغط هنا\"], \"skip_bad_reputation\": True}\npassed, blocked = send(CAMPAIGN, defense)\n# اطبع النتيجة هنا", "expected": "عدّى: 1 | اتمنع: 5", "hint": "رسالة «عرض خاص» للرقم التاني هي الوحيدة اللي بتعدّي. الباقي: محتوى مرفوض أو تعدّى الحد.", "solution": "NETWORK = {\n    \"01000000001\": \"جيد\",\n    \"01000000002\": \"جيد\",\n    \"01000000003\": \"سيء\",\n}\n\nCAMPAIGN = [\n    (\"01000000001\", \"مبروك! كسبت جوايز، اضغط هنا\"),\n    (\"01000000001\", \"مبروك! كسبت جوايز، اضغط هنا\"),\n    (\"01000000001\", \"مبروك! كسبت جوايز، اضغط هنا\"),\n    (\"01000000002\", \"عرض خاص\"),\n    (\"01000000002\", \"عرض خاص\"),\n    (\"01000000003\", \"مبروك! كسبت جوايز\"),\n]\n\ndef send(messages, defense=None):\n    per_number = {}\n    passed = 0\n    blocked = []\n    for number, text in messages:\n        per_number[number] = per_number.get(number, 0) + 1\n        reason = None\n        if defense:\n            if per_number[number] > defense[\"max_per_number\"]:\n                reason = \"rate limit\"\n            elif any(w in text for w in defense[\"blocked_words\"]):\n                reason = \"محتوى مرفوض\"\n            elif NETWORK[number] == \"سيء\" and defense[\"skip_bad_reputation\"]:\n                reason = \"سمعة الرقم\"\n        if reason:\n            blocked.append((number, reason))\n        else:\n            passed += 1\n    return passed, blocked\n\n\ndefense = {\"max_per_number\": 1, \"blocked_words\": [\"كسبت\", \"جوايز\", \"اضغط هنا\"], \"skip_bad_reputation\": True}\npassed, blocked = send(CAMPAIGN, defense)\nprint(\"عدّى:\", passed, \"| اتمنع:\", len(blocked))"}, {"id": "p-05-ex3", "prompt": "شغّل ضغط طلبات على السيرفر من غير دفاع (3 طلبات كل ثانية لمدة 5 ثواني، والسعة 4)، واطبع الثانية اللي السيرفر سقط فيها بالشكل: <code>السيرفر سقط في الثانية: N</code>", "starter": "def simulate(seconds, per_second, capacity, defense_limit=None):\n    load = 0\n    ok = limited = dropped = 0\n    down_at = None\n    for s in range(1, seconds + 1):\n        incoming = per_second\n        if defense_limit is not None:\n            allowed = min(incoming, defense_limit)\n            limited += incoming - allowed\n        else:\n            allowed = incoming\n        load += allowed\n        if load > capacity and down_at is None:\n            down_at = s\n        if down_at is not None:\n            dropped += allowed\n            load = 0\n        else:\n            ok += allowed\n            load = max(0, load - 1)\n    return {\"ok\": ok, \"limited\": limited, \"dropped\": dropped, \"down_at\": down_at}\n\n\nr = simulate(seconds=5, per_second=3, capacity=4)\n# اطبع الثانية اللي سقط فيها", "expected": "السيرفر سقط في الثانية: 2", "hint": "في الثانية الأولى الحمل 3 (تحت السعة). في التانية الحمل بيزيد فوق 4 فيسقط.", "solution": "def simulate(seconds, per_second, capacity, defense_limit=None):\n    load = 0\n    ok = limited = dropped = 0\n    down_at = None\n    for s in range(1, seconds + 1):\n        incoming = per_second\n        if defense_limit is not None:\n            allowed = min(incoming, defense_limit)\n            limited += incoming - allowed\n        else:\n            allowed = incoming\n        load += allowed\n        if load > capacity and down_at is None:\n            down_at = s\n        if down_at is not None:\n            dropped += allowed\n            load = 0\n        else:\n            ok += allowed\n            load = max(0, load - 1)\n    return {\"ok\": ok, \"limited\": limited, \"dropped\": dropped, \"down_at\": down_at}\n\n\nr = simulate(seconds=5, per_second=3, capacity=4)\nprint(\"السيرفر سقط في الثانية:\", r[\"down_at\"])"}, {"id": "p-05-ex4", "prompt": "شغّل نفس الضغط بس بحد أقصى طلب واحد كل ثانية لكل مصدر، واطبع هل السيرفر فضل شغال (True/False) بالشكل: <code>السيرفر فضل شغال: ...</code>", "starter": "def simulate(seconds, per_second, capacity, defense_limit=None):\n    load = 0\n    ok = limited = dropped = 0\n    down_at = None\n    for s in range(1, seconds + 1):\n        incoming = per_second\n        if defense_limit is not None:\n            allowed = min(incoming, defense_limit)\n            limited += incoming - allowed\n        else:\n            allowed = incoming\n        load += allowed\n        if load > capacity and down_at is None:\n            down_at = s\n        if down_at is not None:\n            dropped += allowed\n            load = 0\n        else:\n            ok += allowed\n            load = max(0, load - 1)\n    return {\"ok\": ok, \"limited\": limited, \"dropped\": dropped, \"down_at\": down_at}\n\n\nr = simulate(seconds=5, per_second=3, capacity=4, defense_limit=1)\n# اطبع هل فضل شغال", "expected": "السيرفر فضل شغال: True", "hint": "لو الحد الأقصى 1، الحمل مش بيعدّي السعة، فمفيش سقوط. الزيادة بتترفض بـ 429 قبل ما توصل.", "solution": "def simulate(seconds, per_second, capacity, defense_limit=None):\n    load = 0\n    ok = limited = dropped = 0\n    down_at = None\n    for s in range(1, seconds + 1):\n        incoming = per_second\n        if defense_limit is not None:\n            allowed = min(incoming, defense_limit)\n            limited += incoming - allowed\n        else:\n            allowed = incoming\n        load += allowed\n        if load > capacity and down_at is None:\n            down_at = s\n        if down_at is not None:\n            dropped += allowed\n            load = 0\n        else:\n            ok += allowed\n            load = max(0, load - 1)\n    return {\"ok\": ok, \"limited\": limited, \"dropped\": dropped, \"down_at\": down_at}\n\n\nr = simulate(seconds=5, per_second=3, capacity=4, defense_limit=1)\nprint(\"السيرفر فضل شغال:\", r[\"down_at\"] is None)"}], "quiz": [{"q": "ليه فلتر الكلمات لوحده مش كفاية ضد السبام؟", "options": ["لأنه بطيء", "لأن السبام بيغيّر صياغته، فلازم حد للمعدل وسمعة كمان", "لأنه بيوقف الموقع", "لأنه مش موجود"], "answer": 1, "explain": "الكلمات بتتغيّر بسرعة. الحد للمعدل والسمعة بيمسكوا السلوك نفسه مش الكلمة."}, {"q": "إيه أول حاجة تمنع بيها سقوط سيرفر تحت ضغط؟", "options": ["تزوّد السعة بس", "حد للمعدل لكل مصدر عشان الزيادة تترفض قبل السيرفر", "تطفيه وتشغّله", "تحذف اللوجات"], "answer": 1, "explain": "تحديد المعدل بيحمي السيرفر قبل ما الحمل يوصله. زيادة السعة لوحدها بتأجل المشكلة."}]}
+{
+  "id": "p-05",
+  "title": "مشروع ٥: حدّ المعدل ومراقبة الضغط",
+  "level": "مشروع",
+  "minutes": 18,
+  "goal": "تحمي خدمتك من الضغط الزائد بحدود معدل وتنبيهات، من غير محاكاة أي ضغط حقيقي.",
+  "sections": [
+    {
+      "h": "الفكرة: نافذة وعدّاد",
+      "p": "بنعدّ الطلبات في نافذة زمنية لكل عنوان. لو العدّاد تعدّى الحد، بنرفض الطلبات الزيادة لحد ما النافذة تخلص. الحساب هنا على بيانات وهمية بدون أي طلب حقيقي."
+    },
+    {
+      "h": "الحد المناسب",
+      "p": "الحد بيعتمد على العملية: تسجيل الدخول حد صغير، وقراءة الصفحات حد أكبر. الحد الواحد لكل حاجة بيأذي المستخدم أو مايحميش الخدمة."
+    },
+    {
+      "h": "رد واضح",
+      "p": "الرد عند التجاوز بيبقى حالة <code>429</code> مع رسالة عامة، ومن غير تفاصيل عن النظام."
+    },
+    {
+      "h": "تنبيه قبل السقوط",
+      "p": "الأفضل تنبيه عند اقتراب الحد (مثلاً 80%) بدل انتظار السقوط. المراقبة جزء من الحماية."
+    }
+  ],
+  "example": {
+    "title": "عدّاد نافذة بسيط",
+    "code": "LIMIT = 3\nWINDOW = 60\n\nhits = {}\n\ndef allow(ip, now):\n    window_start = now - (now % WINDOW)\n    key = (ip, window_start)\n    hits[key] = hits.get(key, 0) + 1\n    return hits[key] <= LIMIT\n\nfor t in [0, 5, 10, 15]:\n    print(t, \"مسموح\" if allow(\"10.0.0.5\", t) else \"مرفوض 429\")",
+    "note": "نفس العنوان بياخد ثلاث طلبات في النافذة، والرابع بيترفض — كله حساب على أرقام، مفيش طلبات حقيقية."
+  },
+  "exercises": [
+    {
+      "id": "p-05-ex1",
+      "prompt": "اطبع عدد الطلبات المسموحة في النافذة (الحد = 3).",
+      "starter": "LIMIT = 3\nrequests = [1, 2, 3, 4, 5]\n# اطبع عدد المسموح\n",
+      "expected": "3",
+      "hint": "المسموح = أقل من أو يساوي الحد.",
+      "solution": "LIMIT = 3\nrequests = [1, 2, 3, 4, 5]\nprint(min(LIMIT, len(requests)))"
+    },
+    {
+      "id": "p-05-ex2",
+      "prompt": "لو العدّاد تعدّى الحد، اطبع كود الرفض <code>429</code>، وإلا اطبع <code>200</code>.",
+      "starter": "count = 4\nLIMIT = 3\n\n# اطبع كود الحالة\n",
+      "expected": "429",
+      "hint": "قارن <code>count &gt; LIMIT</code>.",
+      "solution": "count = 4\nLIMIT = 3\n\nif count > LIMIT:\n    print(429)\nelse:\n    print(200)"
+    }
+  ],
+  "quiz": [
+    {
+      "q": "إيه اللي بيمنع الضغط الزائد؟",
+      "options": [
+        "زيادة عدد السيرفرات بس",
+        "حد معدل لكل عنوان في نافذة زمنية",
+        "تغيير الألوان",
+        "حذف السجلات"
+      ],
+      "answer": 1,
+      "explain": "حد المعدل بيوزّع الحمل ويحمي الخدمة، والتوسع مكمل مش بديل."
+    },
+    {
+      "q": "إيه الكود الصح عند تجاوز الحد؟",
+      "options": [
+        "200",
+        "404",
+        "429",
+        "500"
+      ],
+      "answer": 2,
+      "explain": "429 Too Many Requests هو الرد القياسي."
+    }
+  ],
+  "flow": [
+    {
+      "type": "predict",
+      "title": "إمتى بيترفض",
+      "lead": "الحد ثلاثة في النافذة، فإمتى الطلب الرابع؟",
+      "code": "LIMIT = 3\ncount = 0\n\nfor i in range(4):\n    count += 1\n    print(i + 1, \"مسموح\" if count <= LIMIT else \"429\")",
+      "question": "إيه اللي هيظهر في السطر الرابع؟",
+      "options": [
+        "429 لأن العدّاد تعدّى الحد",
+        "مسموح",
+        "خطأ",
+        "200"
+      ],
+      "answer": 0,
+      "wrongHint": "الحد ثلاثة، فالطلب الرابع بيتجاوزه."
+    },
+    {
+      "type": "run",
+      "title": "نافذة زمنية",
+      "lead": "النافذة بتتقسم على الوقت، والعدّاد بيبدأ من جديد في كل نافذة.",
+      "code": "LIMIT = 3\nWINDOW = 60\nhits = {}\n\ndef allow(ip, now):\n    start = now - (now % WINDOW)\n    key = (ip, start)\n    hits[key] = hits.get(key, 0) + 1\n    return hits[key] <= LIMIT\n\nfor t in [0, 5, 10, 15]:\n    print(t, \"مسموح\" if allow(\"10.0.0.5\", t) else \"429\")\nprint(\"العدّادات:\", hits)",
+      "after": "ثلاث طلبات عدّوا والرابع اترفض، والعدّاد مربوط بنافذة الوقت."
+    },
+    {
+      "type": "edit",
+      "title": "جرّب انت",
+      "lead": "اطبع 429 لو العدّاد تعدّى الحد.",
+      "task": "شرط ثم طباعة.",
+      "starter": "",
+      "check": "nonempty",
+      "hint": "if count > LIMIT: print(429) else: print(200)."
+    },
+    {
+      "type": "edit",
+      "title": "دورك: كود الرفض",
+      "lead": "من غير مساعدة: اطبع كود الحالة.",
+      "ex": "p-05-ex2",
+      "task": "المطلوب رقم واحد.",
+      "expected": "429",
+      "hint": "قارن العدّاد بالحد."
+    },
+    {
+      "type": "note",
+      "title": "خلاصة الدرس",
+      "html": "<ul class=\"flow-list\"><li>حد معدل لكل عنوان في نافذة زمنية، ورد 429 عند التجاوز.</li><li>حدود مختلفة حسب نوع العملية، وتنبيه عند اقتراب الحد.</li><li>كل الحساب على بيانات وهمية — مفيش أي ضغط أو طلبات حقيقية.</li></ul>"
+    }
+  ]
+}
   ]
 };

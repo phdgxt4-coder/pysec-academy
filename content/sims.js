@@ -29,10 +29,6 @@ window.PYSEC_SIMS = {
     title: "مستودع اتسرّب منه مفتاح",
     subtitle: "افحص وصلّح بنفسك"
   },
-  "p-02": { kind: "sqli", title: "صفحة دخول فيها ثغرة حقن SQL", subtitle: "هجوم على التطبيق بتاعك (محاكاة)" },
-  "p-03": { kind: "xss", title: "تعليق فيه كود — XSS", subtitle: "نفس التعليق في كود ضعيف وكود آمن" },
-  "p-04": { kind: "sqli", title: "أعِد نفس الهجوم بعد التحصين", subtitle: "الاستعلام المُعامَل بيقفل الثغرة" },
-  "p-05": { kind: "campaign", scenario: "mobile", title: "شبكة SIM وهمية: سبام رسائل ومكالمات", subtitle: "أرقام افتراضية وبوابتان منفصلتان" },
   "sec-06": { kind: "flood", title: "الطلب والاستجابة تحت الحمل", subtitle: "شوف الردود واللوج" },
   "sec-16": { kind: "flood", title: "لوج حادثة حقيقية", subtitle: "اقرا اللوج واستنتج إيه اللي حصل" },
   "sec-12": { kind: "campaign", scenario: "auth", title: "بوابة دخول تدريبية", subtitle: "تخمين كلمات مرور ومفتاح مسرّب" },
