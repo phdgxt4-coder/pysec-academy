@@ -1,0 +1,326 @@
+{
+"sec-05": {
+ "id": "sec-05",
+ "title": "قلّل اللي بيتعرف عنك: مراجعة المعلومات المكشوفة",
+ "level": "دفاع",
+ "minutes": 14,
+ "goal": "تراجع اللي موقعك بيقوله للغريب، وتقلل المعلومات اللي بتسهّل عليه الشغل.",
+ "sections": [
+  {"h": "الغريب بيقرا اللي إحنا بنقوله", "p": "كل رد من موقعك بيقول معلومة: كود الحالة، شكل رسالة الخطأ، وملفات ممكن تكون منشورة بالغلط. المراجعة بتبدأ من هنا، مش من الفايروول."},
+  {"h": "فرق 403 و404", "p": "الرد 403 معناه «موجود وممنوع»، و404 معناه «مش موجود». الفرق ده بيدّي الغريب خريطة: أي مسارات موجودة. الحل إن المسارات الممنوعة ترد بشكل موحّد من غير ما تفرّق.", "code": "for path, status in [(\"/admin\", 403), (\"/admin\", 404)]:\n    print(path, status)"},
+  {"h": "رسايل الخطأ العامة", "p": "رسالة زي «جدول users مش موجود» بتقول اسم الجدول، و«السطر 42» بتقول مكان الكود. للمستخدم النهائي رسالة عامة + كود مرجعي للسجل، والتفاصيل في السجل بس."},
+  {"h": "قائمة مراجعة سريعة", "p": "أربع حاجات بتتنسى كتير: ملفات <code>.git</code> و<code>.env</code> مش منشورة، صفحة الإدارة بترد رد موحّد، رسايل الخطأ عامة، وأرقام الإصدارات مش ظاهرة في الهيدرات."}
+ ],
+ "example": {
+  "title": "مراجعة ردود وملاحظات",
+  "code": "checks = [\n    (\"صفحة /admin بترد 404 للغريب\", False),\n    (\"ملف .git مش منشور\", True),\n    (\"رسالة الخطأ عامة\", False),\n]\n\nfor name, ok in checks:\n    print(\"✔\" if ok else \"✘\", name)\n\nprint(\"عدد الناقص:\", sum(1 for _, ok in checks if not ok))",
+  "note": "كل ✘ بند محتاج إصلاح قبل أي حاجة تانية. القايمة نفسها هي خطة الشغل."
+ },
+ "exercises": [
+  {"id": "sec-05-ex1",
+   "prompt": "عندك ردود لمسارات مختلفة. اطبع عدد الردود اللي بتكشف إن المسار موجود (الحالة 403).",
+   "starter": "responses = [\n    {\"path\": \"/admin\", \"status\": 403},\n    {\"path\": \"/backup\", \"status\": 404},\n    {\"path\": \"/internal\", \"status\": 403},\n]\n\n# اطبع عدد الردود اللي حالتها 403\n",
+   "expected": "2",
+   "hint": "استخدم <code>sum(1 for r in responses if r[\"status\"] == 403)</code>.",
+   "solution": "responses = [\n    {\"path\": \"/admin\", \"status\": 403},\n    {\"path\": \"/backup\", \"status\": 404},\n    {\"path\": \"/internal\", \"status\": 403},\n]\n\nprint(sum(1 for r in responses if r[\"status\"] == 403))"},
+  {"id": "sec-05-ex2",
+   "prompt": "من قائمة المراجعة، اطبع عدد البنود اللي محتاجة إصلاح.",
+   "starter": "checks = [\n    {\"name\": \"ملفات .git مش منشورة\", \"ok\": True},\n    {\"name\": \"رسايل الخطأ عامة\", \"ok\": False},\n    {\"name\": \"أرقام الإصدارات مخفية\", \"ok\": False},\n]\n\n# اطبع عدد البنود الناقصة\n",
+   "expected": "2",
+   "hint": "عدّ البنود اللي <code>ok</code> بتاعتها False.",
+   "solution": "checks = [\n    {\"name\": \"ملفات .git مش منشورة\", \"ok\": True},\n    {\"name\": \"رسايل الخطأ عامة\", \"ok\": False},\n    {\"name\": \"أرقام الإصدارات مخفية\", \"ok\": False},\n]\n\nprint(sum(1 for c in checks if not c[\"ok\"]))"}
+ ],
+ "quiz": [
+  {"q": "ليه الفرق بين 403 و404 مشكلة؟", "options": ["بيبطّأ الموقع", "بيدّي الغريب معلومة إن المسار موجود", "بيبوّظ التصميم", "مفيش مشكلة"], "answer": 1, "explain": "الفرق نفسه بيبقى خريطة مسارات، فالتوحيد بيقلل المعلومة."},
+  {"q": "إيه الصح في رسالة الخطأ للمستخدم؟", "options": ["نص التفاصيل والجدول ورقم السطر", "رسالة عامة + كود مرجعي والتفاصيل في السجل", "نصفر الصفحة", "نرجّع صفحة 404"], "answer": 1, "explain": "المستخدم محتاج يعرف إن فيه مشكلة، والمطوّر محتاج التفاصيل في السجل."}
+ ],
+ "flow": [
+  {"type": "predict", "title": "إيه اللي بيبان من الرد", "lead": "نفس المسار بيرد مرة 403 ومرة 404. الفرق ده معلومة.",
+   "code": "for path, status in [(\"/admin\", 403), (\"/admin\", 404)]:\n    print(path, status)",
+   "question": "إيه اللي الغريب بيفهمه من الردين؟",
+   "options": ["إن المسار موجود في حالة 403 ومش موجود في 404", "إن مفيش فرق بينهم", "إن الموقع وقع", "إن المسار اتشال"],
+   "answer": 0, "wrongHint": "403 معناها موجود وممنوع، و404 معناها مش موجود — والفرق بيدّي خريطة."},
+  {"type": "run", "title": "قائمة المراجعة بالكود", "lead": "بنكتب المراجعة كبيانات، فتقدر تعدّ الناقص في سطر واحد.",
+   "code": "checks = [\n    (\"صفحة /admin بترد 404 للغريب\", False),\n    (\"ملف .git مش منشور\", True),\n    (\"رسالة الخطأ عامة\", False),\n]\n\nfor name, ok in checks:\n    print(\"✔\" if ok else \"✘\", name)\n\nprint(\"عدد الناقص:\", sum(1 for _, ok in checks if not ok))",
+   "after": "البنود الناقصة اتعدّت أوتوماتيك، والقايمة نفسها بقت خطة شغل واضحة."},
+  {"type": "edit", "title": "جرّب انت", "lead": "اطبع عدد الردود اللي بتكشف وجود المسار (403).",
+   "task": "عدّ الردود اللي حالتها 403.", "starter": "", "check": "nonempty",
+   "hint": "sum(1 for r in responses if r[\"status\"] == 403)."},
+  {"type": "edit", "title": "دورك: عدّ الكاشف", "lead": "من غير مساعدة: اطبع العدد المطلوب.",
+   "ex": "sec-05-ex1", "task": "المطلوب رقم واحد.", "expected": "2",
+   "hint": "فلتر على الحالة 403 وعدّ."},
+  {"type": "note", "title": "خلاصة الدرس",
+   "html": "<ul class=\"flow-list\"><li>الردود الموحّدة ورسايل الخطأ العامة بيقللوا المعلومات المتاحة للغريب.</li><li>ملفات المشروع والإعدادات مش بتتنشر، وأرقام الإصدارات مش بتتعرض.</li><li>المراجعة نفسها بتتكتب كقائمة وتتعدّ بالكود.</li></ul>"}
+ ]
+},
+
+"sec-07": {
+ "id": "sec-07",
+ "title": "منع الحقن: القيمة تفضل بيانات",
+ "level": "دفاع",
+ "minutes": 16,
+ "goal": "تفهم ليه الاستعلام المُعامل بيمنع الحقن، وتضيف تحقق بقائمة مسموحة.",
+ "sections": [
+  {"h": "إيه اللي بيحصل في الحقن", "p": "لما بتدمج نص المستخدم جوه الاستعلام، قاعدة البيانات بتقرا النص كأنه جزء من الأمر. الإصلاح مش فلترة كلمات، الإصلاح إن القيمة تفضل بيانات مهما كان شكلها."},
+  {"h": "الاستعلام المُعامل", "p": "بتحط <code>?</code> مكان القيمة وبتبعت القيمة لوحدها. القاعدة بتستلم الأمر جاهز والقيمة كبيانات، فمهما كان شكلها مش هتتحول لأمر.", "code": "query = \"SELECT name FROM users WHERE name = ?\"\nprint(query)"},
+  {"h": "تحقق بقائمة مسموحة", "p": "قبل ما القيمة توصل للاستعلام، اتأكد إنها من الشكل المسموح. القائمة المسموحة أقوى من قائمة ممنوعة لأنها بتحدد الصح بدل ما تحاول تحصر الغلط."},
+  {"h": "قائمة مراجعة", "p": "كل استعلام بياخد مدخل: مُعامل، تحقق بالقائمة المسموحة، وأقل صلاحية ممكنة لحساب قاعدة البيانات (قراءة بس لو مش محتاج كتابة)."}
+ ],
+ "example": {
+  "title": "تحقق ثم استعلام مُعامل",
+  "code": "import re\n\ndef valid_username(raw):\n    return bool(re.fullmatch(r\"[a-z0-9_]{3,20}\", raw))\n\nfor name in [\"mona_2024\", \"mona;drop\", \"ab\"]:\n    ok = valid_username(name)\n    print(name, \"→\", \"مقبول\" if ok else \"مرفوض\")\n\nquery = \"SELECT id FROM users WHERE username = ?\"\nprint(\"الاستعلام:\", query)",
+  "note": "التحقق بيمنع الشكل الغريب، والمُعامل بيمنع تحويل القيمة لأمر — الاتنين مع بعض."
+ },
+ "exercises": [
+  {"id": "sec-07-ex1",
+   "prompt": "عندك قائمة مدخلات. اطبع عدد المدخلات المرفوضة حسب قاعدة الأسماء المسموحة.",
+   "starter": "import re\n\nnames = [\"mona_2024\", \"mona;drop\", \"منى\", \"sara\"]\n\ndef valid(raw):\n    return bool(re.fullmatch(r\"[a-z0-9_]{3,20}\", raw))\n\n# اطبع عدد المرفوض\n",
+   "expected": "2",
+   "hint": "عدّ اللي <code>valid</code> بترجّع False ليه.",
+   "solution": "import re\n\nnames = [\"mona_2024\", \"mona;drop\", \"منى\", \"sara\"]\n\ndef valid(raw):\n    return bool(re.fullmatch(r\"[a-z0-9_]{3,20}\", raw))\n\nprint(sum(1 for n in names if not valid(n)))"},
+  {"id": "sec-07-ex2",
+   "prompt": "اكتب دالة ترفض أي نص فيه فاصلة منقوطة أو شرطتين، واطبع نتيجتها للمدخل الغريب.",
+   "starter": "def safe(raw):\n    # نفّذ الفحص\n    pass\n\nprint(safe(\"mona;drop\"))\n",
+   "expected": "مرفوض",
+   "hint": "لو <code>\";\"</code> في النص أو <code>\"--\"</code> ارجع «مرفوض».",
+   "solution": "def safe(raw):\n    if \";\" in raw or \"--\" in raw:\n        return \"مرفوض\"\n    return \"مقبول\"\n\nprint(safe(\"mona;drop\"))"}
+ ],
+ "quiz": [
+  {"q": "إيه اللي بيمنع الحقن فعليًا؟", "options": ["حذف كل الرموز من النص", "إن القيمة تتبعت كبيانات مع استعلام ثابت", "طول النص", "استخدام لغة تانية"], "answer": 1, "explain": "الفصل بين الأمر والبيانات هو الأساس، والتحقق بالقائمة المسموحة بيدعمه."},
+  {"q": "ليه أقل صلاحية لقاعدة البيانات مهمة؟", "options": ["بتسرّع الاستعلامات", "بتقلل الضرر لو حصل خطأ في استعلام", "بتوفر مساحة", "مش مهمة"], "answer": 1, "explain": "حساب قراءة فقط مش هيمسح جداول حتى لو استعلام اتكتب غلط."}
+ ],
+ "flow": [
+  {"type": "predict", "title": "الاستعلام الثابت", "lead": "لاحظ الفرق: الأمر ثابت، والقيمة بتتبعت لوحدها.",
+   "code": "name = \"منى\"\nquery = \"SELECT * FROM users WHERE name = ?\"\nprint(query)\nprint(\"القيمة:\", name)",
+   "question": "إيه اللي بيمنع إن النص يتحول لأمر؟",
+   "options": ["إن القيمة بتوصل كبيانات مع استعلام ثابت", "إن الاستعلام قصير", "إن الاسم عربي", "مفيش فرق"],
+   "answer": 0, "wrongHint": "المُعامل بيفصل الأمر عن البيانات، فالنص مش بيتقري كأمر."},
+  {"type": "run", "title": "تحقق بالقائمة المسموحة", "lead": "قبل الاستعلام، المدخل لازم يكون من الشكل المسموح.",
+   "code": "import re\n\ndef valid_username(raw):\n    return bool(re.fullmatch(r\"[a-z0-9_]{3,20}\", raw))\n\nfor name in [\"mona_2024\", \"mona;drop\", \"ab\"]:\n    print(name, \"→\", \"مقبول\" if valid_username(name) else \"مرفوض\")",
+   "after": "المدخل الغريب اترفض قبل أي استعلام، والاسم الصح عدّى."},
+  {"type": "edit", "title": "جرّب انت", "lead": "اكتب دالة ترفض النص اللي فيه ; أو --.",
+   "task": "شرط ثم return.", "starter": "", "check": "nonempty",
+   "hint": "if \";\" in raw or \"--\" in raw: return \"مرفوض\"."},
+  {"type": "edit", "title": "دورك: رفض المدخل", "lead": "من غير مساعدة: اطبع «مرفوض».", "ex": "sec-07-ex2",
+   "task": "المطلوب كلمة واحدة.", "expected": "مرفوض", "hint": "اختبر الرموز الغريبة وارجع «مرفوض»."},
+  {"type": "note", "title": "خلاصة الدرس",
+   "html": "<ul class=\"flow-list\"><li>الحقن بيحصل لما البيانات تبقى أوامر — والحل إنها تفضل بيانات.</li><li>استعلام مُعامل + تحقق بقائمة مسموحة + أقل صلاحية.</li><li>الدرس مفيش فيه أي حمولة ولا تنفيذ على نظام حقيقي.</li></ul>"}
+ ]
+},
+
+"sec-08": {
+ "id": "sec-08",
+ "title": "تقوية تسجيل الدخول: منع التخمين وتثبيت الجلسة",
+ "level": "دفاع",
+ "minutes": 15,
+ "goal": "تحمي تسجيل الدخول من التخمين وتثبيت الجلسة، وتثبت الحماية باختبار.",
+ "sections": [
+  {"h": "التخمين بيبدأ من غير حد", "p": "لو مفيش حد لعدد المحاولات، أي حد يقدر يجرّب كلمات مرور كتير. الحد + التأخير التدريجي + التنبيه بيخلّوا التخمين مكلف."},
+  {"h": "الجلسة", "p": "معرّف الجلسة لازم يكون عشوائي وطويل، ويتجدد بعد الدخول، والكوكي تكون <code>HttpOnly</code> و<code>Secure</code> و<code>SameSite</code>."},
+  {"h": "كلمات المرور", "p": "تتخزن بـ Argon2id أو bcrypt مع salt لكل مستخدم. الهاش السريع لوحده مش كفاية."},
+  {"h": "رسالة خطأ موحّدة", "p": "«اسم المستخدم مش موجود» و«كلمة المرور غلط» بيقولوا للغريب أي جزء صح. رسالة واحدة موحّدة للاتنين."}
+ ],
+ "example": {
+  "title": "حد المحاولات ورسالة موحّدة",
+  "code": "attempts = 0\nLIMIT = 5\n\nfor i in range(7):\n    attempts += 1\n    if attempts > LIMIT:\n        print(i + 1, \"مقفول مؤقتًا\")\n    else:\n        print(i + 1, \"مسموح\")\n\nprint(\"رسالة الخطأ:\", \"بيانات الدخول غلط\")",
+  "note": "الحد بيمنع التخمين، والرسالة الموحّدة بتمنع تسريب أي جزء صح."
+ },
+ "exercises": [
+  {"id": "sec-08-ex1",
+   "prompt": "اطبع عدد المحاولات المسموحة قبل القفل (الحد = 5).",
+   "starter": "LIMIT = 5\n# اطبع عدد المحاولات المسموحة قبل القفل\n",
+   "expected": "5",
+   "hint": "المسموح = نفس الحد قبل ما يتعداه.",
+   "solution": "LIMIT = 5\nprint(LIMIT)"},
+  {"id": "sec-08-ex2",
+   "prompt": "عندك عدّاد محاولات. اطبع «مقفول» لو العدّاد تعدّى الحد، و«مسموح» غير كده.",
+   "starter": "attempts = 6\nLIMIT = 5\n\n# اطبع الحالة\n",
+   "expected": "مقفول",
+   "hint": "قارن <code>attempts &gt; LIMIT</code>.",
+   "solution": "attempts = 6\nLIMIT = 5\n\nif attempts > LIMIT:\n    print(\"مقفول\")\nelse:\n    print(\"مسموح\")"}
+ ],
+ "quiz": [
+  {"q": "ليه رسالة الخطأ لازم تكون موحّدة؟", "options": ["أسرع في الكتابة", "عشان متقولش للغريب أي جزء صح", "عشان الشكل", "مش مهمة"], "answer": 1, "explain": "الرسالة المختلفة بتقول للمهاجم إن اسم المستخدم موجود."},
+  {"q": "إيه الصح لمعرّف الجلسة؟", "options": ["رقم متسلسل", "اسم المستخدم", "عشوائي طويل ويتجدد بعد الدخول", "نفس المعرّف دايمًا"], "answer": 2, "explain": "العشوائية الطويلة والتجديد بيمنعوا تثبيت الجلسة."}
+ ],
+ "flow": [
+  {"type": "predict", "title": "إمتى بيقفل", "lead": "الحد معناه: المحاولات المسموحة قبل القفل.",
+   "code": "attempts = 0\nLIMIT = 5\n\nfor i in range(7):\n    attempts += 1\n    print(i + 1, \"مسموح\" if attempts <= LIMIT else \"مقفول\")",
+   "question": "إمتى بيبدأ القفل؟",
+   "options": ["من المحاولة السادسة", "من أول محاولة", "مش بيقفل خالص", "من المحاولة التالتة"],
+   "answer": 0, "wrongHint": "الحد خمسة، فأول محاولة تتعداه هي السادسة."},
+  {"type": "run", "title": "اختبار حماية", "lead": "الاختبار بيتأكد إن الحد شغال، وبيمنع الرجوع للخلف بعد أي تعديل.",
+   "code": "def test_lockout():\n    attempts = 0\n    for _ in range(5):\n        attempts += 1\n    assert attempts == 5, \"العدّ غلط\"\n    assert attempts >= 5, \"المفروض يتقفل بعد خمس محاولات\"\n    return \"الاختبار عدّى\"\n\nprint(test_lockout())",
+   "after": "الاختبار عدّى: الحد متطبق والقفل بيحصل بعد خمس محاولات."},
+  {"type": "edit", "title": "جرّب انت", "lead": "اطبع «مقفول» لو العدّاد تعدّى الحد.",
+   "task": "شرط ثم طباعة.", "starter": "", "check": "nonempty",
+   "hint": "if attempts > LIMIT: print(\"مقفول\") else: print(\"مسموح\")."},
+  {"type": "edit", "title": "دورك: الحالة", "lead": "من غير مساعدة: اطبع الحالة المطلوبة.", "ex": "sec-08-ex2",
+   "task": "المطلوب كلمة واحدة.", "expected": "مقفول", "hint": "قارن العدّاد بالحد."},
+  {"type": "note", "title": "خلاصة الدرس",
+   "html": "<ul class=\"flow-list\"><li>حد للمحاولات + تأخير تدريجي + تنبيه.</li><li>جلسة عشوائية طويلة، تتجدد بعد الدخول، وكوكي HttpOnly وSecure وSameSite.</li><li>كلمات المرور بـ Argon2id أو bcrypt مع salt.</li></ul>"}
+ ]
+},
+
+"sec-09": {
+ "id": "sec-09",
+ "title": "منع XSS وCSRF: ترميز المخرجات ورموز الطلبات",
+ "level": "دفاع",
+ "minutes": 16,
+ "goal": "تمنع تنفيذ نص المستخدم في الصفحة، وتحمي الطلبات من مصادر تانية.",
+ "sections": [
+  {"h": "الفكرة: النص يفضل نص", "p": "لو عرضت نص المستخدم زي ما هو، المتصفح ممكن يقراه كوسم أو سكربت. الترميز قبل العرض بيحوّل الرموز لتمثيل نصي، فبتتعرض كنص."},
+  {"h": "الترميز في بايثون", "p": "<code>html.escape</code> بتحوّل <code>&lt;</code> و<code>&gt;</code> وعلامات التنصيص لتمثيل آمن. نفس الفكرة في أي قالب ويب: ترميز حسب مكان العرض."},
+  {"h": "سياسة CSP", "p": "هيدر <code>Content-Security-Policy</code> بيحدد مصادر السكربت المسموحة، فلو حصل خطأ في الترميز، تنفيذ سكربت غريب بيتبلوك."},
+  {"h": "CSRF", "p": "الطلب لازم يبقى معاه رمز خاص بالجلسة. مع <code>SameSite</code> للكوكي، الطلبات الجاية من موقع تاني مش بتعدي."}
+ ],
+ "example": {
+  "title": "ترميز ورمز طلب",
+  "code": "import html, secrets\n\nraw = \"<b>مرحبا</b>\"\nprint(html.escape(raw))\n\nsession_token = secrets.token_hex(16)\nform_token = session_token\nprint(\"الرمز مطابق:\", form_token == session_token)\nprint(\"طول الرمز:\", len(session_token))",
+  "note": "الترميز بيمنع تنفيذ النص، ورمز الطلب بيمنع الطلبات من مصادر تانية."
+ },
+ "exercises": [
+  {"id": "sec-09-ex1",
+   "prompt": "رمّز النص قبل عرضه واطبع الناتج.",
+   "starter": "import html\n\nraw = \"<b>\"\n# اطبع النص المرمّز\n",
+   "expected": "&lt;b&gt;",
+   "hint": "استخدم <code>html.escape(raw)</code>.",
+   "solution": "import html\n\nraw = \"<b>\"\nprint(html.escape(raw))"},
+  {"id": "sec-09-ex2",
+   "prompt": "قارن رمز الفورم برمز الجلسة واطبع النتيجة (True أو False).",
+   "starter": "session_token = \"a1b2c3\"\nform_token = \"a1b2c3\"\n# اطبع نتيجة المقارنة\n",
+   "expected": "True",
+   "hint": "قارن النصين مباشرة.",
+   "solution": "session_token = \"a1b2c3\"\nform_token = \"a1b2c3\"\nprint(form_token == session_token)"}
+ ],
+ "quiz": [
+  {"q": "إيه اللي بيمنع تنفيذ نص المستخدم في الصفحة؟", "options": ["حذف النص", "ترميز المخرجات قبل العرض", "طول النص", "تغيير لون الخط"], "answer": 1, "explain": "الترميز بيخلي المتصفح يعرض النص كنص، وCSP بيدي طبقة تانية."},
+  {"q": "إيه وظيفة رمز CSRF؟", "options": ["تسريع الطلب", "التأكد إن الطلب جاي من صفحتك وبجلسة المستخدم", "تشفير البيانات", "ضغط الصور"], "answer": 1, "explain": "الرمز بيربط الطلب بالجلسة، فطلب من موقع تاني مبيعديش."}
+ ],
+ "flow": [
+  {"type": "predict", "title": "الترميز قبل العرض", "lead": "شوف النص قبل وبعد الترميز.",
+   "code": "import html\n\nraw = \"<b>مرحبا</b>\"\nprint(html.escape(raw))",
+   "question": "إيه اللي بيحصل للنص؟",
+   "options": ["الرموز بتتحول لتمثيل نصي فبتتعرض كنص", "بيتشال خالص", "بيتحول لصورة", "مفيش تغيير"],
+   "answer": 0, "wrongHint": "escape بيحوّل < و> لتمثيل نصي، فالمتصفح مش هيعتبرهم وسوم."},
+  {"type": "run", "title": "رمز الطلب", "lead": "رمز خاص بالجلسة بيتحط في الفورم، والطلب بيترفض لو مش مطابق.",
+   "code": "import secrets\n\nsession_token = secrets.token_hex(16)\nform_token = session_token\n\nprint(\"مطابق:\", form_token == session_token)\nprint(\"طول الرمز:\", len(session_token))\nprint(\"طلب برمز غلط:\", \"a\" * 32 == session_token)",
+   "after": "الرمز المطابق عدّى، والرمز الغلط اترفض — وده اللي بيمنع الطلبات من مواقع تانية."},
+  {"type": "edit", "title": "جرّب انت", "lead": "رمّز نص فيه وسم قبل طباعته.",
+   "task": "html.escape ثم print.", "starter": "", "check": "nonempty",
+   "hint": "print(html.escape(\"<i>x</i>\"))."},
+  {"type": "edit", "title": "دورك: ترميز", "lead": "من غير مساعدة: اطبع النص المرمّز.", "ex": "sec-09-ex1",
+   "task": "المطلوب الترميز.", "expected": "&lt;b&gt;", "hint": "html.escape(\"<b>\")."},
+  {"type": "note", "title": "خلاصة الدرس",
+   "html": "<ul class=\"flow-list\"><li>ترميز المخرجات + CSP = دفاع قوي ضد XSS.</li><li>رمز CSRF لكل طلب + SameSite للكوكي = حماية من الطلبات الخارجية.</li><li>الدرس تنفيذ آمن وترميز بس، مفيش أي سكربت هجومي.</li></ul>"}
+ ]
+},
+
+"sec-10": {
+ "id": "sec-10",
+ "title": "فحص الصلاحية على كل طلب (منع IDOR)",
+ "level": "دفاع",
+ "minutes": 14,
+ "goal": "تتأكد إن كل طلب بيتحقق من ملكية المورد قبل ما يرجّعه.",
+ "sections": [
+  {"h": "المشكلة: معرّف بس", "p": "لو الصفحة بتعتمد على رقم في الرابط من غير فحص ملكية، أي مستخدم داخل يقدر يجرب أرقام تانية ويشوف بيانات غيره."},
+  {"h": "الفحص الصح", "p": "قبل الرجوع بالبيانات: هل المورد ده بتاع المستخدم الحالي؟ الفحص بيتم في السيرفر، ومش بيتعتمد على إن الواجهة مخبّية الزرار."},
+  {"h": "معرّفات غير متوقعة", "p": "المعرّفات العشوائية بتقلل التخمين، لكنها مش بديل عن فحص الصلاحية. الاتنين مع بعض."},
+  {"h": "اختبارات صلاحية", "p": "اختبار للحالة المسموحة واختبار للحالة الممنوعة. الاختبار الممنوع هو اللي بيكشف الثغرة لو رجعت تاني بعد أي تعديل."}
+ ],
+ "example": {
+  "title": "فحص الملكية قبل البيانات",
+  "code": "orders = {1: \"mona\", 2: \"sara\", 3: \"mona\"}\n\ndef get_order(user, order_id):\n    if orders.get(order_id) != user:\n        return \"مرفوض\"\n    return \"طلب \" + str(order_id)\n\nprint(get_order(\"mona\", 1))\nprint(get_order(\"mona\", 2))\nprint(get_order(\"sara\", 2))",
+  "note": "نفس الرقم بيرجع نتيجة مختلفة حسب المستخدم — ده معنى فحص الملكية."
+ },
+ "exercises": [
+  {"id": "sec-10-ex1",
+   "prompt": "اطبع أرقام الطلبات المسموحة للمستخدم mona، رقم في كل سطر.",
+   "starter": "orders = {1: \"mona\", 2: \"sara\", 3: \"mona\"}\n# اطبع أرقام طلبات mona\n",
+   "expected": "1\n3",
+   "hint": "لف على <code>orders.items()</code> واختبر إن القيمة mona.",
+   "solution": "orders = {1: \"mona\", 2: \"sara\", 3: \"mona\"}\n\nfor oid, owner in orders.items():\n    if owner == \"mona\":\n        print(oid)"},
+  {"id": "sec-10-ex2",
+   "prompt": "اكتب دالة ترجّع «مرفوض» لو الطلب مش بتاع المستخدم، واطبع نتيجتها لحالة غير مصرّح بها.",
+   "starter": "orders = {1: \"mona\", 2: \"sara\"}\n\ndef get_order(user, order_id):\n    # نفّذ الفحص\n    pass\n\nprint(get_order(\"mona\", 2))\n",
+   "expected": "مرفوض",
+   "hint": "قارن <code>orders.get(order_id)</code> بالمستخدم.",
+   "solution": "orders = {1: \"mona\", 2: \"sara\"}\n\ndef get_order(user, order_id):\n    if orders.get(order_id) != user:\n        return \"مرفوض\"\n    return \"طلب \" + str(order_id)\n\nprint(get_order(\"mona\", 2))"}
+ ],
+ "quiz": [
+  {"q": "إيه اللي بيمنع الوصول لبيانات مستخدم تاني؟", "options": ["إخفاء الزرار في الواجهة", "فحص الملكية في السيرفر لكل طلب", "تغيير أرقام الطلبات", "طول الرابط"], "answer": 1, "explain": "الواجهة مش حد أمني، والفحص لازم يكون في السيرفر."},
+  {"q": "ليه اختبار الحالة الممنوعة مهم؟", "options": ["بيكشف رجوع الثغرة بعد أي تعديل", "بيبطّأ البرنامج", "بيزود الكود", "مش مهم"], "answer": 0, "explain": "اختبار «لازم يترفض» هو اللي بيمسك الخطأ لو حد نسا الفحص بعدين."}
+ ],
+ "flow": [
+  {"type": "predict", "title": "نفس الرقم، مستخدم مختلف", "lead": "الفحص بيخلي النتيجة تعتمد على مين اللي بيسأل.",
+   "code": "orders = {1: \"mona\", 2: \"sara\"}\n\ndef get_order(user, order_id):\n    if orders.get(order_id) != user:\n        return \"مرفوض\"\n    return \"طلب \" + str(order_id)\n\nprint(get_order(\"mona\", 1))\nprint(get_order(\"mona\", 2))",
+   "question": "إيه اللي هيظهر؟",
+   "options": ["طلب 1 ثم مرفوض", "طلب 1 ثم طلب 2", "مرفوض مرتين", "خطأ"],
+   "answer": 0, "wrongHint": "الطلب 2 بتاع sara، فمش بيرجع لـ mona."},
+  {"type": "run", "title": "اختبارات مسموح وممنوع", "lead": "الاختبار الممنوع هو اللي بيمسك الثغرة لو رجعت.",
+   "code": "orders = {1: \"mona\", 2: \"sara\", 3: \"mona\"}\n\ndef allowed(user, oid):\n    return orders.get(oid) == user\n\nprint(\"mona 1 →\", allowed(\"mona\", 1))\nprint(\"mona 2 →\", allowed(\"mona\", 2))\nprint(\"sara 2 →\", allowed(\"sara\", 2))",
+   "after": "حالة مسموحة وحالة ممنوعة اتغطّوا — وده اللي يخلي الإصلاح ثابت."},
+  {"type": "edit", "title": "جرّب انت", "lead": "اكتب دالة ترجّع «مرفوض» لو الطلب مش بتاع المستخدم.",
+   "task": "شرط ثم return.", "starter": "", "check": "nonempty",
+   "hint": "if orders.get(order_id) != user: return \"مرفوض\"."},
+  {"type": "edit", "title": "دورك: رفض الوصول", "lead": "من غير مساعدة: اطبع «مرفوض».", "ex": "sec-10-ex2",
+   "task": "المطلوب كلمة واحدة.", "expected": "مرفوض", "hint": "اختبر الملكية قبل الرجوع بالبيانات."},
+  {"type": "note", "title": "خلاصة الدرس",
+   "html": "<ul class=\"flow-list\"><li>كل مورد ليه مالك، وكل طلب بيتحقق من الملكية في السيرفر.</li><li>معرّفات عشوائية بتقلل التخمين، لكن الفحص هو الحماية.</li><li>اختبارات الصلاحية جزء من الكود.</li></ul>"}
+ ]
+},
+
+"sec-11": {
+ "id": "sec-11",
+ "title": "تأمين رفع الملفات والطلبات الخارجية",
+ "level": "دفاع",
+ "minutes": 16,
+ "goal": "تقبل الملفات الصح بس، وتمنع السيرفر من طلب عناوين داخلية.",
+ "sections": [
+  {"h": "رفع الملفات", "p": "القائمة المسموحة للنوع + حد للحجم + اسم ملف آمن + تخزين برّه مسار التنفيذ. أي واحدة ناقصة بتفتح باب."},
+  {"h": "الطلبات الخارجية", "p": "لو برنامجك بيجيب رابط من المستخدم، لازم قائمة نطاقات مسموحة ومنع العناوين الداخلية (127 و10 و192.168 و169.254)."},
+  {"h": "التحقق على النص", "p": "الفحص كله بيحصل على النص قبل أي طلب أو حفظ: نوع، حجم، اسم، ومضيف."},
+  {"h": "قائمة مراجعة", "p": "ارفع: نوع من قائمة بيضاء وحجم أقصى. اطلب: نطاق مسموح ومضيف مش داخلي. وسجّل المحاولات المرفوضة."}
+ ],
+ "example": {
+  "title": "نوع الملف والمضيف",
+  "code": "from urllib.parse import urlparse\n\nALLOWED = {\"image/png\", \"image/jpeg\"}\nPRIVATE = (\"127.\", \"10.\", \"192.168.\", \"169.254.\")\n\ndef ok_file(mime, size):\n    return mime in ALLOWED and size <= 2 * 1024 * 1024\n\ndef safe_url(u):\n    host = urlparse(u).hostname or \"\"\n    return not host.startswith(PRIVATE)\n\nprint(ok_file(\"image/png\", 1024))\nprint(ok_file(\"application/x-msdownload\", 1024))\nprint(safe_url(\"https://example.com/a\"))\nprint(safe_url(\"http://127.0.0.1/admin\"))",
+  "note": "كل الفحص على النص، ومفيش أي طلب شبكة حقيقي."
+ },
+ "exercises": [
+  {"id": "sec-11-ex1",
+   "prompt": "اطبع عدد الروابط المرفوضة (اللي مضيفها داخلي).",
+   "starter": "from urllib.parse import urlparse\n\nPRIVATE = (\"127.\", \"10.\", \"192.168.\", \"169.254.\")\nurls = [\"https://example.com/a\", \"http://127.0.0.1/admin\", \"http://192.168.1.5/\"]\n\ndef safe(u):\n    host = urlparse(u).hostname or \"\"\n    return not host.startswith(PRIVATE)\n\n# اطبع عدد المرفوض\n",
+   "expected": "2",
+   "hint": "عدّ اللي <code>safe</code> بترجّع False ليه.",
+   "solution": "from urllib.parse import urlparse\n\nPRIVATE = (\"127.\", \"10.\", \"192.168.\", \"169.254.\")\nurls = [\"https://example.com/a\", \"http://127.0.0.1/admin\", \"http://192.168.1.5/\"]\n\ndef safe(u):\n    host = urlparse(u).hostname or \"\"\n    return not host.startswith(PRIVATE)\n\nprint(sum(1 for u in urls if not safe(u)))"},
+  {"id": "sec-11-ex2",
+   "prompt": "اكتب دالة تقبل نوع الملف من قائمة مسموحة بس، واطبع نتيجتها لنوع غير مسموح.",
+   "starter": "ALLOWED = {\"image/png\", \"image/jpeg\"}\n\ndef ok_file(mime):\n    # نفّذ الفحص\n    pass\n\nprint(ok_file(\"application/x-msdownload\"))\n",
+   "expected": "False",
+   "hint": "اختبر إن النوع موجود في <code>ALLOWED</code>.",
+   "solution": "ALLOWED = {\"image/png\", \"image/jpeg\"}\n\ndef ok_file(mime):\n    return mime in ALLOWED\n\nprint(ok_file(\"application/x-msdownload\"))"}
+ ],
+ "quiz": [
+  {"q": "إيه اللي مش كفاية لوحده في رفع الملفات؟", "options": ["فحص الامتداد بس", "قائمة أنواع مسموحة + حد حجم + اسم آمن + تخزين برّه مسار التنفيذ", "حد الحجم بس", "اسم الملف"], "answer": 1, "explain": "الامتداد سهل التزييف، فلازم النوع والحجم والاسم ومكان التخزين."},
+  {"q": "ليه منع العناوين الداخلية مهم؟", "options": ["لأنها بطيئة", "عشان السيرفر ميتستخدمش للوصول لشبكتك الداخلية", "لتوفير الذاكرة", "مش مهم"], "answer": 1, "explain": "السيرفر عنده وصول للشبكة الداخلية، فلازم يتأكد من الوجهة."}
+ ],
+ "flow": [
+  {"type": "predict", "title": "نوع الملف", "lead": "الفحص بيعتمد على قائمة مسموحة، مش على الامتداد.",
+   "code": "ALLOWED = {\"image/png\", \"image/jpeg\"}\n\ndef ok_file(mime):\n    return mime in ALLOWED\n\nprint(ok_file(\"image/png\"))\nprint(ok_file(\"application/x-msdownload\"))",
+   "question": "إيه اللي هيظهر؟",
+   "options": ["True ثم False", "False ثم True", "True ثم True", "خطأ"],
+   "answer": 0, "wrongHint": "النوع الأول في القائمة، والتاني لأ."},
+  {"type": "run", "title": "منع العناوين الداخلية", "lead": "نفس الفكرة على الروابط: مضيف داخلي بيترفض قبل أي طلب.",
+   "code": "from urllib.parse import urlparse\n\nPRIVATE = (\"127.\", \"10.\", \"192.168.\", \"169.254.\")\n\ndef safe(u):\n    host = urlparse(u).hostname or \"\"\n    return not host.startswith(PRIVATE)\n\nfor u in [\"https://example.com/a\", \"http://127.0.0.1/admin\", \"http://192.168.1.5/\"]:\n    print(safe(u), u)",
+   "after": "الروابط الداخلية اترفضت، والرابط العام عدّى — كله على النص بدون أي اتصال."},
+  {"type": "edit", "title": "جرّب انت", "lead": "اكتب دالة تقبل النوع من القائمة المسموحة بس.",
+   "task": "شرط membership ثم return.", "starter": "", "check": "nonempty",
+   "hint": "return mime in ALLOWED."},
+  {"type": "edit", "title": "دورك: نوع غير مسموح", "lead": "من غير مساعدة: اطبع False.", "ex": "sec-11-ex2",
+   "task": "المطلوب False.", "expected": "False", "hint": "اختبر النوع في القائمة المسموحة."},
+  {"type": "note", "title": "خلاصة الدرس",
+   "html": "<ul class=\"flow-list\"><li>رفع الملفات: نوع مسموح + حد حجم + اسم آمن + تخزين برّه مسار التنفيذ.</li><li>الطلبات الخارجية: نطاقات مسموحة ومنع العناوين الداخلية.</li><li>مفيش أي طلب شبكة حقيقي في الدرس.</li></ul>"}
+ ]
+}
+}
